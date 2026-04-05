@@ -514,10 +514,33 @@ export function GithubCalendar({ yearlyCalendars }: { yearlyCalendars: TGithubCo
   }, [chartData.weeks.length]);
 
   useEffect(() => {
-    const firstYear = chartData.years[0] ?? null;
-    setActiveYear(firstYear);
-    activeYearRef.current = firstYear;
+    const latestYear = chartData.years[chartData.years.length - 1] ?? null;
+    setActiveYear(latestYear);
+    activeYearRef.current = latestYear;
   }, [chartData.years]);
+
+  useEffect(() => {
+    const element = scrollRef.current;
+
+    if (!element || !chartData.weeks.length) {
+      return undefined;
+    }
+
+    const raf = requestAnimationFrame(() => {
+      const maxScrollLeft = Math.max(0, element.scrollWidth - element.clientWidth);
+      element.scrollLeft = maxScrollLeft;
+
+      setWeekViewport(
+        getVisibleWeekRange({
+          scrollLeft: element.scrollLeft,
+          clientWidth: element.clientWidth,
+          totalWeeks: chartData.weeks.length,
+        })
+      );
+    });
+
+    return () => cancelAnimationFrame(raf);
+  }, [chartData.weeks.length]);
 
   const currentTheme = CALENDAR_THEMES[themeIndex];
   const palette = isDark ? currentTheme.dark : currentTheme.lite;

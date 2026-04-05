@@ -1,5 +1,6 @@
 import { ExternalLinkWithIcon, SectionContainer, SectionTitle, Wrapper } from "@/Components/CommonElements";
 import GithubData from "@/Components/GithubData";
+import GithubShowcase from "@/Components/GithubShowcase";
 import ReactMarkdown from "react-markdown";
 
 import { data } from "./AboutData";
@@ -58,6 +59,7 @@ export const AboutPage = () => {
         </SectionContent>
 
         <GithubData username={data.githubUsername} />
+        <GithubShowcase username={data.githubUsername} />
       </Wrapper>
     </SectionContainer>
   );
