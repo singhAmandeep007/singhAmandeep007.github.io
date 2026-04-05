@@ -1,21 +1,44 @@
 import { SectionTitle } from "@/Components/CommonElements";
 import { useEffect, useState } from "react";
 import { GithubCalendar } from "./GithubCalendar";
-import { TGithubDataApiResponse, getGithubData } from "./services";
+import { TGithubContributionYearData, getGithubContributionCalendars } from "./services";
 
 const GithubData = ({ username }: { username?: string }) => {
-  const [data, setData] = useState<TGithubDataApiResponse["data"] | null>(null);
+  const [data, setData] = useState<TGithubContributionYearData[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let mounted = true;
+
     async function getData() {
-      const githubData = await getGithubData(username!);
+      if (!username) {
+        return;
+      }
+
+      const githubData: TGithubContributionYearData[] = await getGithubContributionCalendars(username);
+
+      if (!mounted) {
+        return;
+      }
 
       setData(githubData);
+      setError(null);
     }
 
-    if (username) {
-      getData().catch(console.error);
-    }
+    getData().catch((err: unknown) => {
+      if (!mounted || !username) {
+        return;
+      }
+
+      const message = err instanceof Error ? err.message : "Failed to fetch GitHub contributions.";
+
+      setError(message);
+      setData([]);
+    });
+
+    return () => {
+      mounted = false;
+    };
   }, [username]);
 
   return (
@@ -29,7 +52,7 @@ const GithubData = ({ username }: { username?: string }) => {
             My Github Contributions
           </SectionTitle>
           <div style={{ marginBottom: "4rem" }}>
-            <GithubCalendar contributionCalendar={data.user.contributionsCollection.contributionCalendar} />
+            {error ? <p>{error}</p> : <GithubCalendar yearlyCalendars={data} />}
           </div>
         </>
       ) : null}

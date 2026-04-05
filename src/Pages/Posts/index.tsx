@@ -21,7 +21,7 @@ import {
 
 import { getDevPosts } from "./services";
 
-type DevPost = {
+type TDevPost = {
   id: number;
   title: string;
   description: string;
@@ -35,14 +35,14 @@ type DevPost = {
 };
 
 export const PostsPage = () => {
-  const [posts, setPosts] = useState<DevPost[]>([]);
+  const [posts, setPosts] = useState<TDevPost[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchPosts() {
       const data = await getDevPosts();
       // Filter out reposts (reading_time_minutes === 1)
-      setPosts(data.filter((p: DevPost) => p.reading_time_minutes > 1));
+      setPosts(data.filter((p: TDevPost) => p.reading_time_minutes > 1));
       setLoading(false);
     }
     fetchPosts().catch(() => setLoading(false));

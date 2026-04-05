@@ -24,8 +24,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true /* Ensure that casing is correct in imports. */,
-    // Base directory to resolve non-absolute module names.
-    "baseUrl": ".",
     "rootDir": ".",
     /* A series of entries which re-map imports to lookup locations relative to the 'baseUrl'. See More https://www.typescriptlang.org/tsconfig#paths */
     "paths": {
