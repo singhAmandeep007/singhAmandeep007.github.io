@@ -1,11 +1,13 @@
 ---
 /**
- * Floating palette button (from v1) that opens a panel with the colour themes and an
- * Animations switch. Uses the native popover API, so opening and closing need no script.
+ * Floating palette button (from v1) that opens a panel with the colour themes, the look of
+ * the hero scene (on pages that have one) and an Animations switch. Uses the native popover
+ * API, so opening and closing need no script.
  *
  * @example <ThemePanel />
  */
 import { themes } from "@/data/themes";
+import { HERO_STYLES } from "@/lib/heroStyle";
 ---
 
 <div class="theme-panel no-print">
@@ -38,6 +40,19 @@ import { themes } from "@/data/themes";
       }
     </div>
 
+    <div class="hero-style" hidden data-hero-style>
+      <p class="heading" id="hero-style-label">Hero animation</p>
+      <div class="segments" role="radiogroup" aria-labelledby="hero-style-label">
+        {
+          HERO_STYLES.map((style) => (
+            <button type="button" role="radio" aria-checked="false" title={style.hint} data-hero-style-id={style.id}>
+              {style.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
     <label class="motion">
       <span>
         Animations
@@ -49,6 +64,7 @@ import { themes } from "@/data/themes";
 </div>
 
 <script>
+  import { getHeroStyle, setHeroStyle, type HeroStyleId } from "@/lib/heroStyle";
   import { isMotionOn, setMotion } from "@/lib/motion";
 
   const root = document.documentElement;
@@ -88,6 +104,26 @@ import { themes } from "@/data/themes";
     setMotion(motionSwitch.checked);
     syncMotion();
   });
+
+  // Hero look: only offered on pages that have the hero scene.
+  const heroGroup = document.querySelector<HTMLElement>("[data-hero-style]");
+  const heroOptions = [...document.querySelectorAll<HTMLButtonElement>("[data-hero-style-id]")];
+  const syncHeroStyle = () => {
+    const current = getHeroStyle();
+    for (const option of heroOptions) {
+      option.setAttribute("aria-checked", String(option.dataset.heroStyleId === current));
+    }
+  };
+  if (heroGroup && document.querySelector("[data-signal-field]")) {
+    heroGroup.hidden = false;
+    for (const option of heroOptions) {
+      option.addEventListener("click", () => {
+        setHeroStyle(option.dataset.heroStyleId as HeroStyleId);
+        syncHeroStyle();
+      });
+    }
+    syncHeroStyle();
+  }
 
   syncThemes();
   syncMotion();
@@ -168,6 +204,50 @@ import { themes } from "@/data/themes";
   .swatch[aria-checked="true"] {
     border-color: var(--text);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 45%, transparent);
+  }
+
+  .hero-style {
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-style[hidden] {
+    display: none;
+  }
+
+  .segments {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  .segments button {
+    min-height: 2rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .segments button:hover {
+    color: var(--text);
+  }
+
+  .segments button[aria-checked="true"] {
+    background: var(--signal);
+    color: var(--on-signal);
   }
 
   .motion {

@@ -44,6 +44,7 @@ import { profile } from "@/data/profile";
 </section>
 
 <script>
+  import { getHeroStyle, onHeroStyleChange } from "@/lib/heroStyle";
   import { isMotionOn, onMotionChange } from "@/lib/motion";
 
   // Start the 3D scene after first paint. With animations off it draws one still frame.
@@ -56,6 +57,7 @@ import { profile } from "@/data/profile";
         const { mountSignalField } = await import("@/scripts/signal-field");
         const field = await mountSignalField(canvas, {
           motion: isMotionOn(),
+          style: getHeroStyle(),
           onShape: (shape) => label && (label.textContent = shape.label),
         });
         if (!field) return;
@@ -65,6 +67,7 @@ import { profile } from "@/data/profile";
           cue.hidden = !(field.animates && isMotionOn());
           cue.addEventListener("click", () => field.next());
         }
+        onHeroStyleChange((style) => field.setStyle(style));
         onMotionChange((on) => {
           field.setMotion(on);
           if (cue) cue.hidden = !(field.animates && on);
@@ -157,7 +160,7 @@ import { profile } from "@/data/profile";
   }
 
   .title {
-    font-size: clamp(2.7rem, 1rem + 5.4vw, 6rem);
+    font-size: clamp(2.2rem, 1rem + 5.4vw, 6rem);
     font-stretch: 75%;
     font-weight: 800;
     line-height: 0.95;

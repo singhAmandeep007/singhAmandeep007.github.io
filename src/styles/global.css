@@ -60,8 +60,8 @@
 
 /* Themes from v1's palette switcher (ids match src/data/themes.ts). */
 :root[data-theme="lime"] {
-  --signal: #81b622;
-  --bg: #0f1110;
+  --signal: #a6e22e;
+  --bg: #0e110f;
   --text: #eceeea;
 }
 
@@ -72,15 +72,15 @@
 }
 
 :root[data-theme="paper"] {
-  --signal: #ff2121;
-  --bg: #e8e8e6;
-  --text: #141414;
+  --signal: #ff3b1f;
+  --bg: #ecebe5;
+  --text: #161412;
 }
 
 :root[data-theme="lagoon"] {
-  --signal: #3cacae;
-  --bg: #fbfbf9;
-  --text: #121617;
+  --signal: #1f9a9c;
+  --bg: #f6f8f7;
+  --text: #101617;
 }
 
 /* Light themes: accent text needs more contrast than the raw accent gives on a pale page. */
