@@ -49,13 +49,15 @@ src/
     schema.ts            schema.org JSON-LD builders
     llms.ts              llms.txt and llms-full.txt builder
     motion.ts            Animations on/off state
+    heroStyle.ts         Chosen hero look (shine, matte, depth, flat)
   layouts/
     Base.astro           <html>, head, theme bootstrap, background, nav, footer
     Page.astro           Shared page header (kicker, title, lede)
     DetailLayout.astro   Project and case study pages
   components/            Sections and widgets (see below)
   scripts/
-    signal-field.ts      WebGL hero
+    signal-field.ts      WebGL hero: runtime, looks and theme colours
+    signal-field.shaders.ts  WebGL hero: shapes, glyphs and GLSL
     particles.ts         Particle background
   pages/                 Routes (see below)
   styles/global.css      Tokens, themes, base styles, scroll animations
@@ -117,7 +119,7 @@ A typo fails the build with the file and field named, so bad content never ships
 | Component                         | Used on                    | What it does                                                               |
 | --------------------------------- | -------------------------- | -------------------------------------------------------------------------- |
 | `Nav.astro`                       | every page                 | Home and section links; collapses into a menu below 900px                  |
-| `Hero.astro`                      | home                       | "Hi there!" intro; starts the WebGL scene after first paint                |
+| `Hero.astro`                      | home                       | "Hi there!" intro; starts the WebGL scene and its morph cue                |
 | `About.astro` + `Envelope.astro`  | home                       | Photo, story, facts and the envelope resume (opens and closes)             |
 | `Marquee.astro`                   | home                       | Two rows of skills scrolling in opposite directions                        |
 | `WorkList.astro`                  | home, `/work`              | Case study list                                                            |
@@ -128,7 +130,7 @@ A typo fails the build with the file and field named, so bad content never ships
 | `ArticleCards.astro`              | home, `/writing`           | dev.to article cards                                                       |
 | `Credentials.astro`               | home                       | Certifications plus a link to all badges on Credly                         |
 | `ContactBand.astro`               | home, detail pages         | "Let's connect" call to action                                             |
-| `ThemePanel.astro`                | every page                 | Floating palette button: theme picker and Animations switch                |
+| `ThemePanel.astro`                | every page                 | Floating palette button: themes, hero looks and Animations switch          |
 | `Background.astro`                | every page                 | Hosts the particle background                                              |
 | `RevealText.astro`, `Mark.astro`  | various                    | Word-by-word reveal; the "A" mark as SVG                                   |
 

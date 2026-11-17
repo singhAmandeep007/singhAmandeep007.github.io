@@ -14,10 +14,10 @@
 ## What is in here
 
 - A static Astro site that keeps v1's personality: "Hi there!", `<Amandeep Singh />`, the envelope resume, the drifting stars and tech logos, the theme palette, and media sliders on every project (the coloured window dot maximises to fullscreen and back).
-- A WebGL hero (`src/scripts/signal-field.ts`): a lit 3D object drawn through a hex grid of code glyphs. A click morphs it through four shapes that spell out the headline (the "A" mark, `</>`, a stack of discs, a hub with orbiting nodes). The light follows the cursor, glyphs sparkle along its path, and the scene rains away on scroll. On narrow screens the mark sits behind the hero text instead.
+- A WebGL hero (`src/scripts/signal-field.ts`): a lit 3D object drawn through a hex grid of glyphs in three tones, with a reflection below it. A click morphs it through seven shapes (the "A" mark, `</>`, a stack, a data store, a cube frame, agents, rising bars). The light follows the cursor, glyphs twinkle and sparkle along its path, and the scene rains away on scroll. Four looks (Shine, Matte, Depth, Flat) are in the theme panel. On narrow screens the mark sits behind the hero text instead.
 - v1's background (`src/scripts/particles.ts`): stars and tech logos drifting across every page, on tsparticles.
 - v1's GitHub views: the contributions calendar with Heatmap, Forest, Garden and Skyline views and year playback (`src/components/github/ContributionCalendar.tsx`, a React island), and the showcase with stats, language mix and pinned repos.
-- Five colour themes and an Animations switch in the floating palette button. Motion follows the visitor's reduced-motion setting until they flip the switch (`src/lib/motion.ts`).
+- Five colour themes, the hero looks and an Animations switch in the floating palette button. Motion follows the visitor's reduced-motion setting until they flip the switch (`src/lib/motion.ts`).
 - Every page is real HTML at first paint, plus machine-readable copies for search engines and AI tools (linked from the page head, not shown to visitors):
   - `/llms.txt` and `/llms-full.txt`.
   - `/resume.json` in the [JSON Resume](https://jsonresume.org/schema) format.
