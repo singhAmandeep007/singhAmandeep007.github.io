@@ -74,7 +74,8 @@ const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
     border-radius: 0 0 10px 10px;
     background: var(--color-primary-light-2);
     transform-style: preserve-3d;
-    font-size: clamp(0.62rem, 0.4rem + 1.1vw, 1rem);
+    /* The second term keeps the 30em envelope inside its card on very narrow phones. */
+    font-size: min(clamp(0.62rem, 0.4rem + 1.1vw, 1rem), calc((100vw - 5rem) / 30));
   }
 
   :global(html[data-motion="on"]) .envelope:not(.is-viewed) {
