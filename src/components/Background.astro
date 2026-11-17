@@ -1,0 +1,35 @@
+---
+/**
+ * v1's background: a field of small stars and faint tech logos drifting right across
+ * every page. Loaded after first paint; freezes in place when animations are off.
+ *
+ * @example <Background />
+ */
+---
+
+<div class="background no-print" aria-hidden="true" data-particles></div>
+
+<script>
+  import { onMotionChange } from "@/lib/motion";
+
+  const host = document.querySelector<HTMLElement>("[data-particles]");
+
+  const start = async () => {
+    if (!host) return;
+    const { mountParticles } = await import("@/scripts/particles");
+    const instance = await mountParticles(host);
+    onMotionChange((on) => instance?.setMotion(on));
+  };
+
+  if ("requestIdleCallback" in window) requestIdleCallback(() => void start(), { timeout: 1500 });
+  else setTimeout(() => void start(), 400);
+</script>
+
+<style>
+  .background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+</style>

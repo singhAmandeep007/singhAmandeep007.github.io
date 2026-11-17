@@ -1,0 +1,15 @@
+{
+  "name": "Amandeep Singh",
+  "short_name": "Amandeep",
+  "description": "Full-stack engineer building AI agents and the web apps they run beside.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#15161a",
+  "background_color": "#15161a",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/logo192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/logo512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

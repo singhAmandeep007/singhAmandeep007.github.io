@@ -1,0 +1,134 @@
+---
+/**
+ * Home: 3D hero, about (photo, story, envelope resume, stack), case studies, projects with
+ * media, GitHub contributions and showcase, writing, certifications, and contact.
+ */
+import { getCollection } from "astro:content";
+
+import About from "@/components/About.astro";
+import ArticleCards from "@/components/ArticleCards.astro";
+import ContactBand from "@/components/ContactBand.astro";
+import Credentials from "@/components/Credentials.astro";
+import ContributionCalendar from "@/components/github/ContributionCalendar";
+import GithubShowcase from "@/components/github/GithubShowcase.astro";
+import Hero from "@/components/Hero.astro";
+import Marquee from "@/components/Marquee.astro";
+import ProjectRows from "@/components/ProjectRows.astro";
+import WorkList from "@/components/WorkList.astro";
+import { marqueeSkills } from "@/data/profile";
+import Base from "@/layouts/Base.astro";
+import { getArticles, getContributionCalendars, getOpenSourceContributions, getProjects } from "@/lib/portfolio";
+
+const studies = await getCollection("work");
+const projects = await getProjects();
+const featured = projects.filter((project) => project.featured);
+const contributions = getOpenSourceContributions();
+const articles = getArticles().slice(0, 3);
+---
+
+<Base field>
+  <Hero />
+
+  <About />
+
+  <Marquee items={marqueeSkills} />
+
+  <section id="work" class="section wrap" aria-labelledby="work-title">
+    <div class="section-head" data-reveal>
+      <h2 id="work-title" class="section-title">Selected work</h2>
+      <p class="section-lede">What I've built at Egnyte, and what changed because of it.</p>
+    </div>
+    <WorkList studies={studies} />
+  </section>
+
+  <section id="projects" class="section wrap" aria-labelledby="projects-title">
+    <div class="section-head" data-reveal>
+      <h2 id="projects-title" class="section-title">Projects I've built</h2>
+      <p class="section-lede">AI tooling, developer tooling and full-stack apps, with the code open on GitHub.</p>
+    </div>
+    <ProjectRows projects={featured} />
+    <p class="more"><a class="button" href="/projects">See all {projects.length} projects</a></p>
+  </section>
+
+  <section id="github" class="section wrap" aria-labelledby="github-title">
+    <div class="section-head" data-reveal>
+      <h2 id="github-title" class="section-title">My GitHub</h2>
+      <p class="section-lede">Every contribution since 2019. Switch the view, jump between years, or press play.</p>
+    </div>
+    <div class="calendar" data-reveal>
+      <ContributionCalendar client:visible calendars={getContributionCalendars()} />
+    </div>
+    <GithubShowcase />
+
+    <div class="upstream" data-reveal>
+      <h3>Merged upstream</h3>
+      <ul role="list">
+        {
+          contributions.map((row) => (
+            <li>
+              <a href={row.repoUrl}>{row.repo}</a>
+              <span class="muted">
+                {(row.stars / 1000).toFixed(1)}k stars, {row.prs.length} merged {row.prs.length === 1 ? "PR" : "PRs"}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="writing" class="section wrap" aria-labelledby="writing-title">
+    <div class="section-head" data-reveal>
+      <h2 id="writing-title" class="section-title">Writing</h2>
+      <p class="section-lede">Long-form notes from building things, published on dev.to.</p>
+    </div>
+    <ArticleCards articles={articles} />
+    <p class="more"><a class="button" href="/writing">All articles</a></p>
+  </section>
+
+  <section id="credentials" class="section wrap" aria-labelledby="credentials-title">
+    <div class="section-head" data-reveal>
+      <h2 id="credentials-title" class="section-title">Certifications</h2>
+    </div>
+    <Credentials />
+  </section>
+
+  <ContactBand />
+</Base>
+
+<style>
+  .calendar {
+    margin-bottom: 2.5rem;
+  }
+
+  .upstream {
+    margin-top: 2.5rem;
+  }
+
+  .upstream h3 {
+    margin-bottom: 1rem;
+    font-size: var(--step-1);
+  }
+
+  .upstream ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .upstream li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  .upstream a {
+    font-weight: 600;
+  }
+
+  .more {
+    margin-top: 3rem;
+  }
+</style>

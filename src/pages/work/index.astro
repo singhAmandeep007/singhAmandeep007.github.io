@@ -1,0 +1,19 @@
+---
+/**
+ * Index of all case studies (the home page shows the same list in context).
+ */
+import { getCollection } from "astro:content";
+
+import WorkList from "@/components/WorkList.astro";
+import Page from "@/layouts/Page.astro";
+
+const studies = await getCollection("work");
+---
+
+<Page
+  title="Selected work"
+  lede="Production systems at Egnyte, described by what changed for the people using them."
+  ogImage="/og/home.png"
+>
+  <WorkList studies={studies} />
+</Page>

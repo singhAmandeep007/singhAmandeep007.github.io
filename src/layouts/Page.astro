@@ -1,0 +1,66 @@
+---
+/**
+ * Inner-page shell: Base layout plus a consistent page header.
+ *
+ * @example
+ *   <Page title="Projects" lede="Open-source work.">...</Page>
+ */
+import Base from "@/layouts/Base.astro";
+
+type Props = {
+  title: string;
+  lede?: string;
+  description?: string;
+  ogImage?: string;
+  schema?: object[];
+  /** Small line above the title, for context like the company. Use sparingly. */
+  kicker?: string;
+};
+
+const { title, lede, description = lede, ogImage, schema, kicker } = Astro.props;
+---
+
+<Base title={title} description={description} ogImage={ogImage} schema={schema}>
+  <header class="wrap page-head">
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h1 class="page-title">{title}</h1>
+    {lede && <p class="page-lede">{lede}</p>}
+    <slot name="head" />
+  </header>
+  <div class="wrap page-body">
+    <slot />
+  </div>
+</Base>
+
+<style>
+  .page-head {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: clamp(3rem, 2rem + 5vw, 7rem) clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  .kicker {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .page-title {
+    max-width: 18ch;
+    font-size: var(--step-5);
+    font-stretch: 70%;
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+  }
+
+  .page-lede {
+    max-width: 44rem;
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .page-body {
+    padding-bottom: var(--section);
+  }
+</style>

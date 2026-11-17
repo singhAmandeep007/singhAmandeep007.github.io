@@ -1,0 +1,295 @@
+---
+/**
+ * v1's GitHub showcase, rendered at build time from the sync: profile card, headline
+ * numbers, language mix across my repositories, and pinned repositories.
+ *
+ * @example <GithubShowcase />
+ */
+import { getGithubShowcase } from "@/lib/portfolio";
+
+const { profile, stats, languages, pinned } = getGithubShowcase();
+const topLanguages = languages.slice(0, 8);
+const other = Math.max(0, 100 - topLanguages.reduce((sum, l) => sum + l.share, 0));
+const tiles = [
+  { label: "Stars earned", value: stats.totalStars },
+  { label: "Public repos", value: stats.publicRepos },
+  { label: "Pull requests", value: stats.pullRequests },
+  { label: "Commits this year", value: stats.commitsLastYear },
+  { label: "Languages", value: stats.languages },
+];
+---
+
+<div class="showcase">
+  <a class="profile" href={`https://github.com/${profile.login}`} data-reveal>
+    <img src={profile.avatarUrl} alt="" width="72" height="72" loading="lazy" />
+    <span class="who">
+      <strong>{profile.name}</strong>
+      <span class="handle">@{profile.login}</span>
+      <span class="muted">{profile.followers} followers, {profile.following} following</span>
+    </span>
+    <span class="cta">View profile</span>
+  </a>
+
+  <dl class="tiles" data-reveal>
+    {
+      tiles.map((tile) => (
+        <div class="tile">
+          <dt>{tile.label}</dt>
+          <dd>{tile.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <div class="languages" data-reveal>
+    <p class="label">Language mix across my repositories</p>
+    <div class="bar" role="img" aria-label={topLanguages.map((l) => `${l.name} ${l.share}%`).join(", ")}>
+      {topLanguages.map((l) => <span style={`flex:${l.share};background:${l.color ?? "#888"}`} />)}
+      {other > 0 && <span style={`flex:${other};background:var(--border)`} />}
+    </div>
+    <ul class="legend" role="list">
+      {
+        topLanguages.map((l) => (
+          <li>
+            <i style={`background:${l.color ?? "#888"}`} />
+            {l.name} <span class="muted">{l.share}%</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <ul class="repos" role="list">
+    {
+      pinned.map((repo) => (
+        <li data-reveal>
+          <a class="repo" href={repo.url}>
+            <span class="repo-name">{repo.name}</span>
+            <span class="repo-desc">{repo.description}</span>
+            {repo.topics.length > 0 && (
+              <span class="topics">
+                {repo.topics.slice(0, 3).map((topic) => (
+                  <span>{topic}</span>
+                ))}
+              </span>
+            )}
+            <span class="repo-meta">
+              {repo.language && (
+                <span>
+                  <i style={`background:${repo.languageColor ?? "#888"}`} />
+                  {repo.language}
+                </span>
+              )}
+              <span>★ {repo.stars}</span>
+              <span>⑂ {repo.forks}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .showcase {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg-raised) 85%, transparent);
+    text-decoration: none;
+  }
+
+  .profile img {
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--signal);
+  }
+
+  .who {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .who strong {
+    font-size: var(--step-1);
+  }
+
+  .handle {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .cta {
+    margin-left: auto;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .tile {
+    padding: 1rem 1.1rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--signal) 82%, var(--bg));
+    color: var(--on-signal);
+  }
+
+  .tile dt {
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .tile dd {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--step-2);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .languages {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg-raised) 85%, transparent);
+  }
+
+  .label {
+    margin-bottom: 0.75rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .bar {
+    display: flex;
+    height: 0.6rem;
+    overflow: hidden;
+    border-radius: 999px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .legend i,
+  .repo-meta i {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    vertical-align: 0;
+  }
+
+  .repos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .repo {
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 0.6rem;
+    height: 100%;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--bg-raised) 85%, transparent);
+    text-decoration: none;
+    transition:
+      border-color 200ms ease,
+      transform 200ms ease;
+  }
+
+  .repo:hover {
+    border-color: var(--signal);
+    transform: translateY(-3px);
+  }
+
+  .repo-name {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .repo-desc {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .topics span {
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--signal) 22%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .repo-meta {
+    display: flex;
+    gap: 1rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 960px) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .repos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .tiles,
+    .repos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .repos {
+      grid-template-columns: 1fr;
+    }
+
+    .cta {
+      display: none;
+    }
+  }
+</style>

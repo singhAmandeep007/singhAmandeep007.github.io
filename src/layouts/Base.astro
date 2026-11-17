@@ -1,0 +1,136 @@
+---
+/**
+ * Page shell: SEO head, JSON-LD, theme and motion bootstrap, particle background,
+ * navigation, footer and the floating theme panel.
+ *
+ * @example
+ *   <Base title="Projects" description="Open-source work" ogImage="/og/projects.png">...</Base>
+ */
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/jetbrains-mono";
+import archivoUrl from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+
+import Background from "@/components/Background.astro";
+import Footer from "@/components/Footer.astro";
+import Nav from "@/components/Nav.astro";
+import ThemePanel from "@/components/ThemePanel.astro";
+import { profile } from "@/data/profile";
+import { DEFAULT_THEME, STORAGE_KEYS, themes } from "@/data/themes";
+import { personGraph } from "@/lib/schema";
+import "@/styles/global.css";
+
+type Props = {
+  /** Page name; the site name is appended. Omit on the home page. */
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  /** Additional JSON-LD nodes for this page. */
+  schema?: object[];
+  /** Mount the 3D hero field (home page only). */
+  field?: boolean;
+};
+
+const { title, description = profile.intro, ogImage = "/og/home.png", schema = [], field = false } = Astro.props;
+const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name}: ${profile.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogUrl = new URL(ogImage, Astro.site);
+const schemes = Object.fromEntries(themes.map((theme) => [theme.id, theme.scheme]));
+---
+
+<!doctype html>
+<html lang="en" data-theme={DEFAULT_THEME} data-scheme="dark" data-motion="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#15161a" />
+
+    <!-- Machine-readable versions of this profile, for search engines and AI tools. -->
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name}: writing`} href="/rss.xml" />
+    <link rel="alternate" type="text/markdown" title="Profile for language models" href="/llms.txt" />
+    <link rel="alternate" type="application/json" title="Resume (JSON Resume)" href="/resume.json" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
+
+    <script type="application/ld+json" set:html={JSON.stringify(personGraph())} />
+    {schema.map((node) => <script type="application/ld+json" set:html={JSON.stringify(node)} />)}
+
+    <script is:inline define:vars={{ schemes, keys: STORAGE_KEYS }}>
+      // Apply the saved theme and motion preference before first paint, so nothing flashes.
+      // Motion follows the OS setting until the visitor flips the Animations switch.
+      const root = document.documentElement;
+      let theme = null;
+      let motion = null;
+      try {
+        theme = localStorage.getItem(keys.theme);
+        motion = localStorage.getItem(keys.motion);
+      } catch {}
+      if (theme && schemes[theme]) root.dataset.theme = theme;
+      root.dataset.scheme = schemes[root.dataset.theme] || "dark";
+      root.dataset.motion =
+        motion === "on" || motion === "off"
+          ? motion
+          : matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "off"
+            : "on";
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Background />
+    {field && <canvas class="signal-field" aria-hidden="true" data-signal-field />}
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <ThemePanel />
+  </body>
+</html>
+
+<style>
+  .signal-field {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 900ms ease;
+  }
+
+  :global(html.field-ready) .signal-field {
+    opacity: 1;
+  }
+
+  /* Narrow screens draw the mark behind the hero text, so it steps back. */
+  @media (max-width: 900px) {
+    :global(html.field-ready) .signal-field {
+      opacity: 0.55;
+    }
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+  }
+</style>

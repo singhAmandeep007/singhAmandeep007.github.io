@@ -1,0 +1,125 @@
+---
+/**
+ * Case studies as wide rows: outcome-first title, measured results, stack.
+ *
+ * @example <WorkList studies={await getCollection("work")} />
+ */
+import type { CollectionEntry } from "astro:content";
+
+type Props = { studies: CollectionEntry<"work">[] };
+const studies = [...Astro.props.studies].sort((a, b) => a.data.order - b.data.order);
+---
+
+<ol class="work" role="list">
+  {
+    studies.map((study) => (
+      <li class="row" data-reveal>
+        <a class="link" href={`/work/${study.id}`}>
+          <div class="text">
+            <p class="meta">
+              {study.data.company}, {study.data.period}
+            </p>
+            <h3 class="title">{study.data.title}</h3>
+            <p class="summary">{study.data.summary}</p>
+          </div>
+          <dl class="outcomes">
+            {study.data.metrics.slice(0, 3).map((outcome) => (
+              <div>
+                <dt>{outcome.value}</dt>
+                <dd>{outcome.label}</dd>
+              </div>
+            ))}
+          </dl>
+          <span class="more">Read the case study</span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .work {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .row {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .link {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1.25rem 3rem;
+    padding-block: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    text-decoration: none;
+  }
+
+  .meta {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .title {
+    margin-top: 0.5rem;
+    font-size: var(--step-3);
+    font-stretch: 80%;
+    font-weight: 800;
+    line-height: 1;
+    transition: color 160ms ease;
+  }
+
+  .link:hover .title {
+    color: var(--accent-text);
+  }
+
+  .summary {
+    margin-top: 0.9rem;
+    max-width: 52ch;
+    color: var(--muted);
+  }
+
+  /* Values and labels share two columns, so labels line up across rows. */
+  .outcomes {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    align-items: baseline;
+    gap: 1rem 1.25rem;
+    margin: 0;
+  }
+
+  .outcomes div {
+    display: contents;
+  }
+
+  dt {
+    color: var(--accent-text);
+    font-size: var(--step-2);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .more {
+    grid-column: 1;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 760px) {
+    .link {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -36,3 +36,8 @@ stories
 *storybook.log
 
 *.todo
+# astro
+.astro
+
+# local-only material (resumes, notes)
+/.private

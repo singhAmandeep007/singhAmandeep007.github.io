@@ -1,0 +1,96 @@
+---
+/**
+ * Site footer: email, profiles and the copyright line.
+ *
+ * @example <Footer />
+ */
+import { profile } from "@/data/profile";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer no-print">
+  <div class="wrap grid">
+    <div class="contact">
+      <p class="muted">Say hello</p>
+      <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
+    </div>
+
+    <nav aria-label="Profiles">
+      <p class="muted">Elsewhere</p>
+      <ul>
+        {
+          Object.values(profile.links).map((link) => (
+            <li>
+              <a href={link.url} rel="me">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <div class="wrap colophon">
+    <p class="muted">
+      © {year}
+      {profile.name}.
+      <a href="https://github.com/singhAmandeep007/singhAmandeep007.github.io">Source</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    z-index: 1;
+    padding-block: 4rem 2rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2.5rem;
+  }
+
+  .grid p {
+    margin-bottom: 0.75rem;
+    font-size: var(--step--1);
+  }
+
+  .email {
+    font-size: var(--step-2);
+    font-weight: 700;
+    font-stretch: 85%;
+    letter-spacing: -0.01em;
+    text-decoration-color: var(--signal);
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .colophon {
+    margin-top: 3.5rem;
+    padding-right: 4.5rem;
+    font-size: var(--step--1);
+  }
+
+  .colophon a {
+    margin-left: 0.4rem;
+  }
+
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

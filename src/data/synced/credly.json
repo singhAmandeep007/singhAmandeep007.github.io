@@ -1,0 +1,320 @@
+{
+  "profileUrl": "https://www.credly.com/users/amandeep-singh.4de3948f",
+  "badges": [
+    {
+      "id": "fb057fc0-2d93-421c-97c7-2d350c75e8a0",
+      "name": "Associate Cloud Engineer Certification",
+      "issuer": "Google Cloud",
+      "issuedAt": "2026-07-15",
+      "expiresAt": "2029-07-15",
+      "image": "https://images.credly.com/images/08096465-cbfc-4c3e-93e5-93c5aa61f23e/image.png",
+      "url": "https://www.credly.com/badges/fb057fc0-2d93-421c-97c7-2d350c75e8a0",
+      "skills": [
+        "Cloud Architecture",
+        "Cloud Computing",
+        "Cloud Security",
+        "Cloud Storage",
+        "Compute Engine",
+        "GKE",
+        "Google Cloud Platform (GCP)",
+        "Identity And Access Management (IAM)",
+        "Infrastructure as Code (IaC)",
+        "Networking",
+        "Pub/sub",
+        "SQL"
+      ]
+    },
+    {
+      "id": "de2f3283-eaf8-4642-b89d-fa0780eefc11",
+      "name": "Build a Secure Google Cloud Network Skill Badge",
+      "issuer": "Google Cloud",
+      "issuedAt": "2026-06-22",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/e1131ae3-4a52-4af1-9801-b7853767cf79/image.png",
+      "url": "https://www.credly.com/badges/de2f3283-eaf8-4642-b89d-fa0780eefc11",
+      "skills": [
+        "Cloud Security",
+        "Networking",
+        "VPC Network"
+      ]
+    },
+    {
+      "id": "941cd4e8-cb72-4fa5-9ee2-0ab386788073",
+      "name": "Build Infrastructure with Terraform on Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "issuedAt": "2026-06-22",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/b18154fb-9bd3-47e5-a6f1-554be512947d/image.png",
+      "url": "https://www.credly.com/badges/941cd4e8-cb72-4fa5-9ee2-0ab386788073",
+      "skills": [
+        "Google Cloud Platform (GCP)",
+        "Infrastructure as Code (IaC)",
+        "Terraform"
+      ]
+    },
+    {
+      "id": "64ad34d9-2665-4770-a839-3d03f8c4b040",
+      "name": "Create Your First Gemini Enterprise Application",
+      "issuer": "Google Cloud",
+      "issuedAt": "2026-06-22",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/3c923d13-42da-4765-995d-59f3030e042a/blob",
+      "url": "https://www.credly.com/badges/64ad34d9-2665-4770-a839-3d03f8c4b040",
+      "skills": [
+        "AI Agents",
+        "Enterprise Application",
+        "Gemini",
+        "Gemini Enterprise"
+      ]
+    },
+    {
+      "id": "7f2f5432-b336-4bf1-b7d0-c636ce2e2162",
+      "name": "Develop Your Google Cloud Network Skill Badge",
+      "issuer": "Google Cloud",
+      "issuedAt": "2026-06-22",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/b126c61c-4781-4f03-9b2b-062963003abf/image.png",
+      "url": "https://www.credly.com/badges/7f2f5432-b336-4bf1-b7d0-c636ce2e2162",
+      "skills": [
+        "Cloud Functions",
+        "Cloud Storage",
+        "IAM",
+        "Monitoring",
+        "Pub/sub"
+      ]
+    },
+    {
+      "id": "241c8315-d83c-4514-b378-daa54bbf09f1",
+      "name": "Implement Cloud Security Fundamentals on Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "issuedAt": "2026-06-22",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/f1dbea96-0ef4-4857-bb85-3d208a82de10/image.png",
+      "url": "https://www.credly.com/badges/241c8315-d83c-4514-b378-daa54bbf09f1",
+      "skills": [
+        "App Deployment",
+        "Authentication",
+        "Cloud Key Management",
+        "GKE",
+        "Identity And Access Management",
+        "Kubectl",
+        "Kubernetes",
+        "Security",
+        "Service Account",
+        "VPC Peering"
+      ]
+    },
+    {
+      "id": "96279d66-bafb-49da-a470-40510f6b75a6",
+      "name": "Implement Load Balancing on Compute Engine Skill Badge",
+      "issuer": "Google Cloud",
+      "issuedAt": "2026-06-22",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/eea11cba-2a98-4bbe-bad2-447878dd34a2/image.png",
+      "url": "https://www.credly.com/badges/96279d66-bafb-49da-a470-40510f6b75a6",
+      "skills": [
+        "Cloud Computing",
+        "Compute Engine",
+        "GKE",
+        "Kubernetes",
+        "Networking"
+      ]
+    },
+    {
+      "id": "9e96bfac-95a1-4ce1-987d-5e64f748dd60",
+      "name": "Set Up an App Dev Environment on Google Cloud Skill Badge",
+      "issuer": "Google Cloud",
+      "issuedAt": "2026-06-22",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/42326d44-14ff-4eda-b9c5-7d8f12919253/image.png",
+      "url": "https://www.credly.com/badges/9e96bfac-95a1-4ce1-987d-5e64f748dd60",
+      "skills": [
+        "Cloud Functions",
+        "Cloud Storage",
+        "IAM",
+        "Monitoring",
+        "Pub/sub"
+      ]
+    },
+    {
+      "id": "c384132f-5e14-475f-96cd-4c3332a1ca47",
+      "name": "LFW111: Introduction to Node.js",
+      "issuer": "The Linux Foundation",
+      "issuedAt": "2025-10-23",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/80f8381f-784d-4872-8959-a0af8bfe9609/blob",
+      "url": "https://www.credly.com/badges/c384132f-5e14-475f-96cd-4c3332a1ca47",
+      "skills": [
+        "API Mocking",
+        "Node Core Libraries",
+        "Node.js",
+        "Service Prototyping",
+        "Web Platform"
+      ]
+    },
+    {
+      "id": "23b5f81f-0570-4ea1-8d9d-3d8d0375f4ee",
+      "name": "Building AI Agents with MongoDB",
+      "issuer": "MongoDB",
+      "issuedAt": "2025-08-30",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/252ed95c-8043-44f5-ae1f-6f5a6cf313c4/blob",
+      "url": "https://www.credly.com/badges/23b5f81f-0570-4ea1-8d9d-3d8d0375f4ee",
+      "skills": [
+        "AI Agents",
+        "Artificial Intelligence (AI)",
+        "Automated Artificial Intelligence (AutoAI)",
+        "Data Management",
+        "Decision Analysis",
+        "Decision Making",
+        "Decisiveness",
+        "GenAI",
+        "MongoDB",
+        "NoSQL Databases"
+      ]
+    },
+    {
+      "id": "a4a29ddd-a359-4fab-9c26-397f5e192359",
+      "name": "CRUD Operations in MongoDB",
+      "issuer": "MongoDB",
+      "issuedAt": "2025-05-01",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/d8f7a9d6-dad9-40cc-b389-a343d2d72a9e/blob",
+      "url": "https://www.credly.com/badges/a4a29ddd-a359-4fab-9c26-397f5e192359",
+      "skills": [
+        "Ad-Hoc Queries",
+        "CRUD",
+        "Data Administration",
+        "Data Management",
+        "Data Retrieval",
+        "Database Queries",
+        "Databases",
+        "MongoDB",
+        "NoSQL Databases",
+        "Query Optimization",
+        "Query Tuning"
+      ]
+    },
+    {
+      "id": "c4c1219c-4b56-4c8a-8446-305bcfeeb09c",
+      "name": "Develop Serverless Applications on Cloud Run Skill Badge",
+      "issuer": "Google Cloud",
+      "issuedAt": "2025-05-01",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/71b9b0df-64f1-4c0a-867f-942e2a5a5a14/image.png",
+      "url": "https://www.credly.com/badges/c4c1219c-4b56-4c8a-8446-305bcfeeb09c",
+      "skills": [
+        "Cloud Build",
+        "Cloud Run",
+        "Cloud Storage",
+        "Containers",
+        "Docker",
+        "Firestore",
+        "Microserverice",
+        "Pub/sub",
+        "REST API",
+        "Serverless",
+        "Service Account"
+      ]
+    },
+    {
+      "id": "4d28e3ba-83df-48de-ac9d-cd8ea98f32d2",
+      "name": "Get Started with Looker Skill Badge",
+      "issuer": "Google Cloud",
+      "issuedAt": "2025-02-27",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/6f45928f-206d-4340-98fd-ef9605fd8606/image.png",
+      "url": "https://www.credly.com/badges/4d28e3ba-83df-48de-ac9d-cd8ea98f32d2",
+      "skills": [
+        "BigQuery",
+        "Data Analysis",
+        "Data Curation",
+        "Data Visualization",
+        "Looker"
+      ]
+    },
+    {
+      "id": "dc3070a5-a91b-4b31-aa31-a742df3d3705",
+      "name": "Derive Insights from BigQuery Data Skill Badge",
+      "issuer": "Google Cloud",
+      "issuedAt": "2025-01-06",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/11088b22-7be5-4fe3-995d-c014514c8dc3/image.png",
+      "url": "https://www.credly.com/badges/dc3070a5-a91b-4b31-aa31-a742df3d3705",
+      "skills": [
+        "BigQuery",
+        "Business Intelligence",
+        "Cloud SQL",
+        "Data Analysis",
+        "Data Science",
+        "Google Apps Script",
+        "SQL"
+      ]
+    },
+    {
+      "id": "77fe399c-4ea8-48ae-8ab0-f1b8209f777b",
+      "name": "Microsoft Certified: Azure AI Fundamentals",
+      "issuer": "Microsoft",
+      "issuedAt": "2023-08-26",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/4136ced8-75d5-4afb-8677-40b6236e2672/azure-ai-fundamentals-600x600.png",
+      "url": "https://www.credly.com/badges/77fe399c-4ea8-48ae-8ab0-f1b8209f777b",
+      "skills": [
+        "Azure Bot Services",
+        "Azure Machine Learning",
+        "Cognitive Services"
+      ]
+    },
+    {
+      "id": "3fb6cf93-197f-42a0-948d-028b186b916c",
+      "name": "Microsoft Certified: Azure Data Fundamentals",
+      "issuer": "Microsoft",
+      "issuedAt": "2023-06-30",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/70eb1e3f-d4de-4377-a062-b20fb29594ea/azure-data-fundamentals-600x600.png",
+      "url": "https://www.credly.com/badges/3fb6cf93-197f-42a0-948d-028b186b916c",
+      "skills": [
+        "Azure",
+        "Azure Cosmos DB",
+        "Azure Data Analyst",
+        "Azure Data Engineer",
+        "Azure Data Warehouse",
+        "Azure Database Administrator",
+        "Azure Databricks",
+        "Azure SQL Data Warehouse",
+        "Azure SQL Database",
+        "Azure Synapse Analytics",
+        "Cloud",
+        "Cloud Data",
+        "Cloud Data Services",
+        "Data Analytics",
+        "Data Processing",
+        "Data Visualization",
+        "MariaDB",
+        "MySQL",
+        "PostgreSQL",
+        "Power BI",
+        "SQL Server On Azure Virtual Machines",
+        "Virtualization"
+      ]
+    },
+    {
+      "id": "1eb13bbd-e695-433b-9a4c-73c00deb1886",
+      "name": "Microsoft Certified: Azure Fundamentals",
+      "issuer": "Microsoft",
+      "issuedAt": "2023-05-13",
+      "expiresAt": null,
+      "image": "https://images.credly.com/images/be8fcaeb-c769-4858-b567-ffaaa73ce8cf/image.png",
+      "url": "https://www.credly.com/badges/1eb13bbd-e695-433b-9a4c-73c00deb1886",
+      "skills": [
+        "Azure",
+        "Cloud Data",
+        "Cloud Networking",
+        "Cloud Security",
+        "Cloud Services",
+        "Cloud Storage",
+        "Virtualization"
+      ]
+    }
+  ]
+}

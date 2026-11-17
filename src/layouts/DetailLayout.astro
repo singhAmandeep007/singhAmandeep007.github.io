@@ -1,0 +1,164 @@
+---
+/**
+ * Shared shell for detail pages (case studies and projects): headline metrics, an optional
+ * media slider, the Markdown body beside a sticky side panel, a "next" link and the contact band.
+ *
+ * @example
+ *   <DetailLayout title="…" lede="…" metrics={[…]} media={slides} next={{ href, title, label }}>
+ *     <Content />
+ *     <Fragment slot="aside">…</Fragment>
+ *   </DetailLayout>
+ */
+import ContactBand from "@/components/ContactBand.astro";
+import MediaSlider from "@/components/MediaSlider.astro";
+import Page from "@/layouts/Page.astro";
+import type { Slide } from "@/lib/portfolio";
+
+type Props = {
+  title: string;
+  lede: string;
+  kicker?: string;
+  ogImage: string;
+  schema?: object[];
+  metrics: { value: string; label: string }[];
+  media?: Slide[];
+  next: { href: string; title: string; label: string };
+};
+
+const { title, lede, kicker, ogImage, schema, metrics, media = [], next } = Astro.props;
+---
+
+<Page title={title} lede={lede} kicker={kicker} ogImage={ogImage} schema={schema}>
+  {
+    metrics.length > 0 && (
+      <dl class="metrics" slot="head">
+        {metrics.map((metric) => (
+          <div>
+            <dt>{metric.value}</dt>
+            <dd>{metric.label}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  {
+    media.length > 0 && (
+      <div class="media">
+        <MediaSlider title={title} slides={media} />
+      </div>
+    )
+  }
+
+  <div class="layout">
+    <article class="prose">
+      <slot />
+    </article>
+    <aside class="aside">
+      <slot name="aside" />
+    </aside>
+  </div>
+
+  <a class="next" href={next.href}>
+    <span class="muted">{next.label}</span>
+    <span class="next-title">{next.title}</span>
+  </a>
+</Page>
+<ContactBand />
+
+<style>
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1.5rem 2rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .metrics dt {
+    color: var(--accent-text);
+    font-size: var(--step-3);
+    font-stretch: 72%;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .metrics dd {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .media {
+    max-width: 60rem;
+    margin-bottom: 3rem;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 4rem;
+    padding-top: 2rem;
+  }
+
+  .aside {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    position: sticky;
+    top: 6rem;
+  }
+
+  /* Aside content comes from each page's slot, so these selectors reach into it. */
+  .aside :global(h2) {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+
+  .aside :global(ul) {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .aside :global(.note) {
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .next {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: var(--section);
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    text-decoration: none;
+  }
+
+  .next-title {
+    font-size: var(--step-3);
+    font-stretch: 80%;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .next:hover .next-title {
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .aside {
+      position: static;
+    }
+  }
+</style>

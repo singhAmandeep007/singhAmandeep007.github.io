@@ -1,0 +1,312 @@
+---
+/**
+ * Resume as a single-column, ATS-friendly page. Prints to A4, and `npm run resume:pdf`
+ * renders this exact page to public/Amandeep-Singh-Resume.pdf.
+ */
+import { education, experience, formatMonth, profile, skills } from "@/data/profile";
+import Base from "@/layouts/Base.astro";
+import { getBadges, getProjects } from "@/lib/portfolio";
+
+const { certifications } = getBadges();
+const selected = (await getProjects()).filter((project) => project.featured).slice(0, 3);
+const host = new URL(profile.site).host;
+const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0];
+const summary =
+  "Full-stack engineer with 5+ years building production web applications in TypeScript, React, Go and Node.js on Google Cloud. I build AI agents and MCP-based tooling with Claude, and I'm strongest where frontend performance, CI/CD and developer experience meet.";
+---
+
+<Base title="Resume" description={summary} ogImage="/og/resume.png">
+  <div class="wrap screen-actions no-print">
+    <a class="button button-primary" href={profile.resumePdf} download>Download PDF</a>
+    <button class="button" type="button" onclick="window.print()">Print</button>
+    <a class="button" href="/resume.json">resume.json</a>
+  </div>
+
+  <article class="wrap resume">
+    <header class="top">
+      <h1>{profile.name}</h1>
+      <p class="role">{profile.title}: TypeScript, React, Go, AI agents</p>
+      <p class="contact">
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <span>{profile.location.city}, {profile.location.country}</span>
+        <a href={profile.site}>{host}</a>
+        <a href={profile.links.linkedin.url}>linkedin.com/in/{profile.links.linkedin.handle}</a>
+        <a href={profile.links.github.url}>github.com/{profile.links.github.handle}</a>
+      </p>
+    </header>
+
+    <section>
+      <h2>Summary</h2>
+      <p>{summary}</p>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      {
+        experience.map((role) => (
+          <div class="role-block">
+            <div class="role-head">
+              <h3>
+                {role.title}, {role.company}
+              </h3>
+              <p class="dates">
+                {formatMonth(role.start)} to {formatMonth(role.end)}, {role.location}
+              </p>
+            </div>
+            <ul>
+              {role.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <dl class="skills">
+        {
+          skills.map((group) => (
+            <div>
+              <dt>{group.name}</dt>
+              <dd>{group.items.join(", ")}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section>
+      <h2>Open source</h2>
+      <ul>
+        {
+          selected.map((project) => (
+            <li>
+              <strong>{project.title}</strong> (
+              {(project.url ?? `${profile.site}/projects/${project.slug}`).replace("https://", "")}):{" "}
+              {firstSentence(project.summary)}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="split">
+      <div>
+        <h2>Certifications</h2>
+        <ul class="plain">
+          {
+            certifications.map((badge) => (
+              <li>
+                {badge.name}, {badge.issuer} ({badge.issuedAt.slice(0, 4)})
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2>Education</h2>
+        <ul class="plain">
+          {
+            education.map((entry) => (
+              <li>
+                {entry.degree}, {entry.school} ({entry.start} to {entry.end})
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .screen-actions {
+    max-width: 52rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 2.5rem;
+  }
+
+  .resume {
+    max-width: 52rem;
+    padding-block: 2.5rem var(--section);
+    font-size: var(--step-0);
+    line-height: 1.5;
+  }
+
+  .top h1 {
+    font-size: var(--step-4);
+    font-stretch: 72%;
+    font-weight: 800;
+  }
+
+  .role {
+    margin-top: 0.4rem;
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  section {
+    margin-top: 2.25rem;
+  }
+
+  h2 {
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--step-1);
+    font-stretch: 85%;
+  }
+
+  .role-block + .role-block {
+    margin-top: 1.5rem;
+  }
+
+  .role-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+  }
+
+  h3 {
+    font-size: var(--step-0);
+    font-weight: 700;
+  }
+
+  .dates {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  ul {
+    margin: 0.6rem 0 0;
+    padding-left: 1.1em;
+  }
+
+  li + li {
+    margin-top: 0.35rem;
+  }
+
+  .plain {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .skills {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .skills div {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 1rem;
+  }
+
+  .skills dt {
+    font-weight: 700;
+  }
+
+  .skills dd {
+    margin: 0;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  @media (max-width: 640px) {
+    .skills div,
+    .split {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 11mm 13mm 10mm;
+    }
+
+    :global(body) {
+      font-size: 9pt;
+    }
+
+    /* ATS parsers read the PDF's text layer: normal width and spacing keep words separate. */
+    .resume,
+    .resume * {
+      font-stretch: 100% !important;
+      letter-spacing: 0 !important;
+      word-spacing: 0.08em;
+    }
+
+    .resume {
+      max-width: none;
+      padding: 0;
+      font-size: 9pt;
+      line-height: 1.32;
+    }
+
+    .top h1 {
+      font-size: 20pt;
+    }
+
+    .role {
+      font-size: 11pt;
+    }
+
+    .contact {
+      font-size: 8.8pt;
+    }
+
+    section {
+      margin-top: 9pt;
+    }
+
+    h2 {
+      margin-bottom: 4pt;
+      padding-bottom: 2pt;
+      font-size: 10pt;
+    }
+
+    ul {
+      margin-top: 3pt;
+    }
+
+    .role-block + .role-block {
+      margin-top: 8pt;
+    }
+
+    li + li {
+      margin-top: 2pt;
+    }
+
+    .role-block,
+    .skills div,
+    li {
+      break-inside: avoid;
+    }
+
+    .skills div {
+      grid-template-columns: 8rem 1fr;
+    }
+  }
+</style>

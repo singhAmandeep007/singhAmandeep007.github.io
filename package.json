@@ -2,66 +2,55 @@
   "name": "singhamandeep007",
   "private": true,
   "license": "MIT",
-  "version": "0.1.0",
-  "description": "Portfolio website of Amandeep Singh",
+  "version": "2.0.0",
+  "description": "Portfolio of Amandeep Singh: senior full-stack and AI engineer",
   "homepage": "https://singhamandeep007.github.io/",
   "author": {
     "email": "amandeep.singh.fsd@gmail.com",
     "name": "Amandeep Singh"
   },
   "type": "module",
-  "dependencies": {
-    "@tsparticles/react": "^3.0.0",
-    "react": "^18.2.0",
-    "react-awesome-slider": "^4.1.0",
-    "react-dom": "^18.2.0",
-    "react-focus-lock": "^2.12.0",
-    "react-icons": "^5.1.0",
-    "react-markdown": "^9.0.1",
-    "react-router-dom": "^6.22.3",
-    "styled-components": "^6.1.8",
-    "tsparticles": "^3.8.1",
-    "uuid": "^9.0.1"
+  "engines": {
+    "node": ">=22.22.0"
   },
   "scripts": {
-    "start": "vite",
-    "build": "run-s tsc:check && vite build",
-    "preview": "vite preview",
-    "lint": "run-s format:write lint:check:script format:check tsc:check",
-    "lint:check:script": "eslint --config ./.eslintrc.cjs \"src/**/*.{js,jsx,ts,tsx}\" --report-unused-disable-directives --max-warnings 0",
-    "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx,css,scss,html,md,json}\" --config ./.prettierrc.cjs",
-    "format:write": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css,scss,html,md,json}\"  --config ./.prettierrc.cjs",
-    "tsc:check": "tsc --project ./tsconfig.json --noEmit --skipLibCheck"
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run format:check && npm run check",
+    "sync": "node scripts/sync.ts",
+    "resume:pdf": "astro build && node scripts/resume-pdf.ts",
+    "refresh": "npm run sync && npm run resume:pdf",
+    "new": "node scripts/new.ts"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.0",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@tsparticles/basic": "^4.4.0",
+    "@tsparticles/engine": "^4.4.0",
+    "@tsparticles/shape-image": "^4.4.0",
+    "astro": "^7.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^20.12.7",
-    "@types/react": "^18.2.79",
-    "@types/react-dom": "^18.2.25",
-    "@types/uuid": "^9.0.8",
-    "@typescript-eslint/eslint-plugin": "^7.7.0",
-    "@typescript-eslint/parser": "^7.7.0",
-    "@vitejs/plugin-react": "^4.2.1",
-    "babel-plugin-styled-components": "^2.1.4",
-    "eslint": "^8.57.0",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-jsx-a11y": "^6.8.0",
-    "eslint-plugin-react": "^7.34.1",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-react-refresh": "^0.4.6",
-    "npm-run-all": "^4.1.5",
-    "prettier": "^3.2.5",
-    "prettier-plugin-organize-imports": "^3.2.4",
-    "rollup-plugin-visualizer": "^5.12.0",
-    "typescript": "^5.4.5",
-    "vite": "^5.2.9",
-    "vite-plugin-checker": "^0.6.4",
-    "vite-plugin-inspect": "^0.8.3",
-    "vite-plugin-svgr": "^4.2.0"
-  },
-  "resolutions": {
-    "styled-components": "^5"
-  },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.9.5"
+    "@astrojs/check": "^0.9.10",
+    "@fontsource/archivo": "^5.3.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.64.1",
+    "prettier": "^3.6.0",
+    "prettier-plugin-astro": "^0.14.1",
+    "satori": "^0.62.0",
+    "typescript": "^6.0.0"
   }
 }
