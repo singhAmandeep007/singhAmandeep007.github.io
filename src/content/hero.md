@@ -13,7 +13,7 @@
 # Up to 12 moments. Phrase them as what the work is ("Crafting ..."), not "I did ...".
 moments:
   - shape: mark
-    text: Shipping **enterprise web apps** used by thousands of customers every day.
+    text: Shipping **enterprise applications** serving thousands of businesses and customers every day.
   - shape: brackets
     label: interfaces
     text: Crafting **fast, polished interfaces** people enjoy using.
@@ -25,17 +25,17 @@ moments:
   - shape: agents
     text: Building **AI agents** engineers trust, grounded in live data.
   - shape: bars
-    text: "Obsessing over **performance**: builds 90% faster, bundles 28% smaller."
+    text: "Obsessing over **performance**: faster builds, smaller bundles."
   - shape: frame
     label: quality
     text: Raising the bar on **clean code, testing and dev tooling**.
   - shape: padlock
     text: Shipping with **security** in mind, and patching what slips through.
   - shape: rings
-    text: Shaping ideas with **product, design and customers**, then demoing them.
+    text: Shaping ideas with **product, design and customers**, turning them into working solutions.
   - shape: stack
     label: delivery
-    text: Bringing **multiple projects** together, from planning to delivery.
+    text: Aligning **engineering work**, from planning to delivery.
   - shape: rocket
     text: Owning work **end to end**, from research to launch and every iteration after.
   - shape: bubble
