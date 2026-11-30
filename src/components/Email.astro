@@ -1,0 +1,23 @@
+---
+/**
+ * An email address as text, with a line-break opportunity after the "@", so on a narrow
+ * screen it wraps as "name@ / domain" instead of breaking mid-word.
+ *
+ * @example <a href={`mailto:${profile.email}`}><Email address={profile.email} /></a>
+ */
+type Props = { address: string };
+const { address } = Astro.props;
+const at = address.indexOf("@");
+---
+
+{
+  at > 0 ? (
+    <>
+      {address.slice(0, at + 1)}
+      <wbr />
+      {address.slice(at + 1)}
+    </>
+  ) : (
+    address
+  )
+}

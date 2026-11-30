@@ -115,7 +115,11 @@ const schema = [
         <>
           <h2>On GitHub</h2>
           <ul>
-            {project.stars > 0 && <li>★ {project.stars} stars</li>}
+            {project.stars > 0 && (
+              <li>
+                ★ {project.stars} {project.stars === 1 ? "star" : "stars"}
+              </li>
+            )}
             {project.language && <li>Mostly {project.language}</li>}
             {project.updatedAt && <li>Updated {formatDate(project.updatedAt)}</li>}
             {project.forkOf && <li>Rewrite of {project.forkOf}</li>}

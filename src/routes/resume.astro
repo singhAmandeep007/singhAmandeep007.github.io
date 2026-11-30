@@ -3,6 +3,7 @@
  * Resume as a single-column, ATS-friendly page. Prints to A4, and `npm run resume:pdf`
  * renders this exact page to public/Amandeep-Singh-Resume.pdf.
  */
+import Email from "@/components/Email.astro";
 import { education, experience, formatMonth, profile, skills } from "@/data/profile";
 import Base from "@/layouts/Base.astro";
 import { getBadges, getProjects } from "@/lib/portfolio";
@@ -27,7 +28,7 @@ const summary =
       <h1>{profile.name}</h1>
       <p class="role">{profile.title}: TypeScript, React, Go, AI agents</p>
       <p class="contact">
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a href={`mailto:${profile.email}`}><Email address={profile.email} /></a>
         <span>{profile.location.city}, {profile.location.country}</span>
         <a href={profile.site}>{host}</a>
         <a href={profile.links.linkedin.url}>linkedin.com/in/{profile.links.linkedin.handle}</a>

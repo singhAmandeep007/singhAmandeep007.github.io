@@ -9,6 +9,7 @@
  *
  * @example <a class="button" href="/#contact" data-contact>Get in touch</a>
  */
+import Email from "@/components/Email.astro";
 import { profile } from "@/data/profile";
 ---
 
@@ -29,7 +30,7 @@ import { profile } from "@/data/profile";
   </p>
 
   <div class="email">
-    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    <a href={`mailto:${profile.email}`}><Email address={profile.email} /></a>
     <button class="copy" type="button" data-copy={profile.email} hidden>Copy</button>
   </div>
 
@@ -167,10 +168,9 @@ import { profile } from "@/data/profile";
     font-size: 0.9rem;
   }
 
-  /* A long address wraps rather than being cut off, so it can always be read in full. */
+  /* A long address wraps after its "@" rather than being cut off. */
   .email a {
     min-width: 0;
-    overflow-wrap: anywhere;
   }
 
   .copy {

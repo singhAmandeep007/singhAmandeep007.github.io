@@ -198,6 +198,13 @@ const loading = (index: number) =>
     cursor: pointer;
   }
 
+  /* The dot stays small, but the area a finger can hit is 32px square. */
+  .max::after {
+    content: "";
+    position: absolute;
+    inset: -0.65rem;
+  }
+
   .max::after {
     /* Larger touch target without a larger dot. */
     content: "";

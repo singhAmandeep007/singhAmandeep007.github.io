@@ -4,6 +4,7 @@
  *
  * @example <Footer />
  */
+import Email from "@/components/Email.astro";
 import { profile } from "@/data/profile";
 
 const year = new Date().getFullYear();
@@ -13,7 +14,7 @@ const year = new Date().getFullYear();
   <div class="wrap grid">
     <div class="contact">
       <p class="muted">Say hello</p>
-      <a class="email" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <a class="email" href={`mailto:${profile.email}`}><Email address={profile.email} /></a>
     </div>
 
     <nav aria-label="Profiles">
@@ -67,7 +68,6 @@ const year = new Date().getFullYear();
     font-stretch: 85%;
     letter-spacing: -0.01em;
     text-decoration-color: var(--signal);
-    overflow-wrap: anywhere;
   }
 
   ul {

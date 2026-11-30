@@ -5,6 +5,7 @@
  *
  * @example <ContactBand />
  */
+import Email from "@/components/Email.astro";
 import { profile } from "@/data/profile";
 ---
 
@@ -17,7 +18,7 @@ import { profile } from "@/data/profile";
         is open.
       </p>
       <div class="actions">
-        <a class="button dark" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a class="button dark" href={`mailto:${profile.email}`}><Email address={profile.email} /></a>
         <a class="button outline" href={profile.links.linkedin.url}>LinkedIn</a>
         <a class="button outline" href={profile.links.github.url}>GitHub</a>
       </div>
