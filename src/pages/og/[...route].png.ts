@@ -37,7 +37,7 @@ export const getStaticPaths = (async () => {
   }
   if (site.work.page)
     for (const study of await getCollection("work"))
-      cards[`work/${study.id}`] = { title: study.data.title, subtitle: `Case study, ${study.data.company}` };
+      cards[`work/${study.id}`] = { title: study.data.title, subtitle: `Case study: ${study.data.period}` };
   if (site.writing.page) cards.writing = { title: "Writing", subtitle: "Notes from building things, on dev.to" };
   if (site.about.page) cards.about = { title: "About me", subtitle: profile.tagline };
   if (shows("github", "page"))

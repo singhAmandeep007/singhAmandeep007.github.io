@@ -83,7 +83,8 @@ A repository that is private, or missing from the synced GitHub data, shows "Pri
 
 ## Case studies
 
-Case studies describe work at an employer, at `/work/<slug>`.
+Case studies describe production work, at `/work/<slug>`.
+They deliberately do not name the employer; only the resume (`/resume`, `resume.json` and the PDF) does, from `experience` in `src/data/profile.ts`.
 They live in `src/content/work/<slug>/index.md`, with media beside them, just like projects.
 
 ```sh
@@ -96,7 +97,6 @@ The template, `scripts/templates/work.md`, has "The problem", "What I did" and "
 | --------- | -------- | ------------------------------------------------------------------------ |
 | `title`   | yes      | The outcome, not the activity.                                           |
 | `summary` | yes      | One sentence for lists and link previews.                                |
-| `company` | yes      | Employer name.                                                           |
 | `role`    | yes      | Your part, for example "Design and implementation".                      |
 | `period`  | yes      | The area or time span.                                                   |
 | `order`   | yes      | Lower numbers come first.                                                |

@@ -20,9 +20,7 @@ const Row = site.work.page ? "a" : "div";
       <li class="row" data-reveal>
         <Row class="link" href={site.work.page ? `/work/${study.id}` : undefined}>
           <div class="text">
-            <p class="meta">
-              {study.data.company}, {study.data.period}
-            </p>
+            <p class="meta">{study.data.period}</p>
             <h3 class="title">{study.data.title}</h3>
             <p class="summary">{study.data.summary}</p>
           </div>

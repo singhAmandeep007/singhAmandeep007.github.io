@@ -46,18 +46,19 @@ export const profile = {
   email: "amandeep.singh.fsd@gmail.com",
   location: { city: "New Delhi", country: "India", countryCode: "IN" },
   /** One line used in titles, meta descriptions and link previews. */
-  tagline: "Full-stack engineer building AI agents and the web apps they run beside.",
+  tagline: "Full-stack engineer building fast web apps, data tooling and AI agents.",
   /** Hero statement. Keep it specific; it is the first thing a reader sees. */
-  headline: "I build web apps that move petabytes, and AI agents that help run them.",
+  headline: "Shipping enterprise web apps used by thousands of customers every day.",
   intro:
-    "Full-stack engineer at Egnyte with 5+ years shipping production software. React and TypeScript on the front, Go and Node behind it, deployed on Google Cloud. Lately I build agentic tooling: MCP servers, Claude-based assistants, and automation that turns a ticket into a reviewable merge request.",
+    "Full-stack engineer with 5+ years in TypeScript, React, Next.js, Node.js, Go and Google Cloud. Ships faster with agentic AI workflows, without trading away performance, clean code or long-term maintainability. Self-taught, always learning, and writing about it on dev.to.",
   /** Large scroll-revealed statement on the home page. One idea, two sentences at most. */
   statement:
     "I'm happiest where performance and developer experience meet. Lately that means AI agents engineers actually trust: grounded in live data, built on typed tools, with a person approving every merge.",
   /** Longer narrative for the about block and llms.txt. */
   about: [
-    "I work across the stack. At Egnyte I rebuilt the frontend toolchain of the app that runs petabyte-scale customer data migrations, which cut cold builds by 90% and test runs by 75%.",
-    "Recently I've been building AI tooling that engineers use every day: a Slack assistant that diagnoses escalations over MCP, and an agent that takes a security ticket from CVE research to a tested merge request. I write about what I learn on dev.to and keep the useful parts open source.",
+    "The work covers every phase: research, design, build, deploy, then improving on real feedback. Most of it happens alongside product managers, designers, backend engineers and customers, from the first brainstorm to the demo.",
+    "Day to day that means enterprise products used by thousands of customers, data pipelines and analytics tooling, automation that removes repetitive engineering chores, and AI agents grounded in live data. Performance, clean code, testing, security and good developer tooling run through all of it, along with on-call escalations and agile delivery across several projects at once.",
+    "Outside the day job: open source, technical writing on dev.to, tech sessions for other engineers, and plenty of exploring and hacking on new ideas.",
   ],
   links: {
     github: { label: "GitHub", url: "https://github.com/singhAmandeep007", handle: "singhAmandeep007" },
@@ -82,7 +83,7 @@ export const experience: Role[] = [
     end: null,
     location: "Remote, India",
     summary:
-      "Sole frontend engineer on a cross-functional team that owns Egnyte's data migration product, which moves petabytes of customer data across 1,000+ customer domains. I work from UI architecture through backend services, CI and on-call.",
+      "Sole frontend engineer on a cross-functional team that owns a data migration product, which moves petabytes of customer data across 1,000+ customer domains. The work runs from UI architecture through backend services, CI and on-call.",
     highlights: [
       "Rebuilt the migration app's frontend toolchain: cold builds 90% faster (under 10 s), hot reload 95% faster (under 500 ms), tests 75% faster, and a 28% smaller bundle, behind a hardened Jenkins pipeline.",
       "Built Claude-based internal tools used daily: a Slack assistant connected to Jira, BigQuery and Grafana over MCP that diagnoses escalations against past tickets and live data, and an agent that takes a security ticket through CVE research, patching and verification to a reviewable merge request.",

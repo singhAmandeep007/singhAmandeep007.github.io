@@ -3,7 +3,6 @@
 title: {{title}}
 # One sentence for lists and link previews.
 summary: Describe what changed because of this work, with a number if you have one.
-company: {{company}}
 role: Your role, e.g. Design and implementation
 period: The area or time span, e.g. CI/CD and release engineering
 # Lower numbers come first.

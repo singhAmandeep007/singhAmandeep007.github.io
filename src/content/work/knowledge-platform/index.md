@@ -1,7 +1,6 @@
 ---
 title: A self-serve knowledge portal and analytics platform
 summary: Built an internal knowledge base and analytics platform from scratch, so cross-functional teams answer their own data questions.
-company: Egnyte
 role: Architect and full-stack builder
 period: Internal platforms
 order: 4

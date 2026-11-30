@@ -32,7 +32,7 @@ const schema = [
 <DetailLayout
   title={study.data.title}
   lede={study.data.summary}
-  kicker={`${study.data.company}, ${study.data.role}`}
+  kicker={study.data.role}
   ogImage={`/og/work/${study.id}.png`}
   schema={schema}
   metrics={study.data.metrics}

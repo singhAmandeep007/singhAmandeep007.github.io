@@ -3,25 +3,41 @@
 # The shapes cycle in this order, on a click or every few seconds; the first is what loads.
 #
 #   shape: a name from src/data/shapes.ts (mark, brackets, stack, store, frame, agents, bars,
-#          chart), or a shape written out in full (docs/shapes.md). Try shapes at /dev/shapes.
+#          chart, gear, padlock, rings, rocket, bubble), or a shape written out in full
+#          (docs/shapes.md). Try shapes at /dev/shapes.
 #   label: optional; the name under the scene. Defaults to the shape's own label.
 #   text:  the headline. **Bold** marks the phrase shown in the theme colour. Keep each one
 #          about as long as the others, so the hero does not jump. Leave it out to use the
 #          `headline` from src/data/profile.ts (the one search engines and the resume show).
+#
+# Up to 12 moments. Phrase them as what the work is ("Crafting ..."), not "I did ...".
 moments:
   - shape: mark
+    text: Shipping **enterprise web apps** used by thousands of customers every day.
   - shape: brackets
-    text: I'm a **software engineer** who builds web apps people enjoy using.
-  - shape: stack
-    text: I work **full stack**, with React up front and Go and Node behind it.
-  - shape: store
-    text: I build the tools that move **petabytes** of customer data.
-  - shape: frame
-    text: I build **dev tooling** that keeps whole teams shipping.
-  - shape: agents
-    text: I code with **Claude**, and build agents that help run production.
-  - shape: bars
-    text: I love **performance**. Builds 90% faster, bundles 28% smaller.
+    label: interfaces
+    text: Crafting **fast, polished interfaces** people enjoy using.
   - shape: chart
-    text: I play with **visualizations**, from charts to 3D shaders.
+    label: data and analytics
+    text: Turning raw data into **pipelines and analytics** teams act on.
+  - shape: gear
+    text: "**Automating** the repetitive work engineers do every day."
+  - shape: agents
+    text: Building **AI agents** engineers trust, grounded in live data.
+  - shape: bars
+    text: "Obsessing over **performance**: builds 90% faster, bundles 28% smaller."
+  - shape: frame
+    label: quality
+    text: Raising the bar on **clean code, testing and dev tooling**.
+  - shape: padlock
+    text: Shipping with **security** in mind, and patching what slips through.
+  - shape: rings
+    text: Shaping ideas with **product, design and customers**, then demoing them.
+  - shape: stack
+    label: delivery
+    text: Bringing **multiple projects** together, from planning to delivery.
+  - shape: rocket
+    text: Owning work **end to end**, from research to launch and every iteration after.
+  - shape: bubble
+    text: Sharing knowledge through **open source, writing and tech talks**.
 ---

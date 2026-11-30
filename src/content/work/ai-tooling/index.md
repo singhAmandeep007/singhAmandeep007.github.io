@@ -1,7 +1,6 @@
 ---
 title: Claude-based agents that engineers use every day
 summary: A Slack assistant that diagnoses escalations over MCP, and an agent that takes a security ticket from CVE research to a reviewable merge request.
-company: Egnyte
 role: Full-stack engineer, design and build
 period: Internal tooling
 order: 1

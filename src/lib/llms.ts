@@ -31,7 +31,7 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
   const pages: [boolean, string, string][] = [
     [true, "/", "Home"],
     [shows("about", "page"), "/about", "About: story, quick facts and certifications"],
-    [shows("work", "page"), "/work", "Case studies from my work at Egnyte"],
+    [shows("work", "page"), "/work", "Case studies from production work"],
     [shows("projects", "page"), "/projects", "Every project, grouped by kind"],
     [shows("github", "page"), "/github", "GitHub contributions, pinned repositories and merged upstream pull requests"],
     [shows("writing", "page"), "/writing", "Articles"],
@@ -43,12 +43,7 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
 
   push("## Experience", "");
   for (const role of experience) {
-    push(
-      `### ${role.title}, ${role.company} (${formatMonth(role.start)} to ${formatMonth(role.end)})`,
-      "",
-      role.summary,
-      ""
-    );
+    push(`### ${role.title} (${formatMonth(role.start)} to ${formatMonth(role.end)})`, "", role.summary, "");
     for (const item of role.highlights) push(`- ${item}`);
     push("");
   }

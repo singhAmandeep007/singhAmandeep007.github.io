@@ -117,7 +117,6 @@ async function newWork(name: string) {
 
   const content = await render("work.md", {
     title: yaml(toTitle(name)),
-    company: yaml("Egnyte"),
     order: String(await nextOrder("work", 1)),
   });
 

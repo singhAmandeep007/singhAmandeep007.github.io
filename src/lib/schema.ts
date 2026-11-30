@@ -5,7 +5,7 @@
  * @example
  *   <script type="application/ld+json" set:html={JSON.stringify(personGraph())} />
  */
-import { education, experience, profile, skills } from "@/data/profile";
+import { education, profile, skills } from "@/data/profile";
 import { getBadges } from "@/lib/portfolio";
 
 export const PERSON_ID = `${profile.site}/#person`;
@@ -13,7 +13,6 @@ export const WEBSITE_ID = `${profile.site}/#website`;
 
 /** Person + WebSite nodes, included on every page. */
 export function personGraph() {
-  const current = experience.find((role) => role.end === null);
   const { certifications } = getBadges();
 
   return {
@@ -34,7 +33,6 @@ export function personGraph() {
           addressLocality: profile.location.city,
           addressCountry: profile.location.countryCode,
         },
-        worksFor: current ? { "@type": "Organization", name: current.company, url: current.companyUrl } : undefined,
         alumniOf: [...new Set(education.map((entry) => entry.school))].map((name) => ({
           "@type": "CollegeOrUniversity",
           name,

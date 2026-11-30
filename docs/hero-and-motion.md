@@ -5,7 +5,7 @@ How the WebGL scene, the particle background and the page animations work, and t
 ## The WebGL scene
 
 The scene draws a lit 3D object through a hex grid of glyphs, in three tones: shade, mid and highlight.
-The home page hero cycles through eight shapes, each with its own headline; a project or case study page shows its own shape beside the title.
+The home page hero cycles through twelve moments, each a shape with its own headline; a project or case study page shows its own shape beside the title.
 It is raw WebGL2 with no libraries:
 
 - `src/scripts/signal-field.shaders.ts`: the glyph list and the GLSL (`shapeFragment`, `GLYPH_FRAGMENT`).
@@ -23,16 +23,21 @@ The canvas is fixed behind the page (`.signal-field` in `src/layouts/Base.astro`
 The home page's shapes, their order and the headline for each come from `src/content/hero.md` (see [Managing content](content.md#home-page-hero)).
 The named shapes it uses are in `src/data/shapes.ts`:
 
-| Shape                         | Label            | Name in `shapes` | Resting view    |
-| ----------------------------- | ---------------- | ---------------- | --------------- |
-| The "A" mark                  | `<A />`          | `mark`           | Turned a little |
-| Code brackets `</>`           | `web apps`       | `brackets`       | Turned a little |
-| Three slabs                   | `full stack`     | `stack`          | Isometric       |
-| Three stacked discs           | `petabytes`      | `store`          | From above      |
-| The frame of a cube           | `dev tooling`    | `frame`          | Isometric       |
-| A hub with six nodes circling | `AI agents`      | `agents`         | From above      |
-| Four rising bars              | `performance`    | `bars`           | Three-quarter   |
-| A line chart                  | `visualizations` | `chart`          | Turned a little |
+| Shape                         | Label               | Name in `shapes` | Resting view    |
+| ----------------------------- | ------------------- | ---------------- | --------------- |
+| The "A" mark                  | `<A />`             | `mark`           | Turned a little |
+| Code brackets `</>`           | `web apps`          | `brackets`       | Turned a little |
+| Three slabs                   | `full stack`        | `stack`          | Isometric       |
+| Three stacked discs           | `petabytes`         | `store`          | From above      |
+| The frame of a cube           | `dev tooling`       | `frame`          | Isometric       |
+| A hub with six nodes circling | `AI agents`         | `agents`         | From above      |
+| Four rising bars              | `performance`       | `bars`           | Three-quarter   |
+| A line chart                  | `visualizations`    | `chart`          | Turned a little |
+| A turning gear                | `automation`        | `gear`           | Turned a little |
+| A padlock                     | `security`          | `padlock`        | Turned a little |
+| Three linked rings            | `collaboration`     | `rings`          | Turned a little |
+| A rocket                      | `end to end`        | `rocket`         | Three-quarter   |
+| A speech bubble               | `knowledge sharing` | `bubble`         | Turned a little |
 
 A click anywhere in the hero (outside links, buttons and the settings panel) morphs to the next shape and sends a ripple from the click.
 Left alone, the scene moves on by itself every 9 seconds (`morph.rest` in `src/data/scene.ts`).

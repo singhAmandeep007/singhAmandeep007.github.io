@@ -78,7 +78,6 @@ const work = defineCollection({
     title: z.string(),
     /** One sentence: the outcome, not the activity. Shown in lists and link previews. */
     summary: z.string(),
-    company: z.string(),
     role: z.string(),
     period: z.string(),
     order: z.number(),

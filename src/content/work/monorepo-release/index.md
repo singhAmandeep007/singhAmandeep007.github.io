@@ -1,7 +1,6 @@
 ---
 title: Six repositories, one pipeline
 summary: Consolidated 6 repositories into a monorepo with one build, test, versioning and release pipeline. A coordinated release went from half a day to under an hour.
-company: Egnyte
 role: Design and implementation
 period: CI/CD and release engineering
 order: 3

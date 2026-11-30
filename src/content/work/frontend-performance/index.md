@@ -1,7 +1,6 @@
 ---
 title: Making a petabyte-scale migration app fast to build and ship
-summary: Rebuilt the frontend toolchain of Egnyte's data migration app. Cold builds 90% faster, hot reload 95% faster, tests 75% faster, bundle 28% smaller.
-company: Egnyte
+summary: Rebuilt the frontend toolchain of a data migration app. Cold builds 90% faster, hot reload 95% faster, tests 75% faster, bundle 28% smaller.
 role: Sole frontend engineer
 period: Frontend architecture
 order: 2
@@ -22,7 +21,7 @@ shape:
 
 ## Context
 
-Egnyte's migration app moves customer data into Egnyte at petabyte scale, across more than a thousand customer domains.
+The migration app moves customer data into a cloud content platform at petabyte scale, across more than a thousand customer domains.
 I am the only frontend engineer on the team that owns it, so every slow build and flaky test lands on my desk first.
 
 ## The problem
