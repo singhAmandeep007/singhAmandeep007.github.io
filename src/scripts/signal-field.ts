@@ -1,7 +1,9 @@
 /**
- * Hero scene: a lit 3D object drawn through a hex grid of glyphs, in three tones (shade,
- * mid, highlight). A click, or a pause of a few seconds, morphs it into the next shape:
- * the mark, code brackets, a stack, a data store, a scaffold, agents and rising bars.
+ * The glyph scene: a lit 3D object drawn through a hex grid of glyphs, in three tones (shade,
+ * mid, highlight). It draws whatever shapes it is given as a compiled scene (see
+ * src/lib/shapes/compile.ts): the home page cycles through those in src/content/hero.md, a project or case study
+ * page shows its own. With several shapes, a click or a pause of a few seconds morphs to the
+ * next one.
  *
  * How it draws, every frame:
  *   1. Shape pass: raymarch the current shape (blended with the next one while morphing) and
@@ -12,18 +14,26 @@
  *      tone. Cells twinkle, sparkle along the cursor's recent path, scramble during a morph
  *      and fall away like rain on scroll. Below the shape its reflection lies on a glass floor.
  *
- * Four looks share this pipeline (see STYLES): shine, matte, depth and flat.
+ * Four looks share this pipeline (see STYLES): shine, matte, depth and flat. The numbers
+ * worth tuning (size, cursor follow, glass, contrast, sharpness, scroll) are in
+ * src/data/scene.ts.
  *
- * With animations off it renders one still frame of the mark and hides once the hero scrolls
- * away. Once the hero is out of view the render loop stops until it comes back.
+ * Start-up never blocks the page: shaders compile off the main thread, nothing is drawn
+ * until everything is ready, and then the shape surfaces a few cells at a time.
+ *
+ * The canvas belongs to the top of the page and scrolls away with it (`scroll.mode` "stay"),
+ * or stays on screen while the shape rains or fades away ("rain", "fade"). With animations
+ * off it renders one still frame of the first shape, which scrolls away with the page. Once
+ * the scene is out of view the render loop stops until it comes back.
  *
  * @example
  *   const { mountSignalField } = await import("@/scripts/signal-field");
- *   const field = await mountSignalField(canvas, { motion: true, style: "shine" });
- *   field?.next();
+ *   const field = await mountSignalField(canvas, { scene, motion: true, style: "shine" });
  *   field?.setStyle("depth");
  */
+import { sceneSettings as settings } from "@/data/scene";
 import type { HeroStyleId } from "@/lib/heroStyle";
+import type { CompiledScene, SceneShape } from "@/lib/shapes/compile";
 import {
   CAMERA,
   FOCAL,
@@ -31,24 +41,34 @@ import {
   GLYPH_FRAGMENT,
   GLYPHS,
   HAZE_FRAGMENT,
-  SDF_RANGE,
-  SHAPE_FRAGMENT,
-  SHAPES,
+  shapeFragment,
   TRAIL_POINTS,
   TRAIL_SECONDS,
-  type Shape,
 } from "@/scripts/signal-field.shaders";
+import { bakeSilhouettes, SILHOUETTE_SIZE } from "@/scripts/silhouette";
 
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
 
-/** How long a morph takes, and how long a shape rests before the next one starts on its own. */
-const MORPH_MS = 900;
-const AUTO_MS = 9000;
-
 /** Brightness below which a cell is shade, and above which it is highlight. */
 const TONE_SPLIT = [0.5, 0.86];
+
+/** Share of the viewport height a full-size shape (1.6 tall, like the mark) covers at scale 1. */
+const UNIT_HEIGHT = (1.6 * FOCAL) / CAMERA / 2;
+/** Share of an anchor's shorter side that a full-size shape fills. */
+const ANCHOR_FILL = 0.9;
+/** Space between a shape's lowest point and the glass floor under it, in scene units. */
+const FLOOR_GAP = 0.06;
+
+/**
+ * Ghost copies and self-shadows are the costly extras. Frame times are averaged over
+ * windows of PACE_FRAMES; the first smooth window lets the ghosts fade in, and two slow
+ * windows in a row switch both extras off for the rest of the browser session.
+ */
+const PACE_FRAMES = 45;
+const SLOW_FRAME_MS = 26;
+const LITE_KEY = "scene-lite";
 
 /**
  * The four looks. Light strengths feed the shape shader; the rest switch features.
@@ -120,85 +140,8 @@ type Look = {
 };
 
 // ---------------------------------------------------------------------------
-// Shape data
-// ---------------------------------------------------------------------------
-
-/** Outline and counter of the "A" mark, in the brand logo's 71 x 75 coordinate box. */
-const MARK_OUTER: [number, number][] = [
-  [6.4, 69.8],
-  [31.2, 0],
-  [39.4, 0],
-  [64.5, 69.8],
-  [71, 70.7],
-  [71, 75],
-  [46.6, 75],
-  [46.6, 70.7],
-  [55.4, 69.8],
-  [50.1, 53.9],
-  [18.9, 53.9],
-  [13.6, 69.7],
-  [22.5, 70.7],
-  [22.5, 75],
-  [0, 75],
-  [0, 70.7],
-];
-const MARK_HOLE: [number, number][] = [
-  [48.3, 48.7],
-  [37, 15.4],
-  [34.2, 5.9],
-  [31.5, 15.7],
-  [20.6, 48.7],
-];
-
-/** Mark height in world units; the camera and the other shapes are sized around it. */
-const UNIT = 1.6 / 75;
-const toWorld = ([x, y]: [number, number]): [number, number] => [(x - 35.5) * UNIT, -(y - 37.5) * UNIT];
-
-/** Distance-field texture: resolution and the world-space box it covers. */
-const SDF_SIZE = 192;
-const SDF_BOX = [-0.76 - SDF_RANGE, -0.8 - SDF_RANGE, 0.76 + SDF_RANGE, 0.8 + SDF_RANGE];
-
-// ---------------------------------------------------------------------------
 // CPU-side builders
 // ---------------------------------------------------------------------------
-
-/** Signed distance from a point to a polygon (negative inside), after Inigo Quilez. */
-function sdPolygon(px: number, py: number, v: [number, number][]): number {
-  let d = (px - v[0][0]) ** 2 + (py - v[0][1]) ** 2;
-  let sign = 1;
-  for (let i = 0, j = v.length - 1; i < v.length; j = i, i += 1) {
-    const ex = v[j][0] - v[i][0];
-    const ey = v[j][1] - v[i][1];
-    const wx = px - v[i][0];
-    const wy = py - v[i][1];
-    const t = Math.min(1, Math.max(0, (wx * ex + wy * ey) / (ex * ex + ey * ey)));
-    const bx = wx - ex * t;
-    const by = wy - ey * t;
-    d = Math.min(d, bx * bx + by * by);
-    const c1 = py >= v[i][1];
-    const c2 = py < v[j][1];
-    const c3 = ex * wy > ey * wx;
-    if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) sign = -sign;
-  }
-  return sign * Math.sqrt(d);
-}
-
-/** Bakes the mark's 2D signed distance into an 8-bit texture (0.5 = on the edge). */
-function buildDistanceField(): Uint8Array {
-  const outer = MARK_OUTER.map(toWorld);
-  const hole = MARK_HOLE.map(toWorld);
-  const [minX, minY, maxX, maxY] = SDF_BOX;
-  const data = new Uint8Array(SDF_SIZE * SDF_SIZE);
-  for (let j = 0; j < SDF_SIZE; j += 1) {
-    const y = minY + ((j + 0.5) / SDF_SIZE) * (maxY - minY);
-    for (let i = 0; i < SDF_SIZE; i += 1) {
-      const x = minX + ((i + 0.5) / SDF_SIZE) * (maxX - minX);
-      const d = Math.max(sdPolygon(x, y, outer), -sdPolygon(x, y, hole));
-      data[j * SDF_SIZE + i] = Math.round(Math.min(1, Math.max(0, (d / SDF_RANGE) * 0.5 + 0.5)) * 255);
-    }
-  }
-  return data;
-}
 
 /**
  * Renders the glyph set into one row of white shapes on transparent cells. Characters get a
@@ -256,21 +199,69 @@ async function buildGlyphAtlas(): Promise<HTMLCanvasElement> {
 
 type Program = { program: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 
-function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
-  const shader = gl.createShader(type)!;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? "shader");
-  return shader;
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Programs still compiling, per context (see `link`). */
+const compiling = new WeakMap<WebGL2RenderingContext, Set<WebGLProgram>>();
+
+/**
+ * Compiles and links a program without blocking the page. Browsers with the
+ * KHR_parallel_shader_compile extension build it on another thread, and this waits by
+ * polling; elsewhere asking for the link status simply waits, as it always did.
+ * Rejects with the compiler's message when the source is wrong.
+ *
+ * Any question to the GPU other than "are you done?" waits for all queued work, including
+ * other programs still compiling. So a program waits until every program in flight reports
+ * done before it asks for its own status and uniforms.
+ */
+async function link(gl: WebGL2RenderingContext, vertex: string, fragment: string, names: string[]): Promise<Program> {
+  const program = gl.createProgram()!;
+  const shaders = [[gl.VERTEX_SHADER, vertex] as const, [gl.FRAGMENT_SHADER, fragment] as const].map(
+    ([type, source]) => {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      return shader;
+    }
+  );
+  gl.linkProgram(program);
+
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  if (parallel) {
+    const pending = compiling.get(gl) ?? new Set<WebGLProgram>();
+    compiling.set(gl, pending.add(program));
+    const done = (other: WebGLProgram) => gl.getProgramParameter(other, parallel.COMPLETION_STATUS_KHR) as boolean;
+    while (![...pending].every(done)) await pause(16);
+    pending.delete(program);
+  }
+
+  const linked = gl.getProgramParameter(program, gl.LINK_STATUS);
+  const log = linked
+    ? ""
+    : shaders.map((shader) => gl.getShaderInfoLog(shader)).join("") || gl.getProgramInfoLog(program);
+  // Once linked the program keeps what it needs; the shader objects can go.
+  for (const shader of shaders) gl.deleteShader(shader);
+  if (!linked) {
+    gl.deleteProgram(program);
+    throw new Error(log || "The shader did not link.");
+  }
+  return { program, u: Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)])) };
 }
 
-function link(gl: WebGL2RenderingContext, vertex: string, fragment: string, names: string[]): Program {
-  const program = gl.createProgram()!;
-  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, vertex));
-  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, fragment));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "link");
-  return { program, u: Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)])) };
+/** Whether this browser session already found the costly extras too slow. */
+function readLite(): boolean {
+  try {
+    return sessionStorage.getItem(LITE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberLite(): void {
+  try {
+    sessionStorage.setItem(LITE_KEY, "1");
+  } catch {}
 }
 
 function texture(gl: WebGL2RenderingContext, filter: number) {
@@ -332,9 +323,6 @@ function shiftHue([r, g, b]: Rgb, degrees: number): Rgb {
   return [r1 + m, g1 + m, b1 + m];
 }
 
-/** Lets the browser handle input and paint between setup steps, so no single task is long. */
-const yieldToMain = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -343,29 +331,36 @@ const yieldToMain = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 export type SignalField = {
   /** False on software renderers, where the scene only ever shows a still frame. */
   animates: boolean;
-  /** Turns animation on or off (off shows a still frame of the mark). */
+  /** Turns animation on or off (off shows a still frame of the first shape). */
   setMotion: (on: boolean) => void;
   /** Switches the look: "shine", "matte", "depth" or "flat". */
   setStyle: (style: HeroStyleId) => void;
-  /** Morphs to the next shape. Does nothing while animations are off. */
-  next: () => void;
+  /** Swaps in another compiled scene. Rejects, keeping the current one, when its GLSL does not compile. */
+  setScene: (scene: CompiledScene) => Promise<void>;
   destroy: () => void;
 };
 
 /** Options for `mountSignalField`. */
 export type SignalFieldOptions = {
+  /** The shapes to draw, from `compileScene`. */
+  scene: CompiledScene;
   motion: boolean;
   style: HeroStyleId;
-  /** Called with the shape a morph is heading to, and once at start with the first one. */
-  onShape?: (shape: Shape) => void;
+  /**
+   * An element the scene is fitted to: centred on it and sized to its shorter side.
+   * Without one the scene uses the home page layout, right of the hero text.
+   */
+  anchor?: Element | null;
+  /** Called with the shape a morph is heading to and its index, and once at start with the first one. */
+  onShape?: (shape: SceneShape, index: number) => void;
 };
 
 /**
  * Starts the scene on `canvas`. Returns null when WebGL2 is unavailable, so the caller
- * keeps its static fallback.
+ * shows no scene.
  *
  * @example
- *   const field = await mountSignalField(canvas, { motion: isMotionOn(), style: getHeroStyle() });
+ *   const field = await mountSignalField(canvas, { scene, motion: isMotionOn(), style: getHeroStyle() });
  */
 export async function mountSignalField(
   canvas: HTMLCanvasElement,
@@ -375,6 +370,8 @@ export async function mountSignalField(
   if (!context) return null;
   const gl: WebGL2RenderingContext = context;
 
+  const anchor = options.anchor ?? null;
+  const stay = settings.scroll.mode === "stay";
   const isSmall = window.matchMedia("(max-width: 720px)").matches;
   const narrow = window.matchMedia("(max-width: 900px)");
   const dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 2);
@@ -385,14 +382,33 @@ export async function mountSignalField(
   const canAnimate = !/swiftshader|llvmpipe|software|basic render/i.test(renderer);
 
   // -------------------------------------------------------------------------
-  // Setup, in small steps with yields in between (bake, compile, upload)
+  // Setup: the three programs compile side by side while the outlines and glyphs are drawn
   // -------------------------------------------------------------------------
 
-  const sdfData = buildDistanceField();
-  await yieldToMain();
-  const shapeProgram = link(gl, FULLSCREEN_VERTEX, SHAPE_FRAGMENT, [
+  const glyphLinking = link(gl, FULLSCREEN_VERTEX, GLYPH_FRAGMENT, [
+    "uShape",
+    "uGlyphs",
+    "uResolution",
+    "uCell",
+    "uTime",
+    "uIntro",
+    "uHeight",
+    "uTune",
+    "uProgress",
+    "uMouse",
+    "uTrail",
+    "uRipple",
+    "uPulse",
+    "uTone",
+    "uSplit",
+    "uGhost",
+    "uFloor",
+    "uMotion",
+  ]);
+  const hazeLinking = link(gl, FULLSCREEN_VERTEX, HAZE_FRAGMENT, ["uShape", "uTexel", "uColor", "uStrength", "uEven"]);
+
+  const SHAPE_UNIFORMS = [
     "uSdf",
-    "uSdfBox",
     "uAspect",
     "uOffset",
     "uScale",
@@ -405,53 +421,85 @@ export async function mountSignalField(
     "uKeyDir",
     "uLightA",
     "uLightB",
-  ]);
-  await yieldToMain();
-  const glyphProgram = link(gl, FULLSCREEN_VERTEX, GLYPH_FRAGMENT, [
-    "uShape",
-    "uGlyphs",
-    "uResolution",
-    "uCell",
-    "uTime",
-    "uIntro",
-    "uProgress",
-    "uMouse",
-    "uTrail",
-    "uRipple",
-    "uPulse",
-    "uTone",
-    "uSplit",
-    "uGhost",
-    "uFloor",
-    "uMotion",
-  ]);
-  await yieldToMain();
-  const hazeProgram = link(gl, FULLSCREEN_VERTEX, HAZE_FRAGMENT, ["uShape", "uTexel", "uColor", "uStrength", "uEven"]);
+  ];
+  // Outline layers (svg, logo, text) live in a texture array that stays bound to unit 2.
+  const sdfTexture = gl.createTexture()!;
+  gl.activeTexture(gl.TEXTURE2);
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, sdfTexture);
+  for (const [name, value] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, name, value);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+
+  /**
+   * Bakes a scene's outlines and compiles its shader. Throws before touching GL state if
+   * either fails. `bases` is each shape's lowest point, where the glass floor goes.
+   */
+  const buildScene = async (next: CompiledScene): Promise<{ program: Program; bases: number[] }> => {
+    const linking = link(gl, FULLSCREEN_VERTEX, shapeFragment(next.glsl), SHAPE_UNIFORMS);
+    linking.catch(() => {}); // reported by the await below; this only stops an "unhandled" warning if baking fails first
+    const { layers, extents } = await bakeSilhouettes(next.silhouettes);
+    const program = await linking;
+    const count = Math.max(1, next.silhouettes.length);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.texImage3D(
+      gl.TEXTURE_2D_ARRAY,
+      0,
+      gl.R8,
+      SILHOUETTE_SIZE,
+      SILHOUETTE_SIZE,
+      count,
+      0,
+      gl.RED,
+      gl.UNSIGNED_BYTE,
+      layers
+    );
+    gl.activeTexture(gl.TEXTURE0);
+    // Outline parts are measured from their baked ink, which rarely fills its square.
+    const bases = next.shapes.map((shape) =>
+      Math.min(
+        shape.base,
+        ...shape.outlines.map(({ layer, scale, depth, row }) => {
+          const [halfWidth, halfHeight] = extents[layer];
+          return (
+            row[3] -
+            Math.abs(row[0]) * halfWidth * scale -
+            Math.abs(row[1]) * halfHeight * scale -
+            Math.abs(row[2]) * depth
+          );
+        })
+      )
+    );
+    return { program, bases };
+  };
+  let scene = options.scene;
+  let { program: shapeProgram, bases } = await buildScene(scene);
+  const [glyphProgram, hazeProgram, atlas] = await Promise.all([glyphLinking, hazeLinking, buildGlyphAtlas()]);
 
   const emptyVao = gl.createVertexArray();
-  const sdfTexture = texture(gl, gl.LINEAR);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, SDF_SIZE, SDF_SIZE, 0, gl.RED, gl.UNSIGNED_BYTE, sdfData);
   const shapeTexture = texture(gl, gl.LINEAR);
   const framebuffer = gl.createFramebuffer();
   let shapeSize = [1, 1];
 
   const glyphTexture = texture(gl, gl.LINEAR_MIPMAP_LINEAR);
-  let glyphsReady = false;
-  void buildGlyphAtlas().then((atlas) => {
-    gl.bindTexture(gl.TEXTURE_2D, glyphTexture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    glyphsReady = true;
-    if (!motion) draw(performance.now());
-  });
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+  gl.generateMipmap(gl.TEXTURE_2D);
 
   // -------------------------------------------------------------------------
   // State
   // -------------------------------------------------------------------------
 
   // Three smoothed pointers: the shape follows the fastest, the ghosts lag behind.
-  const pointer = { tx: 0, ty: 0, lags: [0.07, 0.035, 0.016].map((rate) => ({ rate, x: 0, y: 0 })) };
+  const pointer = {
+    tx: 0,
+    ty: 0,
+    lags: [0.07, 0.035, 0.016].map((rate) => ({ rate: Math.min(1, rate * settings.follow.speed), x: 0, y: 0 })),
+  };
   const mouse = { x: -1e5, y: -1e5 };
   // Ring buffer of recent cursor positions (device pixels) and when each was recorded.
   const trail = Array.from({ length: TRAIL_POINTS }, () => ({ x: 0, y: 0, born: -1e9 }));
@@ -465,27 +513,41 @@ export async function mountSignalField(
   let motion = options.motion && canAnimate;
   let introStart = performance.now();
   let frame = 0;
-  // Ghosts are the first thing to go when frames run long (see loop).
-  let fastEnough = true;
-  const pace = { last: 0, total: 0, frames: 0 };
-  let view = { width: 1, height: 1, aspect: 1, offset: [0, 0], scale: 1, cell: 10, floor: 0, wide: true };
+  // The costly extras (see PACE_FRAMES): ghosts start hidden and fade in once frames are
+  // known to be smooth, so nothing ever appears and then vanishes.
+  let lite = readLite();
+  const pace = { last: 0, total: 0, frames: 0, smooth: 0, slow: 0 };
+  const extras = { ghosts: 0, shadow: lite ? 0 : 1 };
+  let view = {
+    width: 1,
+    height: 1,
+    aspect: 1,
+    offset: [0, 0],
+    scale: 1,
+    cell: 10,
+    reach: 0, // how far the reflection reaches below the glass floor, in device pixels
+    span: 1, // scroll distance after which the scene is out of view
+    wide: true,
+  };
   let colors = { tones: new Float32Array(9), ghost: [0.5, 0.5, 0.5] as Rgb, halo: [1, 1, 1] as Rgb, light: false };
 
   // Each shape has its own resting view; mid-morph the two views are blended. On top of
   // that the shape sways about its own upright axis and leans towards the pointer.
   const rotations = (t: number, morphed: number) => {
-    const from = SHAPES[morph.from].view;
-    const to = SHAPES[morph.to].view;
+    const from = scene.shapes[morph.from].view;
+    const to = scene.shapes[morph.to].view;
     const pitch = from[0] + (to[0] - from[0]) * morphed;
-    const yaw = from[1] + (to[1] - from[1]) * morphed + (motion ? Math.sin(t * 0.35) * 0.22 : 0);
-    return pointer.lags.flatMap((lag) => rotation(pitch - lag.y * 0.25, yaw + lag.x * 0.45));
+    const yaw = from[1] + (to[1] - from[1]) * morphed + (motion ? Math.sin(t * 0.35) * 0.22 * settings.sway : 0);
+    const turn = settings.follow.turn;
+    return pointer.lags.flatMap((lag) => rotation(pitch - lag.y * 0.25 * turn, yaw + lag.x * 0.45 * turn));
   };
 
   /** Key light direction: the look's resting position, pulled towards the cursor. */
   const keyDirection = () => {
     const [lead] = pointer.lags;
-    const x = look.rest[0] + lead.x * 1.1 * look.follow;
-    const y = look.rest[1] + lead.y * 0.7 * look.follow;
+    const follow = look.follow * settings.follow.light;
+    const x = look.rest[0] + lead.x * 1.1 * follow;
+    const y = look.rest[1] + lead.y * 0.7 * follow;
     const length = Math.hypot(x, y, look.rest[2]);
     return [x / length, y / length, look.rest[2] / length];
   };
@@ -496,8 +558,8 @@ export async function mountSignalField(
 
   function draw(now: number) {
     const t = motion ? (now - introStart) / 1000 : 0;
-    const intro = motion ? Math.min(1, t / 2.2) : 1;
-    const linear = Math.min(1, Math.max(0, (now - morph.start) / MORPH_MS));
+    const intro = motion && settings.intro > 0 ? Math.min(1, (now - introStart) / settings.intro) : 1;
+    const linear = Math.min(1, Math.max(0, (now - morph.start) / settings.morph.duration));
     const morphed = linear * linear * (3 - 2 * linear);
     if (linear >= 1 && morph.from !== morph.to) {
       morph.from = morph.to;
@@ -514,21 +576,19 @@ export async function mountSignalField(
     gl.useProgram(shapeProgram.program);
     gl.bindVertexArray(emptyVao);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, sdfTexture);
-    gl.uniform1i(shapeProgram.u.uSdf, 0);
-    gl.uniform4fv(shapeProgram.u.uSdfBox, SDF_BOX);
+    gl.uniform1i(shapeProgram.u.uSdf, 2);
     gl.uniform1f(shapeProgram.u.uAspect, view.aspect);
     gl.uniform2fv(shapeProgram.u.uOffset, view.offset);
     gl.uniform1f(shapeProgram.u.uScale, view.scale);
     gl.uniformMatrix3fv(shapeProgram.u.uRot, false, rotations(t, morph.from === morph.to ? 1 : morphed));
-    gl.uniform1f(shapeProgram.u.uEcho, motion && look.ghosts && fastEnough && !isSmall ? 1 : 0);
+    gl.uniform1f(shapeProgram.u.uEcho, extras.ghosts > 0.01 ? extras.ghosts : 0);
     gl.uniform1f(shapeProgram.u.uTime, t);
     gl.uniform1i(shapeProgram.u.uFrom, morph.from);
     gl.uniform1i(shapeProgram.u.uTo, morph.to);
     gl.uniform1f(shapeProgram.u.uMorph, morph.from === morph.to ? 1 : morphed);
     gl.uniform3fv(shapeProgram.u.uKeyDir, keyDirection());
     gl.uniform4f(shapeProgram.u.uLightA, key, fill, rim, specular);
-    gl.uniform4f(shapeProgram.u.uLightB, ambient, fastEnough ? look.shadow : 0, motion ? look.shimmer : 0, look.flat);
+    gl.uniform4f(shapeProgram.u.uLightB, ambient, look.shadow * extras.shadow, motion ? look.shimmer : 0, look.flat);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     // 2. Screen: glow, then glyphs.
@@ -544,11 +604,14 @@ export async function mountSignalField(
     gl.uniform1i(hazeProgram.u.uShape, 0);
     gl.uniform2f(hazeProgram.u.uTexel, 1 / shapeSize[0], 1 / shapeSize[1]);
     gl.uniform3fv(hazeProgram.u.uColor, colors.halo);
-    gl.uniform1f(hazeProgram.u.uStrength, (colors.light ? 0.13 : look.glow) * Math.max(0, 1 - progress * 3));
+    // The halo grows with the shape as it surfaces, and leaves first on scroll.
+    // How far the shape has rained or faded away; it never does while it stays in the page.
+    const leaving = stay ? 0 : progress;
+    const halo = (colors.light ? 0.13 : look.glow) * settings.glow * intro * intro * Math.max(0, 1 - leaving * 3);
+    gl.uniform1f(hazeProgram.u.uStrength, halo);
     gl.uniform1f(hazeProgram.u.uEven, colors.light ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    if (!glyphsReady) return;
     for (let i = 0; i < TRAIL_POINTS; i += 1) {
       const age = (now - trail[i].born) / 1000;
       trailData.set([trail[i].x, trail[i].y, age < TRAIL_SECONDS ? age : -1], i * 3);
@@ -563,7 +626,15 @@ export async function mountSignalField(
     gl.uniform1f(u.uCell, view.cell);
     gl.uniform1f(u.uTime, t);
     gl.uniform1f(u.uIntro, intro);
-    gl.uniform1f(u.uProgress, progress);
+    gl.uniform1f(u.uHeight, view.scale * UNIT_HEIGHT * view.height);
+    gl.uniform4f(
+      u.uTune,
+      settings.contrast,
+      settings.sharpness * 1.4,
+      settings.twinkle,
+      settings.scroll.mode === "rain" ? 1 : 0
+    );
+    gl.uniform1f(u.uProgress, leaving);
     gl.uniform2f(u.uMouse, mouse.x, mouse.y);
     gl.uniform3fv(u.uTrail, trailData);
     gl.uniform3f(u.uRipple, ripple.x, ripple.y, ripple.start < 0 ? -1 : (now - ripple.start) / 1000);
@@ -571,8 +642,12 @@ export async function mountSignalField(
     gl.uniform3fv(u.uTone, colors.tones);
     gl.uniform2fv(u.uSplit, TONE_SPLIT);
     gl.uniform3fv(u.uGhost, colors.ghost);
-    // The glass floor only exists beside the text; behind it (narrow screens) it would be noise.
-    gl.uniform2f(u.uFloor, view.floor, view.wide ? look.reflect : 0);
+    // The glass floor passes just under the shape's lowest point, projected to the screen. It
+    // only exists beside the text; behind it (narrow screens) it would be noise.
+    const base = bases[morph.from] + (bases[morph.to] - bases[morph.from]) * (morph.from === morph.to ? 1 : morphed);
+    const floorNdc = view.offset[1] + ((base - FLOOR_GAP) * view.scale * FOCAL) / CAMERA;
+    const reflection = view.wide ? Math.min(1.2, look.reflect * settings.glass.reflection) : 0;
+    gl.uniform3f(u.uFloor, (floorNdc * 0.5 + 0.5) * view.height, reflection, view.reach);
     gl.uniform1f(u.uMotion, motion ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -604,12 +679,16 @@ export async function mountSignalField(
   };
 
   const resize = () => {
-    const { innerWidth: w, innerHeight: h } = window;
+    // The page's width without a scrollbar, so an in-page canvas never makes it scroll sideways.
+    const [w, h] = [document.documentElement.clientWidth, window.innerHeight];
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
+    // CSS 100vh is the tallest mobile viewport; match the height actually drawn instead.
+    canvas.style.height = `${h}px`;
     // The shape pass runs at a third of the resolution (a quarter on phones); the glyph grid
     // hides the difference.
-    const divisor = isSmall ? 4 : 3;
+    // An anchored scene is smaller on screen, so it gets a finer buffer.
+    const divisor = isSmall ? 4 : anchor ? 2 : 3;
     shapeSize = [Math.max(1, Math.round(canvas.width / divisor)), Math.max(1, Math.round(canvas.height / divisor))];
     gl.bindTexture(gl.TEXTURE_2D, shapeTexture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, shapeSize[0], shapeSize[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -619,24 +698,34 @@ export async function mountSignalField(
     // Wide screens: the shape sits right of the text. Narrow screens: it sits behind the text,
     // large and partly off the right edge, dimmed by CSS (see Base.astro).
     const wide = w > 900;
-    const offset = wide ? [0.53, -0.02] : [0.5, 0.06];
-    const scale = wide ? 0.86 : 0.92;
-    // The floor passes just under the shapes: their base, projected to the screen.
-    const floorNdc = offset[1] - (0.9 * scale * FOCAL) / CAMERA;
+    let offset = wide ? [0.53, -0.02] : [0.5, 0.06];
+    let scale = (wide ? 0.86 : 0.92) * settings.size.home;
+    // In "stay" mode the loop can stop once the whole canvas has scrolled off.
+    let span = stay ? h : h * settings.scroll.distance;
+    if (anchor) {
+      // Fit the scene to the anchor: centred on it, a full-size shape filling most of its
+      // shorter side. The anchor's place at the top of the page counts, not where it is now.
+      const box = anchor.getBoundingClientRect();
+      const top = box.top + window.scrollY;
+      offset = [((box.left + box.width / 2) / w) * 2 - 1, 1 - ((top + box.height / 2) / h) * 2];
+      scale = (ANCHOR_FILL * settings.size.page * Math.min(box.width, box.height)) / (h * UNIT_HEIGHT);
+      if (!stay) span = Math.max(1, (top + box.height) * settings.scroll.distance);
+    }
     view = {
       width: canvas.width,
       height: canvas.height,
       aspect: w / h,
       offset,
       scale,
-      cell: (isSmall ? 9 : 12) * dpr,
-      floor: (floorNdc * 0.5 + 0.5) * canvas.height,
+      cell: (isSmall ? settings.cell.phone : anchor ? settings.cell.page : settings.cell.home) * dpr,
+      reach: 0.48 * settings.glass.depth * scale * UNIT_HEIGHT * canvas.height,
+      span,
       wide,
     };
-    // Resized down to a narrow layout mid-cycle: go back to the mark.
+    // Resized down to a narrow layout mid-cycle: go back to the first shape.
     if (!wide && morph.to !== 0) {
       morph.from = morph.to = 0;
-      options.onShape?.(SHAPES[0]);
+      options.onShape?.(scene.shapes[0], 0);
     }
     if (!motion) draw(performance.now());
   };
@@ -647,32 +736,43 @@ export async function mountSignalField(
 
   /** Starts a morph to the next shape; `origin` (device pixels) also sends a ripple from there. */
   const advance = (now: number, origin?: { x: number; y: number }) => {
-    // Narrow screens keep the mark: there the scene is a backdrop behind the text.
+    // Narrow screens keep the first shape: there the scene is a backdrop behind the text.
     if (!motion || narrow.matches) return;
-    morph.from = morph.to; // a click mid-morph jumps ahead instead of queueing
-    morph.to = (morph.to + 1) % SHAPES.length;
-    morph.start = now;
-    morph.rested = now;
     if (origin) Object.assign(ripple, origin, { start: now });
-    options.onShape?.(SHAPES[morph.to]);
+    morph.rested = now;
+    if (scene.shapes.length < 2) return; // nothing to morph to; the click still ripples
+    morph.from = morph.to; // a click mid-morph jumps ahead instead of queueing
+    morph.to = (morph.to + 1) % scene.shapes.length;
+    morph.start = now;
+    options.onShape?.(scene.shapes[morph.to], morph.to);
   };
 
   const loop = (now: number) => {
-    // Watch the frame time for the first couple of seconds; a slow GPU drops ghosts and shadows.
-    if (fastEnough && pace.frames < 120) {
-      if (pace.last && now - pace.last < 250) {
-        pace.total += now - pace.last;
-        pace.frames += 1;
+    // Watch the frame time in windows (see PACE_FRAMES).
+    if (!lite && pace.last && now - pace.last < 250) {
+      pace.total += now - pace.last;
+      pace.frames += 1;
+      if (pace.frames === PACE_FRAMES) {
+        const slow = pace.total / PACE_FRAMES > SLOW_FRAME_MS;
+        pace.smooth += slow ? 0 : 1;
+        pace.slow = slow ? pace.slow + 1 : 0;
+        pace.total = pace.frames = 0;
+        if (pace.slow === 2) {
+          lite = true;
+          rememberLite();
+        }
       }
-      if (pace.frames === 120 && pace.total / 120 > 24) fastEnough = false;
     }
     pace.last = now;
+    const wantGhosts = look.ghosts && !lite && pace.smooth > 0 && !isSmall && !anchor;
+    extras.ghosts += ((wantGhosts ? 1 : 0) - extras.ghosts) * 0.035;
+    extras.shadow += ((lite ? 0 : 1) - extras.shadow) * 0.035;
     progress += (targetProgress - progress) * 0.08;
     for (const lag of pointer.lags) {
       lag.x += (pointer.tx - lag.x) * lag.rate;
       lag.y += (pointer.ty - lag.y) * lag.rate;
     }
-    if (morph.from === morph.to && progress < 0.15 && now - morph.rested > AUTO_MS) advance(now);
+    if (morph.from === morph.to && progress < 0.15 && now - morph.rested > settings.morph.rest) advance(now);
     draw(now);
     // Fully scrolled away: nothing is visible, so stop until the hero comes back (see onScroll).
     frame = targetProgress >= 1 && progress > 0.999 ? 0 : requestAnimationFrame(loop);
@@ -687,20 +787,23 @@ export async function mountSignalField(
   };
 
   const onScroll = () => {
-    const past = window.scrollY / (window.innerHeight * 0.85);
-    if (motion) {
-      targetProgress = Math.min(1, past);
-      start();
-    }
-    // Without animation the scene does not rain away; it simply leaves with the hero.
-    canvas.classList.toggle("is-hidden", !motion && past > 0.7);
+    if (!motion) return;
+    targetProgress = Math.min(1, window.scrollY / view.span);
+    start();
   };
+  /** Whether the canvas belongs to the top of the page (and scrolls with it) rather than the screen. */
+  const inPage = () => stay || !motion;
+  const placeCanvas = () => canvas.classList.toggle("in-page", inPage());
+  /** A pointer position in the canvas's device pixels, y up, wherever the canvas is. */
+  const toCanvas = (event: PointerEvent) => ({
+    x: event.clientX * dpr,
+    y: canvas.height - (event.clientY + (inPage() ? window.scrollY : 0)) * dpr,
+  });
   const onPointer = (event: PointerEvent) => {
     if (!motion) return;
-    pointer.tx = (event.clientX / window.innerWidth) * 2 - 1;
+    pointer.tx = (event.clientX / document.documentElement.clientWidth) * 2 - 1;
     pointer.ty = -((event.clientY / window.innerHeight) * 2 - 1);
-    mouse.x = event.clientX * dpr;
-    mouse.y = (window.innerHeight - event.clientY) * dpr;
+    Object.assign(mouse, toCanvas(event));
     // Drop a trail point every few cells of travel.
     const last = trail[(trailHead + TRAIL_POINTS - 1) % TRAIL_POINTS];
     if (Math.hypot(mouse.x - last.x, mouse.y - last.y) > view.cell * 2.5) {
@@ -712,11 +815,11 @@ export async function mountSignalField(
     mouse.x = mouse.y = -1e5;
   };
   const onPointerDown = (event: PointerEvent) => {
-    if (window.scrollY > window.innerHeight * 0.5) return;
+    if (window.scrollY > view.span * 0.6) return;
     // Links, buttons, form controls and the settings panel keep their own meaning.
     if ((event.target as Element | null)?.closest?.("a, button, input, select, textarea, summary, label, [popover]"))
       return;
-    advance(performance.now(), { x: event.clientX * dpr, y: (window.innerHeight - event.clientY) * dpr });
+    advance(performance.now(), toCanvas(event));
   };
   const onVisibility = () => {
     if (document.hidden) stop();
@@ -730,17 +833,19 @@ export async function mountSignalField(
     motion = on && canAnimate;
     stop();
     if (motion) {
-      introStart = performance.now() - 2200; // already assembled; just resume
+      introStart = performance.now() - settings.intro; // already surfaced; just resume
       morph.rested = performance.now();
     } else {
+      extras.ghosts = 0;
       progress = targetProgress = 0;
       pointer.tx = pointer.ty = 0;
       for (const lag of pointer.lags) lag.x = lag.y = 0;
       morph.from = morph.to = 0;
-      options.onShape?.(SHAPES[0]);
+      options.onShape?.(scene.shapes[0], 0);
       onPointerLeave();
       draw(performance.now());
     }
+    placeCanvas();
     onScroll();
   };
 
@@ -749,8 +854,23 @@ export async function mountSignalField(
     if (!motion) draw(performance.now());
   };
 
+  const setScene = async (next: CompiledScene) => {
+    const built = await buildScene(next);
+    gl.deleteProgram(shapeProgram.program);
+    shapeProgram = built.program;
+    bases = built.bases;
+    scene = next;
+    morph.from = morph.to = 0;
+    morph.rested = performance.now();
+    options.onShape?.(scene.shapes[0], 0);
+    if (!motion) draw(performance.now());
+  };
+
   const themeObserver = new MutationObserver(applyTheme);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  // The anchor can change size without the window doing so (fonts loading, a layout breakpoint).
+  const anchorObserver = anchor ? new ResizeObserver(() => resize()) : null;
+  if (anchor) anchorObserver?.observe(anchor);
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("pointermove", onPointer, { passive: true });
@@ -758,9 +878,11 @@ export async function mountSignalField(
   document.documentElement.addEventListener("pointerleave", onPointerLeave);
   document.addEventListener("visibilitychange", onVisibility);
 
+  introStart = performance.now(); // the shape starts to surface now, with the first frame
   resize(); // first: it sizes the offscreen buffer that every draw needs
   applyTheme();
-  options.onShape?.(SHAPES[0]);
+  options.onShape?.(scene.shapes[0], 0);
+  placeCanvas();
   onScroll();
   progress = targetProgress;
   if (!motion) draw(performance.now());
@@ -769,10 +891,11 @@ export async function mountSignalField(
     animates: canAnimate,
     setMotion,
     setStyle,
-    next: () => advance(performance.now()),
+    setScene,
     destroy: () => {
       stop();
       themeObserver.disconnect();
+      anchorObserver?.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);

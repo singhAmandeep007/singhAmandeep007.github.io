@@ -15,6 +15,12 @@ links:
       label: "Write-up: Multi-repo to monorepo",
       url: "https://dev.to/singhamandeep007/multi-repo-to-monorepo-how-i-automated-6-go-microservice-releases-and-then-made-it-15x-faster-4e88",
     }
+# One box holding everything: a frame around a solid cube.
+shape:
+  view: iso
+  parts:
+    - { frame: [1.1, 1.1, 1.1], bar: 0.1, round: 0.01 }
+    - { box: [0.5, 0.5, 0.5], round: 0.04 }
 ---
 
 ## The problem

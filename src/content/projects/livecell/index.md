@@ -15,6 +15,6 @@ stack:
   - Jupyter
   - VS Code
 media:
-  - src: https://raw.githubusercontent.com/singhAmandeep007/livecell/main/examples/demo-project/preview.png
+  - src: ./preview.webp
     caption: A project inside a cell
 ---

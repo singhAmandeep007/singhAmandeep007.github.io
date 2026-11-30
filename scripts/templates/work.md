@@ -1,13 +1,13 @@
 ---
 # The outcome, not the activity.
-title: { { title } }
+title: {{title}}
 # One sentence for lists and link previews.
 summary: Describe what changed because of this work, with a number if you have one.
-company: { { company } }
+company: {{company}}
 role: Your role, e.g. Design and implementation
 period: The area or time span, e.g. CI/CD and release engineering
 # Lower numbers come first.
-order: { { order } }
+order: {{order}}
 tags: []
 stack: []
 # Up to four headline numbers, e.g. { value: "-90%", label: "cold build time" }
@@ -17,6 +17,13 @@ metrics:
 links: []
 # Screenshots: drop files in this folder and list them, e.g. { src: ./before-after.png, caption: Build times }
 media: []
+# Optional 3D shape beside the title: a name from src/data/shapes.ts, or parts (docs/shapes.md).
+# Try it live at /dev/shapes while `npm run dev` is running.
+#   shape: stack
+#   shape:
+#     view: iso
+#     parts:
+#       - { box: [0.9, 0.2, 0.9], round: 0.03 }
 ---
 
 ## The problem

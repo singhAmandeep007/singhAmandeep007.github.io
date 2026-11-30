@@ -26,7 +26,6 @@ export function personGraph() {
         givenName: profile.givenName,
         familyName: profile.familyName,
         url: profile.site,
-        image: `${profile.site}/profilePic.webp`,
         email: `mailto:${profile.email}`,
         jobTitle: profile.title,
         description: profile.intro,

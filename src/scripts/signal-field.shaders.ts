@@ -1,40 +1,19 @@
 /**
- * Shapes, glyphs and GLSL for the hero scene. The runtime that drives them is in
- * signal-field.ts; this file only holds data and shader source.
+ * Glyphs and GLSL for the glyph scene. The runtime that drives them is in signal-field.ts;
+ * this file only holds data and shader source.
  *
- * To add a shape: write its distance function in SHAPE_FRAGMENT, add a case to `shapeSd`,
- * and add an entry to SHAPES. Keep it inside the bounding sphere (BOUND in the shader).
+ * The shapes themselves are not here: they are written as data (src/data/shapes.ts, or
+ * frontmatter) and compiled to GLSL by src/lib/shapes/compile.ts. `shapeFragment` splices
+ * that GLSL into the shape shader.
  *
  * @example
- *   import { SHAPES, SHAPE_FRAGMENT } from "@/scripts/signal-field.shaders";
- *   SHAPES[2].label; // "full stack"
+ *   import { shapeFragment } from "@/scripts/signal-field.shaders";
+ *   const source = shapeFragment(scene.glsl);
  */
 
 // ---------------------------------------------------------------------------
-// Shapes and glyphs
+// Glyphs and shared sizes
 // ---------------------------------------------------------------------------
-
-/** Isometric view: a corner towards the camera, seen from above (pitch, yaw in radians). */
-const ISO = [0.6155, 0.7854] as const;
-
-/**
- * The shapes the scene cycles through, in order. `id` matches the switch in `shapeSd`;
- * `view` is the resting pitch and yaw the shape is shown at.
- *
- * @example SHAPES[0].label // "<A />"
- */
-export const SHAPES = [
-  { id: 0, label: "<A />", view: [0.06, -0.24] },
-  { id: 1, label: "web apps", view: [0.06, -0.24] },
-  { id: 2, label: "full stack", view: ISO },
-  { id: 3, label: "petabytes", view: [0.55, 0] },
-  { id: 4, label: "dev tooling", view: ISO },
-  { id: 5, label: "AI agents", view: [0.45, 0] },
-  { id: 6, label: "performance", view: [0.36, -0.5] },
-] as const;
-
-/** One entry of `SHAPES`. */
-export type Shape = (typeof SHAPES)[number];
 
 /**
  * Glyph atlas order. "hex" and "ring" are drawn shapes; the rest are characters.
@@ -44,8 +23,14 @@ export const GLYPHS = ["hex", "ring", "*", "+", "<", ">", "#"] as const;
 const glyphId = (glyph: (typeof GLYPHS)[number]) => GLYPHS.indexOf(glyph).toFixed(1);
 const pool = (...glyphs: (typeof GLYPHS)[number][]) => glyphs.map(glyphId).join(", ");
 
-/** Distance range encoded in the mark's distance-field texture (world units). */
+/** Distance range encoded in an outline's distance texture (world units). */
 export const SDF_RANGE = 0.25;
+
+/** Half the side of the square an outline (svg, logo, text) is fitted into: the mark is 1.6 tall. */
+export const SILHOUETTE_HALF = 0.8;
+
+/** Every shape fits inside a sphere of this radius; rays outside it skip the shape. */
+export const BOUND = 1.2;
 
 /** Camera distance and focal length, shared with the runtime to place the glass floor. */
 export const CAMERA = 3.4;
@@ -74,19 +59,24 @@ void main() {
 // ---------------------------------------------------------------------------
 
 /**
- * Raymarches the current shape and lights it: red = brightness of the shape, green =
- * brightness of the two ghost copies, alpha = hit.
+ * The shape shader for a compiled scene. It raymarches the current shape and lights it:
+ * red = brightness of the shape, green = brightness of the two ghost copies, alpha = hit.
+ *
+ * `sceneGlsl` is the output of `compileScene`: one distance function per shape plus
+ * `shapeSd(id, p)`. It may use every helper declared above the splice point.
+ *
+ * @example link(gl, FULLSCREEN_VERTEX, shapeFragment(scene.glsl), uniformNames);
  */
-export const SHAPE_FRAGMENT = /* glsl */ `#version 300 es
+export const shapeFragment = (sceneGlsl: string) => /* glsl */ `#version 300 es
 precision highp float;
+precision mediump sampler2DArray;
 in vec2 vUv;
-uniform sampler2D uSdf;
-uniform vec4 uSdfBox;
+uniform sampler2DArray uSdf;  // one layer per outline (svg, logo, text)
 uniform float uAspect;
 uniform vec2 uOffset;
 uniform float uScale;
 uniform mat3 uRot[3];
-uniform float uEcho;
+uniform float uEcho;      // brightness of the ghost copies; 0 skips them
 uniform float uTime;
 uniform int uFrom;
 uniform int uTo;
@@ -98,18 +88,15 @@ out vec4 color;
 
 const float CAMERA = ${CAMERA.toFixed(2)};
 const float FOCAL = ${FOCAL.toFixed(2)};
-const float DEPTH = 0.19;
 const float RANGE = ${SDF_RANGE.toFixed(3)};
-const float BOUND = 1.2;  // every shape fits inside a sphere of this radius
+const float OUTLINE = ${(SILHOUETTE_HALF + SDF_RANGE).toFixed(3)};  // half the side a layer covers
+const float BOUND = ${BOUND.toFixed(2)};  // every shape fits inside a sphere of this radius
+// Shadow and surface distances were tuned at the home page's scale; a smaller scene shrinks them.
+#define UNIT (uScale / 0.86)
 // Ghosts: same-size copies that trail off to the right and back.
 const vec3 ECHO_OFFSET[3] = vec3[3](vec3(0.0), vec3(0.26, 0.0, -0.4), vec3(0.52, 0.0, -0.8));
 
-// ---- helpers ----
-
-float sdSegment(vec2 p, vec2 a, vec2 b) {
-  vec2 pa = p - a, ba = b - a;
-  return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
-}
+// ---- helpers for the compiled shapes ----
 
 float sdRoundBox(vec3 p, vec3 b, float r) {
   vec3 q = abs(p) - b + r;
@@ -125,88 +112,50 @@ float sdBoxFrame(vec3 p, vec3 b, float e) {
     length(max(vec3(q.x, q.y, p.z), 0.0)) + min(max(q.x, max(q.y, p.z)), 0.0));
 }
 
+// Upright cone with a flat top: half height h, radius r1 at the base and r2 at the top.
+// With r1 == r2 it is a cylinder.
+float sdCappedCone(vec3 p, float h, float r1, float r2) {
+  vec2 q = vec2(length(p.xz), p.y);
+  vec2 k1 = vec2(r2, h);
+  vec2 k2 = vec2(r2 - r1, 2.0 * h);
+  vec2 ca = vec2(q.x - min(q.x, q.y < 0.0 ? r1 : r2), abs(q.y) - h);
+  vec2 cb = q - k1 + k2 * clamp(dot(k1 - q, k2) / dot(k2, k2), 0.0, 1.0);
+  float s = (cb.x < 0.0 && ca.y < 0.0) ? -1.0 : 1.0;
+  return s * sqrt(min(dot(ca, ca), dot(cb, cb)));
+}
+
+float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+  vec3 pa = p - a, ba = b - a;
+  return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)) - r;
+}
+
 /** Turns a 2D distance into a slab of the given half depth. */
 float extrude(float d, float z, float depth) {
   vec2 w = vec2(d, abs(z) - depth);
   return min(max(w.x, w.y), 0.0) + length(max(w, 0.0));
 }
 
-float sd2d(vec2 p) {
-  vec2 size = uSdfBox.zw - uSdfBox.xy;
-  vec2 q = abs(p - (uSdfBox.xy + uSdfBox.zw) * 0.5) - size * 0.5;
-  float outside = length(max(q, 0.0));
+/** Distance to the outline in one layer of the distance texture. */
+float sd2d(vec2 p, float layer) {
+  float outside = length(max(abs(p) - OUTLINE, 0.0));
   if (outside > 0.0) return outside + RANGE;
-  return (texture(uSdf, (p - uSdfBox.xy) / size).r * 2.0 - 1.0) * RANGE;
+  return (texture(uSdf, vec3(p / (2.0 * OUTLINE) + 0.5, layer)).r * 2.0 - 1.0) * RANGE;
 }
 
-// ---- shapes (upright and facing the camera; SHAPES[i].view turns them) ----
-
-// <A />: the mark, extruded.
-float sdMark(vec3 p) {
-  return extrude(sd2d(p.xy), p.z, DEPTH) - 0.008;
+/** Smooth minimum: like min(a, b), but the two surfaces melt together over k. */
+float smin(float a, float b, float k) {
+  float h = max(k - abs(a - b), 0.0) / k;
+  return min(a, b) - h * h * k * 0.25;
 }
 
-// </>: two chevrons and a slash, extruded.
-float sdBrackets(vec3 p) {
-  p /= 0.84;
-  vec2 q = vec2(abs(p.x), p.y);
-  float chevron = min(
-    sdSegment(q, vec2(0.42, 0.4), vec2(0.82, 0.0)),
-    sdSegment(q, vec2(0.82, 0.0), vec2(0.42, -0.4))
-  );
-  float slash = sdSegment(p.xy, vec2(0.16, 0.56), vec2(-0.16, -0.56));
-  return (extrude(min(chevron, slash) - 0.085, p.z, DEPTH / 0.84) - 0.008) * 0.84;
+vec2 rot2(vec2 v, float a) {
+  float c = cos(a), s = sin(a);
+  return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
 }
 
-// Full stack: three slabs, one above the other.
-float sdStack(vec3 p) {
-  p.y -= 0.4 * clamp(round(p.y / 0.4), -1.0, 1.0);
-  return sdRoundBox(p, vec3(0.42, 0.08, 0.42), 0.03);
-}
+// ---- shapes, compiled from data (upright and facing the camera; each shape's view turns it) ----
 
-// Petabytes: three stacked discs, the classic data store.
-float sdStore(vec3 p) {
-  p.y -= 0.44 * clamp(round(p.y / 0.44), -1.0, 1.0);
-  vec2 w = vec2(length(p.xz) - 0.48, abs(p.y) - 0.12);
-  return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - 0.03;
-}
-
-// Dev tooling: the frame of a cube, a scaffold.
-float sdFrame(vec3 p) {
-  return sdBoxFrame(p, vec3(0.46), 0.062) - 0.012;
-}
-
-// AI agents: a hub with six nodes circling it.
-float sdAgents(vec3 p) {
-  float d = length(p) - 0.3;
-  for (int i = 0; i < 6; i++) {
-    float a = float(i) * 1.0472 + uTime * 0.4;
-    vec3 c = vec3(cos(a) * 0.72, (mod(float(i), 2.0) - 0.5) * 0.44, sin(a) * 0.72);
-    d = min(d, length(p - c) - 0.17);
-  }
-  return d;
-}
-
-// Performance: four bars, each taller than the last.
-float sdBars(vec3 p) {
-  float d = 1e3;
-  for (int i = 0; i < 4; i++) {
-    float h = 0.2 + 0.19 * float(i);
-    vec3 c = vec3(-0.57 + 0.38 * float(i), -0.68 + h, 0.0);
-    d = min(d, sdRoundBox(p - c, vec3(0.14, h, 0.2), 0.025));
-  }
-  return d;
-}
-
-float shapeSd(int id, vec3 p) {
-  if (id == 1) return sdBrackets(p);
-  if (id == 2) return sdStack(p);
-  if (id == 3) return sdStore(p);
-  if (id == 4) return sdFrame(p);
-  if (id == 5) return sdAgents(p);
-  if (id == 6) return sdBars(p);
-  return sdMark(p);
-}
+${sceneGlsl}
 
 // ---- scene ----
 
@@ -241,13 +190,13 @@ float map(vec3 p, out int id) {
 /** How much of the key light reaches p: 1 in the open, 0 behind another part of the shape. */
 float keyShadow(vec3 p, vec3 n) {
   float lit = 1.0;
-  float t = 0.04;
-  vec3 origin = p + n * 0.012;
+  float t = 0.04 * UNIT;
+  vec3 origin = p + n * 0.012 * UNIT;
   for (int i = 0; i < 18; i++) {
     float d = instanceSd(origin + uKeyDir * t, 0);
     lit = min(lit, 9.0 * d / t);
-    t += clamp(d, 0.025, 0.22);
-    if (lit < 0.02 || t > 2.6) break;
+    t += clamp(d, 0.025 * UNIT, 0.22 * UNIT);
+    if (lit < 0.02 || t > 2.6 * UNIT) break;
   }
   return clamp(lit, 0.0, 1.0);
 }
@@ -256,8 +205,8 @@ float keyShadow(vec3 p, vec3 n) {
 float occlusion(vec3 p, vec3 n) {
   float open = 1.0;
   for (int i = 1; i <= 3; i++) {
-    float h = 0.05 * float(i);
-    open -= (h - instanceSd(p + n * h, 0)) * 1.3 / float(i);
+    float h = 0.05 * float(i) * UNIT;
+    open -= (h - instanceSd(p + n * h, 0)) * 1.3 / (float(i) * UNIT);
   }
   return clamp(open, 0.0, 1.0);
 }
@@ -273,14 +222,14 @@ void main() {
   bool hit = false;
   for (int i = 0; i < 90; i++) {
     float d = map(ro + rd * t, id);
-    if (d < 0.002) { hit = true; break; }
+    if (d < 0.002 * UNIT) { hit = true; break; }
     t += d * stride;
     if (t > 9.0) break;
   }
   if (!hit) { color = vec4(0.0); return; }
 
   vec3 p = ro + rd * t;
-  vec2 e = vec2(1.0, -1.0) * 0.004;
+  vec2 e = vec2(1.0, -1.0) * 0.004 * UNIT;
   vec3 n = normalize(
     e.xyy * instanceSd(p + e.xyy, id) + e.yyx * instanceSd(p + e.yyx, id) +
     e.yxy * instanceSd(p + e.yxy, id) + e.xxx * instanceSd(p + e.xxx, id)
@@ -294,7 +243,7 @@ void main() {
 
   if (id > 0) {
     float ghost = uLightB.x + uLightA.x * key + uLightA.y * fill;
-    color = vec4(0.0, clamp(ghost, 0.0, 1.0) * (id == 1 ? 0.5 : 0.26), 0.0, 1.0);
+    color = vec4(0.0, clamp(ghost, 0.0, 1.0) * (id == 1 ? 0.5 : 0.26) * uEcho, 0.0, 1.0);
     return;
   }
 
@@ -355,7 +304,8 @@ void main() {
 /**
  * Hex grid of glyphs that reads the shape buffer. Each cell falls into one of three tones
  * (shade, mid, highlight), each with its own colour and glyph pool. Adds the reflection
- * under the shape, soft twinkle, cursor sparkle, click ripple and scroll rain.
+ * under the shape, soft twinkle, cursor sparkle, click ripple and scroll rain. At page
+ * load the cells surface a few at a time, from the glass floor upwards.
  */
 export const GLYPH_FRAGMENT = /* glsl */ `#version 300 es
 precision highp float;
@@ -365,7 +315,9 @@ uniform sampler2D uGlyphs;
 uniform vec2 uResolution;
 uniform float uCell;
 uniform float uTime;
-uniform float uIntro;
+uniform float uIntro;                  // 0..1 as the shape surfaces at page load
+uniform float uHeight;                 // height of a full-size shape on screen (pixels)
+uniform vec4 uTune;                    // contrast, sharpness, twinkle, rain (see src/data/scene.ts)
 uniform float uProgress;
 uniform vec2 uMouse;
 uniform vec3 uTrail[${TRAIL_POINTS}];  // x, y, age in seconds (negative = unused)
@@ -374,7 +326,7 @@ uniform float uPulse;                  // 0..1..0 across a morph
 uniform vec3 uTone[3];                 // shade, mid, highlight
 uniform vec2 uSplit;                   // brightness where shade ends, and where highlight starts
 uniform vec3 uGhost;                   // colour of the ghost copies
-uniform vec2 uFloor;                   // y of the glass floor (pixels), reflection strength
+uniform vec3 uFloor;                   // glass floor: y (pixels), reflection strength, how far it reaches (pixels)
 uniform float uMotion;
 out vec4 color;
 
@@ -405,7 +357,7 @@ void main() {
 
   // Scroll: every column falls at its own speed, like digital rain.
   float speed = 0.5 + hash(vec2(column, 3.7)) * 1.7;
-  float fall = uProgress * uProgress * speed * uResolution.y;
+  float fall = uProgress * uProgress * speed * uResolution.y * uTune.w;
   vec2 at = center + vec2(0.0, fall);
   vec4 shape = texture(uShape, at / uResolution);
 
@@ -435,7 +387,13 @@ void main() {
 
   // Twinkle: now and then a cell swells to the highlight tone and settles back.
   float beat = uTime * 0.55 + seed * 9.0;
-  float twinkle = pow(max(0.0, sin(fract(beat) * 3.14159)), 3.0) * step(0.9, hash(cell + floor(beat) * 0.37)) * uMotion;
+  float twinkle = pow(max(0.0, sin(fract(beat) * 3.14159)), 3.0) * uMotion;
+  twinkle *= step(1.0 - 0.1 * uTune.z, hash(cell + floor(beat) * 0.37));
+
+  // Intro: each cell surfaces at its own moment, low ones first; the reflection comes last.
+  float rise = clamp((at.y - uFloor.x) / uHeight, 0.0, 1.0);
+  float appear = at.y < uFloor.x ? 0.7 + 0.2 * seed : mix(seed, rise, 0.55) * 0.7;
+  float shown = smoothstep(appear, appear + 0.08, uIntro);
 
   float tone;      // 0 shade, 1 mid, 2 highlight
   float alpha;
@@ -444,34 +402,50 @@ void main() {
 
   if (shape.r > 0.02) {
     // The shape itself. A little per-cell dither keeps the borders between tones organic.
-    float level = shape.r + (seed - 0.5) * 0.05;
+    float level = shape.r;
+    if (uTune.y > 0.0) {
+      // Sharpness: push the cell away from the average of its neighbours on the shape, so
+      // the step in tone where two faces meet is crisp. Neighbours off the shape do not count.
+      vec2 uv = at / uResolution;
+      vec2 dx = vec2(uCell, 0.0) / uResolution;
+      vec2 dy = vec2(0.0, rowHeight) / uResolution;
+      vec4 around = vec4(
+        texture(uShape, uv + dx).r, texture(uShape, uv - dx).r,
+        texture(uShape, uv + dy).r, texture(uShape, uv - dy).r
+      );
+      around = mix(vec4(level), around, step(0.02, around));
+      level += (level - dot(around, vec4(0.25))) * uTune.y;
+    }
+    // Contrast: spread the levels around the middle of the mid tone.
+    float middle = (uSplit.x + uSplit.y) * 0.5;
+    level = middle + (level - middle) * uTune.x + (seed - 0.5) * 0.05;
     level += near * 0.12 + trail * 0.4 + ripple * 0.5 + sparkle * 0.4 + twinkle * 0.55;
     scramble = step(1.0 - uPulse * 0.55, hash(cell * 1.31 + tick * 0.37)) > 0.5;
     if (scramble) level += 0.22;
     tone = level < uSplit.x ? 0.0 : level < uSplit.y ? 1.0 : 2.0;
     tint = uTone[int(tone)];
     // Within a tone, brighter parts are slightly more solid.
-    alpha = mix(0.82, 1.0, smoothstep(0.1, 0.9, level));
+    alpha = mix(0.82, 1.0, smoothstep(0.1, 0.9, level)) * shown;
     scramble = scramble || sparkle > 0.5;
   } else if (shape.g > 0.02) {
     // Ghost copies.
     tone = 0.0;
     tint = uGhost;
-    alpha = clamp(shape.g * 1.5, 0.0, 0.5) * (0.7 + 0.3 * seed);
+    alpha = clamp(shape.g * 1.5, 0.0, 0.5) * (0.7 + 0.3 * seed) * shown;
   } else {
     // Empty space: the reflection on the glass floor, or dust from the cursor and ripples.
     float mirror = 0.0;
     float below = uFloor.x - at.y;
     if (uFloor.y > 0.0 && below > 0.0) {
       mirror = texture(uShape, vec2(at.x, uFloor.x + below) / uResolution).r;
-      mirror *= uFloor.y * (1.0 - smoothstep(0.0, uCell * 20.0, below));
+      mirror *= uFloor.y * (1.0 - smoothstep(0.0, uFloor.z, below));
       mirror *= 0.75 + 0.25 * sin(center.x / uCell * 0.9 + uTime * 0.8); // the glass is not quite still
     }
     float dust = sparkle * (0.25 + 0.75 * trail) + ripple * 0.32 * step(0.5, hash(cell + 11.0));
     if (mirror > dust) {
       tone = mirror > 0.34 ? 1.0 : 0.0;
       tint = uTone[int(tone)];
-      alpha = clamp(mirror * 1.1, 0.0, 0.62);
+      alpha = clamp(mirror * 1.1, 0.0, 0.62) * shown;
     } else {
       tone = 2.0;
       tint = uTone[2];
@@ -482,9 +456,9 @@ void main() {
   alpha *= 1.0 - smoothstep(0.3, 0.7, uProgress);
   if (alpha < 0.035) discard;
 
-  // Each cell keeps one glyph from its tone's pool. During the intro, a morph or a sparkle
-  // it flicks through the pool instead.
-  bool settled = uIntro - 0.15 > seed * 0.8;
+  // Each cell keeps one glyph from its tone's pool. Just after it surfaces, and during a
+  // morph or a sparkle, it flicks through the pool instead.
+  bool settled = uIntro >= 1.0 || uIntro > appear + 0.2;
   float pick = settled && !scramble ? hash(cell + 2.1) : noise;
   float glyph = POOL[int(tone) * 4 + int(pick * 3.999)];
 

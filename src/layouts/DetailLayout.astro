@@ -1,7 +1,7 @@
 ---
 /**
  * Shared shell for detail pages (case studies and projects): headline metrics, an optional
- * media slider, the Markdown body beside a sticky side panel, a "next" link and the contact band.
+ * 3D shape beside the title, an optional media slider, the Markdown body beside a sticky side panel, a "next" link and the contact band.
  *
  * @example
  *   <DetailLayout title="…" lede="…" metrics={[…]} media={slides} next={{ href, title, label }}>
@@ -13,6 +13,7 @@ import ContactBand from "@/components/ContactBand.astro";
 import MediaSlider from "@/components/MediaSlider.astro";
 import Page from "@/layouts/Page.astro";
 import type { Slide } from "@/lib/portfolio";
+import type { CompiledScene } from "@/lib/shapes/compile";
 
 type Props = {
   title: string;
@@ -22,13 +23,15 @@ type Props = {
   schema?: object[];
   metrics: { value: string; label: string }[];
   media?: Slide[];
+  /** The page's 3D shape, from `resolveScene`. */
+  scene?: CompiledScene;
   next: { href: string; title: string; label: string };
 };
 
-const { title, lede, kicker, ogImage, schema, metrics, media = [], next } = Astro.props;
+const { title, lede, kicker, ogImage, schema, metrics, media = [], scene, next } = Astro.props;
 ---
 
-<Page title={title} lede={lede} kicker={kicker} ogImage={ogImage} schema={schema}>
+<Page title={title} lede={lede} kicker={kicker} ogImage={ogImage} schema={schema} scene={scene}>
   {
     metrics.length > 0 && (
       <dl class="metrics" slot="head">
@@ -45,7 +48,7 @@ const { title, lede, kicker, ogImage, schema, metrics, media = [], next } = Astr
   {
     media.length > 0 && (
       <div class="media">
-        <MediaSlider title={title} slides={media} />
+        <MediaSlider title={title} slides={media} priority />
       </div>
     )
   }

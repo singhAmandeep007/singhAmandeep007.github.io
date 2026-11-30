@@ -4,14 +4,19 @@
  * as logo badges and links as icon buttons. Rows without media fall back to a text card.
  * Each title links to the project's own page; `data-tags` feeds the tag filter on /projects.
  *
+ * `priority` marks the first row's slider as on screen when the page opens (see MediaSlider).
+ *
  * @example <ProjectRows projects={(await getProjects()).filter((p) => p.featured)} />
  */
 import MediaSlider from "@/components/MediaSlider.astro";
+import { site } from "@/data/site";
 import { logoFor } from "@/data/techLogos";
 import type { Project } from "@/lib/portfolio";
 
-type Props = { projects: Project[] };
-const { projects } = Astro.props;
+type Props = { projects: Project[]; priority?: boolean };
+const { projects, priority = false } = Astro.props;
+// Titles link to the project's page, unless those pages are off (`site.projects.page`).
+const Title = site.projects.page ? "a" : "span";
 ---
 
 <ol class="rows" role="list">
@@ -25,12 +30,12 @@ const { projects } = Astro.props;
         >
           {project.media.length > 0 && (
             <div class="media" data-parallax style="--parallax: 34px">
-              <MediaSlider title={project.title} slides={project.media} />
+              <MediaSlider title={project.title} slides={project.media} priority={priority && index === 0} />
             </div>
           )}
           <div class="body" data-reveal>
             <h3 class="title">
-              <a href={`/projects/${project.slug}`}>
+              <Title href={site.projects.page ? `/projects/${project.slug}` : undefined}>
                 <span class="bracket" aria-hidden="true">
                   &lt;
                 </span>
@@ -38,7 +43,7 @@ const { projects } = Astro.props;
                 <span class="bracket" aria-hidden="true">
                   /&gt;
                 </span>
-              </a>
+              </Title>
             </h3>
             <p class="summary">{project.summary}</p>
             {project.highlights.length > 0 && (
@@ -67,7 +72,7 @@ const { projects } = Astro.props;
               </ul>
             )}
             <p class="links">
-              <a href={`/projects/${project.slug}`}>Details</a>
+              {site.projects.page && <a href={`/projects/${project.slug}`}>Details</a>}
               {project.url ? (
                 <a href={project.url}>
                   <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">

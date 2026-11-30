@@ -27,6 +27,11 @@ metrics:
 links:
   article: https://dev.to/singhamandeep007/making-a-dog-talk-with-zero-backend-in-browser-segmentation-webgl-lip-sync-and-real-mp4-export-1i4o
 media:
-  - src: https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/hxne6oypd9fi3987bb7r.png
+  - src: ./pipeline.webp
     caption: Client-only video pipeline
+# A paw print, from the SVG file in this folder.
+shape:
+  view: front
+  parts:
+    - { svg: ./paw.svg, size: 1.5, depth: 0.34, round: 0.03 }
 ---

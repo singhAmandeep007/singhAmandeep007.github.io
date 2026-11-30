@@ -24,8 +24,13 @@ highlights:
 links:
   article: https://dev.to/singhamandeep007/building-a-production-ready-react-vite-typescript-boilerplate-architecture-choices-dx-2i7l
 media:
-  - src: https://raw.githubusercontent.com/singhAmandeep007/react-vite-boilerplate/main/public/react-vite-boilerplate.png
+  - src: ./react-vite-boilerplate.webp
     caption: Starter app
-  - src: https://raw.githubusercontent.com/singhAmandeep007/react-vite-boilerplate/main/src/assets/taskList.png
+  - src: ./task-list.webp
     caption: Example feature
+# The React logo, from public/logos.
+shape:
+  view: front
+  parts:
+    - { logo: react, depth: 0.3 }
 ---

@@ -1,11 +1,13 @@
 ---
 /**
  * Every project, grouped by kind, with a tag filter, then the full contributions
- * calendar and merged upstream work. Each project links to its own page.
+ * calendar and merged upstream work (each when on in src/data/site.ts). Each project links
+ * to its own page.
  */
 import ContributionCalendar from "@/components/github/ContributionCalendar";
 import ProjectRows from "@/components/ProjectRows.astro";
 import { projectGroupKeys, projectGroups } from "@/data/groups";
+import { site } from "@/data/site";
 import Page from "@/layouts/Page.astro";
 import { formatDate, getContributionCalendars, getOpenSourceContributions, getProjects } from "@/lib/portfolio";
 
@@ -44,38 +46,48 @@ const contributions = getOpenSourceContributions();
   </div>
 
   {
-    groups.map((group) => (
+    groups.map((group, index) => (
       <section class="group" aria-labelledby={`group-${group.key}`} data-group>
         <h2 id={`group-${group.key}`} class="section-title" data-reveal>
           {group.label}
         </h2>
-        <ProjectRows projects={group.items} />
+        <ProjectRows projects={group.items} priority={index === 0} />
       </section>
     ))
   }
 
-  <section class="group" aria-labelledby="activity-title">
-    <h2 id="activity-title" class="section-title" data-reveal>Contributions</h2>
-    <ContributionCalendar client:visible calendars={getContributionCalendars()} />
-  </section>
+  {
+    site.github.calendar && (
+      <section class="group" aria-labelledby="activity-title">
+        <h2 id="activity-title" class="section-title" data-reveal>
+          Contributions
+        </h2>
+        <ContributionCalendar client:visible calendars={getContributionCalendars()} />
+      </section>
+    )
+  }
 
-  <section class="group" aria-labelledby="upstream-title">
-    <h2 id="upstream-title" class="section-title" data-reveal>Merged upstream</h2>
-    <ul class="upstream" role="list">
-      {
-        contributions.flatMap((row) =>
-          row.prs.map((pr) => (
-            <li>
-              <a href={pr.url}>{pr.title}</a>
-              <span class="muted">
-                {row.repo}, {formatDate(pr.mergedAt)}
-              </span>
-            </li>
-          ))
-        )
-      }
-    </ul>
-  </section>
+  {
+    site.github.upstream && (
+      <section class="group" aria-labelledby="upstream-title">
+        <h2 id="upstream-title" class="section-title" data-reveal>
+          Merged upstream
+        </h2>
+        <ul class="upstream" role="list">
+          {contributions.flatMap((row) =>
+            row.prs.map((pr) => (
+              <li>
+                <a href={pr.url}>{pr.title}</a>
+                <span class="muted">
+                  {row.repo}, {formatDate(pr.mergedAt)}
+                </span>
+              </li>
+            ))
+          )}
+        </ul>
+      </section>
+    )
+  }
 </Page>
 
 <script>

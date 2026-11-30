@@ -3,20 +3,65 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
+import { linkTo, site } from "./src/data/site.ts";
+
+/**
+ * Pages that only exist while developing. They live outside src/pages, so a build never
+ * includes them.
+ *
+ * @type {import("astro").AstroIntegration}
+ */
+const devPages = {
+  name: "dev-pages",
+  hooks: {
+    "astro:config:setup": ({ command, injectRoute }) => {
+      // The shape playground: write a shape, see it live. See docs/shapes.md.
+      if (command === "dev") injectRoute({ pattern: "/dev/shapes", entrypoint: "./src/dev/shapes.astro" });
+    },
+  },
+};
+
+/**
+ * Pages that can be turned off in src/data/site.ts. They live in src/routes and are added
+ * here only when on, so a page that is off is never built, linked or listed in the sitemap.
+ *
+ * @type {import("astro").AstroIntegration}
+ */
+const optionalPages = {
+  name: "optional-pages",
+  hooks: {
+    "astro:config:setup": ({ injectRoute }) => {
+      /** @type {[boolean, string, string][]} [on, URL pattern, file in src/routes] */
+      const pages = [
+        [site.resume.page, "/resume", "resume.astro"],
+        [site.resume.page, "/resume.json", "resume.json.ts"],
+        [site.work.page, "/work", "work/index.astro"],
+        [site.work.page, "/work/[slug]", "work/[slug].astro"],
+        [site.projects.page, "/projects", "projects/index.astro"],
+        [site.projects.page, "/projects/[slug]", "projects/[slug].astro"],
+        [site.writing.page, "/writing", "writing.astro"],
+        [site.writing.page, "/rss.xml", "rss.xml.ts"],
+      ];
+      for (const [on, pattern, file] of pages) if (on) injectRoute({ pattern, entrypoint: `./src/routes/${file}` });
+    },
+  },
+};
+
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   site: "https://singhamandeep007.github.io",
   trailingSlash: "ignore",
   // Astro 7 defaults to JSX whitespace rules, which glue inline elements together.
   compressHTML: true,
-  integrations: [react(), sitemap({ filter: (page) => !page.includes("/og/") })],
+  integrations: [react(), sitemap({ filter: (page) => !page.includes("/og/") }), optionalPages, devPages],
   // Old v1 routes, kept so existing links and search results still land somewhere useful.
   redirects: {
     "/about": "/#about",
-    "/posts": "/writing",
+    "/posts": linkTo("writing") ?? "/",
     "/hire": "/#contact",
   },
   build: {
-    inlineStylesheets: "auto",
+    // All CSS goes into the page (about 8 KB gzipped), so first paint never waits on a stylesheet request.
+    inlineStylesheets: "always",
   },
 });

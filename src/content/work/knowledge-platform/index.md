@@ -9,6 +9,12 @@ stack: [React, TypeScript, Go, BigQuery, REST, Docker]
 metrics:
   - { value: "From scratch", label: "architecture to deployment" }
   - { value: "Self-serve", label: "dashboards, exports and reports" }
+# A magnifying glass: a ring and a handle.
+shape:
+  view: [12, -24]
+  parts:
+    - { torus: [0.42, 0.1], rotate: [90, 0, 0], at: [-0.18, 0.2, 0] }
+    - { capsule: { from: [0.16, -0.14, 0], to: [0.62, -0.6, 0], radius: 0.1 } }
 ---
 
 ## The problem

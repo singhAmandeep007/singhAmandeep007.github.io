@@ -13,6 +13,7 @@ import { getCollection } from "astro:content";
 import satori from "satori";
 
 import { profile } from "@/data/profile";
+import { site } from "@/data/site";
 import { getProjects } from "@/lib/portfolio";
 
 // ---------------------------------------------------------------------------
@@ -22,19 +23,24 @@ import { getProjects } from "@/lib/portfolio";
 type Card = { title: string; subtitle: string };
 
 export const getStaticPaths = (async () => {
-  const studies = await getCollection("work");
+  // One card per page that is built (src/data/site.ts decides which are).
   const cards: Record<string, Card> = {
     home: { title: profile.headline, subtitle: `${profile.name}, ${profile.title.toLowerCase()}` },
-    projects: { title: "Projects", subtitle: "AI agents, MCP servers, developer tooling and full-stack products" },
-    writing: { title: "Writing", subtitle: "Notes from building things, on dev.to" },
-    resume: { title: "Resume", subtitle: `${profile.name}: TypeScript, React, Go, AI agents` },
   };
-  for (const study of studies) {
-    cards[`work/${study.id}`] = { title: study.data.title, subtitle: `Case study, ${study.data.company}` };
+  if (site.projects.page) {
+    cards.projects = {
+      title: "Projects",
+      subtitle: "AI agents, MCP servers, developer tooling and full-stack products",
+    };
+    for (const project of await getProjects())
+      cards[`projects/${project.slug}`] = { title: project.title, subtitle: project.stack.slice(0, 4).join(", ") };
   }
-  for (const project of await getProjects()) {
-    cards[`projects/${project.slug}`] = { title: project.title, subtitle: project.stack.slice(0, 4).join(", ") };
-  }
+  if (site.work.page)
+    for (const study of await getCollection("work"))
+      cards[`work/${study.id}`] = { title: study.data.title, subtitle: `Case study, ${study.data.company}` };
+  if (site.writing.page) cards.writing = { title: "Writing", subtitle: "Notes from building things, on dev.to" };
+  if (site.resume.page)
+    cards.resume = { title: "Resume", subtitle: `${profile.name}: TypeScript, React, Go, AI agents` };
   return Object.entries(cards).map(([route, card]) => ({ params: { route }, props: card }));
 }) satisfies GetStaticPaths;
 

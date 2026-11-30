@@ -1,0 +1,45 @@
+---
+/**
+ * Marks where a page's 3D shape sits and starts the scene there. The shape itself is drawn
+ * on the fixed canvas from Base.astro, centred on this element and sized to its shorter side.
+ * Place it inside a positioned parent that sets `--scene-size` (its width); on narrow screens
+ * it moves behind the text.
+ *
+ * @example
+ *   <header class="page-head">
+ *     <SceneAnchor />
+ *     <h1>…</h1>
+ *   </header>
+ */
+---
+
+<div class="scene-anchor" aria-hidden="true" data-scene-anchor></div>
+
+<script>
+  import { startScene } from "@/scripts/scene";
+
+  void startScene({ anchor: document.querySelector("[data-scene-anchor]") });
+</script>
+
+<style>
+  /* As tall as the text beside it, plus some of the space above; the shape fits the shorter side. */
+  .scene-anchor {
+    position: absolute;
+    top: -3rem;
+    right: 0;
+    bottom: -1rem;
+    width: var(--scene-size);
+    pointer-events: none;
+  }
+
+  /* Narrow screens: behind the title and partly off the edge, like the home page (dimmed in Base.astro). */
+  @media (max-width: 900px) {
+    .scene-anchor {
+      top: -1.5rem;
+      right: -3.5rem;
+      bottom: auto;
+      width: min(72vw, 24rem);
+      aspect-ratio: 1;
+    }
+  }
+</style>

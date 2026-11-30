@@ -25,8 +25,13 @@ metrics:
 links:
   article: https://dev.to/singhamandeep007/i-rewrote-a-onenote-mcp-server-in-typescript-heres-what-i-learned-about-microsoft-graph-auth-5933
 media:
-  - src: https://raw.githubusercontent.com/singhAmandeep007/onenote-mcp/main/request%20lifecycle.png
+  - src: ./request-lifecycle.webp
     caption: Request lifecycle
-  - src: https://raw.githubusercontent.com/singhAmandeep007/onenote-mcp/main/OAuth%20device-code%20flow.png
+  - src: ./oauth-device-code-flow.webp
     caption: OAuth device-code flow
+# Extruded text.
+shape:
+  view: front
+  parts:
+    - { text: MCP, size: 1.5, depth: 0.34, round: 0.01 }
 ---

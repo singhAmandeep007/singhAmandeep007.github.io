@@ -1,10 +1,12 @@
 ---
 /**
  * v1's GitHub showcase, rendered at build time from the sync: profile card, headline
- * numbers, language mix across my repositories, and pinned repositories.
+ * numbers, language mix across my repositories, and pinned repositories. Each part shows
+ * only when it is on in `site.github` (src/data/site.ts).
  *
  * @example <GithubShowcase />
  */
+import { site } from "@/data/site";
 import { getGithubShowcase } from "@/lib/portfolio";
 
 const { profile, stats, languages, pinned } = getGithubShowcase();
@@ -20,74 +22,88 @@ const tiles = [
 ---
 
 <div class="showcase">
-  <a class="profile" href={`https://github.com/${profile.login}`} data-reveal>
-    <img src={profile.avatarUrl} alt="" width="72" height="72" loading="lazy" />
-    <span class="who">
-      <strong>{profile.name}</strong>
-      <span class="handle">@{profile.login}</span>
-      <span class="muted">{profile.followers} followers, {profile.following} following</span>
-    </span>
-    <span class="cta">View profile</span>
-  </a>
+  {
+    site.github.profile && (
+      <a class="profile" href={`https://github.com/${profile.login}`} data-reveal>
+        <img src={profile.avatarUrl} alt="" width="72" height="72" loading="lazy" />
+        <span class="who">
+          <strong>{profile.name}</strong>
+          <span class="handle">@{profile.login}</span>
+          <span class="muted">
+            {profile.followers} followers, {profile.following} following
+          </span>
+        </span>
+        <span class="cta">View profile</span>
+      </a>
+    )
+  }
 
-  <dl class="tiles" data-reveal>
-    {
-      tiles.map((tile) => (
-        <div class="tile">
-          <dt>{tile.label}</dt>
-          <dd>{tile.value}</dd>
+  {
+    site.github.tiles && (
+      <dl class="tiles" data-reveal>
+        {tiles.map((tile) => (
+          <div class="tile">
+            <dt>{tile.label}</dt>
+            <dd>{tile.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  {
+    site.github.languages && (
+      <div class="languages" data-reveal>
+        <p class="label">Language mix across my repositories</p>
+        <div class="bar" role="img" aria-label={topLanguages.map((l) => `${l.name} ${l.share}%`).join(", ")}>
+          {topLanguages.map((l) => (
+            <span style={`flex:${l.share};background:${l.color ?? "#888"}`} />
+          ))}
+          {other > 0 && <span style={`flex:${other};background:var(--border)`} />}
         </div>
-      ))
-    }
-  </dl>
+        <ul class="legend" role="list">
+          {topLanguages.map((l) => (
+            <li>
+              <i style={`background:${l.color ?? "#888"}`} />
+              {l.name} <span class="muted">{l.share}%</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
 
-  <div class="languages" data-reveal>
-    <p class="label">Language mix across my repositories</p>
-    <div class="bar" role="img" aria-label={topLanguages.map((l) => `${l.name} ${l.share}%`).join(", ")}>
-      {topLanguages.map((l) => <span style={`flex:${l.share};background:${l.color ?? "#888"}`} />)}
-      {other > 0 && <span style={`flex:${other};background:var(--border)`} />}
-    </div>
-    <ul class="legend" role="list">
-      {
-        topLanguages.map((l) => (
-          <li>
-            <i style={`background:${l.color ?? "#888"}`} />
-            {l.name} <span class="muted">{l.share}%</span>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
-
-  <ul class="repos" role="list">
-    {
-      pinned.map((repo) => (
-        <li data-reveal>
-          <a class="repo" href={repo.url}>
-            <span class="repo-name">{repo.name}</span>
-            <span class="repo-desc">{repo.description}</span>
-            {repo.topics.length > 0 && (
-              <span class="topics">
-                {repo.topics.slice(0, 3).map((topic) => (
-                  <span>{topic}</span>
-                ))}
-              </span>
-            )}
-            <span class="repo-meta">
-              {repo.language && (
-                <span>
-                  <i style={`background:${repo.languageColor ?? "#888"}`} />
-                  {repo.language}
+  {
+    site.github.repos && (
+      <ul class="repos" role="list">
+        {pinned.map((repo) => (
+          <li data-reveal>
+            <a class="repo" href={repo.url}>
+              <span class="repo-name">{repo.name}</span>
+              <span class="repo-desc">{repo.description}</span>
+              {repo.topics.length > 0 && (
+                <span class="topics">
+                  {repo.topics.slice(0, 3).map((topic) => (
+                    <span>{topic}</span>
+                  ))}
                 </span>
               )}
-              <span>★ {repo.stars}</span>
-              <span>⑂ {repo.forks}</span>
-            </span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+              <span class="repo-meta">
+                {repo.language && (
+                  <span>
+                    <i style={`background:${repo.languageColor ?? "#888"}`} />
+                    {repo.language}
+                  </span>
+                )}
+                <span>★ {repo.stars}</span>
+                <span>⑂ {repo.forks}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 </div>
 
 <style>

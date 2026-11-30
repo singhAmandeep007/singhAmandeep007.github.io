@@ -1,7 +1,7 @@
 ---
 /**
  * v1's background: a field of small stars and faint tech logos drifting right across
- * every page. Loaded after first paint; freezes in place when animations are off.
+ * every page. Loaded once the page has settled; freezes in place when animations are off.
  *
  * @example <Background />
  */
@@ -11,18 +11,18 @@
 
 <script>
   import { onMotionChange } from "@/lib/motion";
+  import { whenSettled } from "@/lib/settled";
 
   const host = document.querySelector<HTMLElement>("[data-particles]");
 
   const start = async () => {
     if (!host) return;
+    await whenSettled();
     const { mountParticles } = await import("@/scripts/particles");
     const instance = await mountParticles(host);
     onMotionChange((on) => instance?.setMotion(on));
   };
-
-  if ("requestIdleCallback" in window) requestIdleCallback(() => void start(), { timeout: 1500 });
-  else setTimeout(() => void start(), 400);
+  void start();
 </script>
 
 <style>

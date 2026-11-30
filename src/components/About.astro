@@ -1,67 +1,81 @@
 ---
 /**
- * About section: photo, story, quick facts and the envelope resume.
+ * About section: story, quick facts and, when `site.resume.home` is on, the envelope resume.
  *
  * @example <About />
  */
 import Envelope from "@/components/Envelope.astro";
 import RevealText from "@/components/RevealText.astro";
 import { experience, formatMonth, profile } from "@/data/profile";
+import { site } from "@/data/site";
+import { getBadges } from "@/lib/portfolio";
 
 const current = experience[0];
 const first = experience.at(-1)!;
+// The newest certification, from the Credly sync, e.g. "Google Cloud Generative AI Leader".
+const newest = getBadges().certifications[0];
 ---
 
 <section id="about" class="section wrap about" aria-labelledby="about-title">
   <h2 id="about-title" class="section-title" data-reveal>About me</h2>
 
-  <div class="intro-grid">
-    <figure class="photo" data-parallax style="--parallax: 28px">
-      <img src="/profilePic.webp" alt={`Portrait of ${profile.name}`} width="323" height="469" loading="lazy" />
-    </figure>
-
-    <div class="story">
-      <RevealText text={profile.statement} />
-      <div class="paragraphs" data-reveal>
-        {profile.about.map((paragraph) => <p>{paragraph}</p>)}
-        <p>Outside work I travel, play sports, and write about what I build.</p>
+  <div class="story">
+    <RevealText text={profile.statement} />
+    <div class="paragraphs" data-reveal>
+      {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+      <p>Outside work I travel, play sports, and write about what I build.</p>
+    </div>
+    <dl class="facts" data-reveal>
+      <div>
+        <dt>Now</dt>
+        <dd>{current.title}, {current.company}</dd>
       </div>
-      <dl class="facts" data-reveal>
-        <div>
-          <dt>Now</dt>
-          <dd>{current.title}, {current.company}</dd>
-        </div>
-        <div>
-          <dt>Building since</dt>
-          <dd>{formatMonth(first.start)}</dd>
-        </div>
-        <div>
-          <dt>Based in</dt>
-          <dd>{profile.location.city}, India</dd>
-        </div>
-        <div>
-          <dt>Certified</dt>
-          <dd>Google Cloud Associate Cloud Engineer</dd>
-        </div>
-      </dl>
-    </div>
+      <div>
+        <dt>Building since</dt>
+        <dd>{formatMonth(first.start)}</dd>
+      </div>
+      <div>
+        <dt>Based in</dt>
+        <dd>{profile.location.city}, India</dd>
+      </div>
+      {
+        newest && (
+          <div>
+            <dt>Certified</dt>
+            <dd>
+              {newest.issuer} {newest.name.replace(/\s*Certification$/i, "")}
+            </dd>
+          </div>
+        )
+      }
+    </dl>
   </div>
 
-  <div id="resume" class="resume-block">
-    <div class="resume-text" data-reveal>
-      <h3>My resume, in an envelope</h3>
-      <p class="muted">
-        One page: experience, skills, open source and certifications. Open the envelope, or grab it directly.
-      </p>
-      <p class="resume-links">
-        <a class="button button-primary" href={profile.resumePdf} download>Download PDF</a>
-        <a class="button" href="/resume">Read it online</a>
-      </p>
-    </div>
-    <div class="resume-envelope">
-      <Envelope />
-    </div>
-  </div>
+  {
+    site.resume.home && (
+      <div id="resume" class="resume-block">
+        <div class="resume-text" data-reveal>
+          <h3>My resume, in an envelope</h3>
+          <p class="muted">
+            One page: experience, skills, open source and certifications. Open the envelope, or grab it directly.
+          </p>
+          <p class="resume-links">
+            <a class="button button-primary" href={profile.resumePdf} download>
+              Download PDF
+            </a>
+            {site.resume.page && (
+              <a class="button" href="/resume">
+                Read it online
+              </a>
+            )}
+          </p>
+        </div>
+        <div class="resume-envelope">
+          <Envelope />
+        </div>
+      </div>
+    )
+  }
 </section>
 
 <style>
@@ -70,41 +84,10 @@ const first = experience.at(-1)!;
     gap: clamp(3rem, 2rem + 4vw, 6rem);
   }
 
-  .intro-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-    gap: clamp(2rem, 1rem + 4vw, 5rem);
-    align-items: start;
-  }
-
-  /* The portrait is a transparent cut-out: no frame, a soft accent glow behind it,
-     and the bottom edge fading into the page. */
-  .photo {
-    position: relative;
-    justify-self: center;
-    margin: 0;
-    width: min(100%, 21rem);
-  }
-
-  .photo::before {
-    content: "";
-    position: absolute;
-    inset: 12% -12% 4%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--signal) 34%, transparent), transparent);
-    filter: blur(24px);
-  }
-
-  .photo img {
-    position: relative;
-    width: 100%;
-    height: auto;
-    mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-  }
-
   .story {
     display: grid;
     gap: 2rem;
+    max-width: 62rem;
   }
 
   .paragraphs {
@@ -165,13 +148,8 @@ const first = experience.at(-1)!;
   }
 
   @media (max-width: 900px) {
-    .intro-grid,
     .resume-block {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .photo {
-      width: min(100%, 16rem);
     }
 
     .resume-envelope {

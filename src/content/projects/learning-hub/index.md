@@ -18,8 +18,15 @@ stack:
   - OpenAPI
   - Playwright
 media:
-  - src: https://raw.githubusercontent.com/singhAmandeep007/learning-hub/main/e2e/tests/resources.visual.spec.ts-snapshots/resources-02-after-create-firefox-linux.png
+  - src: ./resources-after-create.webp
     caption: Resources after creating one
-  - src: https://raw.githubusercontent.com/singhAmandeep007/learning-hub/main/e2e/tests/resources.visual.spec.ts-snapshots/resources-04-after-update-firefox-linux.png
+  - src: ./resources-after-update.webp
     caption: Editing a resource
+# A graduation cap: a board, a crown and a tassel.
+shape:
+  view: [28, 38]
+  parts:
+    - { box: [1.2, 0.08, 1.2], round: 0.02, at: [0, 0.2, 0] }
+    - { cylinder: [0.42, 0.36], round: 0.04, at: [0, -0.02, 0] }
+    - { capsule: { from: [0.52, 0.2, 0.52], to: [0.52, -0.3, 0.52], radius: 0.045 } }
 ---

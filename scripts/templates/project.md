@@ -24,6 +24,13 @@ links: {{links}}
 #   - { src: ./home.png, caption: Home page }
 #   - { src: ./demo.mp4, caption: Demo }
 media: []
+# Optional 3D shape beside the title: a name from src/data/shapes.ts, or parts (docs/shapes.md).
+# Try it live at /dev/shapes while `npm run dev` is running.
+#   shape: stack
+#   shape:
+#     view: iso
+#     parts:
+#       - { box: [0.9, 0.2, 0.9], round: 0.03 }
 ---
 
 <!--

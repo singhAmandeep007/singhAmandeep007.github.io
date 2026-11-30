@@ -1,21 +1,26 @@
 ---
 /**
  * Page shell: SEO head, JSON-LD, theme and motion bootstrap, particle background,
- * navigation, footer and the floating theme panel.
+ * navigation, footer and the floating theme panel. With a `scene` it also holds the canvas
+ * and data of the 3D glyph scene; the page starts it with `startScene` (src/scripts/scene.ts).
  *
  * @example
  *   <Base title="Projects" description="Open-source work" ogImage="/og/projects.png">...</Base>
+ *   <Base scene={compileScene([shapes.stack])}>...</Base>
  */
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
 import archivoUrl from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 
 import Background from "@/components/Background.astro";
+import ContactPanel from "@/components/ContactPanel.astro";
 import Footer from "@/components/Footer.astro";
 import Nav from "@/components/Nav.astro";
 import ThemePanel from "@/components/ThemePanel.astro";
 import { profile } from "@/data/profile";
+import { site } from "@/data/site";
 import { DEFAULT_THEME, STORAGE_KEYS, themes } from "@/data/themes";
+import type { CompiledScene } from "@/lib/shapes/compile";
 import { personGraph } from "@/lib/schema";
 import "@/styles/global.css";
 
@@ -26,11 +31,11 @@ type Props = {
   ogImage?: string;
   /** Additional JSON-LD nodes for this page. */
   schema?: object[];
-  /** Mount the 3D hero field (home page only). */
-  field?: boolean;
+  /** Shapes for the 3D glyph scene, from `compileScene`. Without it the page has no scene. */
+  scene?: CompiledScene;
 };
 
-const { title, description = profile.intro, ogImage = "/og/home.png", schema = [], field = false } = Astro.props;
+const { title, description = profile.intro, ogImage = "/og/home.png", schema = [], scene } = Astro.props;
 const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name}: ${profile.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogUrl = new URL(ogImage, Astro.site);
@@ -64,9 +69,17 @@ const schemes = Object.fromEntries(themes.map((theme) => [theme.id, theme.scheme
     <meta name="theme-color" content="#15161a" />
 
     <!-- Machine-readable versions of this profile, for search engines and AI tools. -->
-    <link rel="alternate" type="application/rss+xml" title={`${profile.name}: writing`} href="/rss.xml" />
+    {
+      site.writing.page && (
+        <link rel="alternate" type="application/rss+xml" title={`${profile.name}: writing`} href="/rss.xml" />
+      )
+    }
     <link rel="alternate" type="text/markdown" title="Profile for language models" href="/llms.txt" />
-    <link rel="alternate" type="application/json" title="Resume (JSON Resume)" href="/resume.json" />
+    {
+      site.resume.page && (
+        <link rel="alternate" type="application/json" title="Resume (JSON Resume)" href="/resume.json" />
+      )
+    }
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
 
@@ -96,30 +109,46 @@ const schemes = Object.fromEntries(themes.map((theme) => [theme.id, theme.scheme
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <Background />
-    {field && <canvas class="signal-field" aria-hidden="true" data-signal-field />}
+    {
+      scene && (
+        <>
+          <canvas class="signal-field" aria-hidden="true" data-signal-field />
+          {/* "<" is escaped so SVG markup inside the scene cannot end the script element early. */}
+          <script type="application/json" data-scene set:html={JSON.stringify(scene).replaceAll("<", "\\u003c")} />
+        </>
+      )
+    }
     <Nav />
     <main id="main">
       <slot />
     </main>
     <Footer />
     <ThemePanel />
+    <ContactPanel />
   </body>
 </html>
 
 <style>
   .signal-field {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
     z-index: 0;
-    width: 100vw;
+    width: 100%;
     height: 100vh;
     pointer-events: none;
+    /* Shown once the scene is ready; its glyphs then surface on their own (signal-field.ts). */
     opacity: 0;
-    transition: opacity 900ms ease;
+    transition: opacity 300ms ease;
   }
 
   :global(html.field-ready) .signal-field {
     opacity: 1;
+  }
+
+  /* The scene belongs to the top of the page and scrolls away with it (signal-field.ts, `scroll.mode`). */
+  .signal-field:global(.in-page) {
+    position: absolute;
   }
 
   /* Narrow screens draw the mark behind the hero text, so it steps back. */

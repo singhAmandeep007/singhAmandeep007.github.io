@@ -11,6 +11,13 @@ metrics:
   - { value: "-95%", label: "hot reload, now under 500 ms" }
   - { value: "-75%", label: "test run time" }
   - { value: "-28%", label: "bundle size" }
+# A lightning bolt, from inline SVG.
+shape:
+  view: front
+  parts:
+    - svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.5 1 4 13.5h6L8.5 23 20 9.5h-6.5z"/></svg>'
+      depth: 0.34
+      round: 0.01
 ---
 
 ## Context

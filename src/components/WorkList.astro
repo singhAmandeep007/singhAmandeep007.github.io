@@ -1,20 +1,24 @@
 ---
 /**
- * Case studies as wide rows: outcome-first title, measured results, stack.
+ * Case studies as wide rows: outcome-first title, measured results, stack. Each row links to
+ * its case study page, unless those pages are off (`site.work.page`).
  *
  * @example <WorkList studies={await getCollection("work")} />
  */
 import type { CollectionEntry } from "astro:content";
 
+import { site } from "@/data/site";
+
 type Props = { studies: CollectionEntry<"work">[] };
 const studies = [...Astro.props.studies].sort((a, b) => a.data.order - b.data.order);
+const Row = site.work.page ? "a" : "div";
 ---
 
 <ol class="work" role="list">
   {
     studies.map((study) => (
       <li class="row" data-reveal>
-        <a class="link" href={`/work/${study.id}`}>
+        <Row class="link" href={site.work.page ? `/work/${study.id}` : undefined}>
           <div class="text">
             <p class="meta">
               {study.data.company}, {study.data.period}
@@ -30,8 +34,8 @@ const studies = [...Astro.props.studies].sort((a, b) => a.data.order - b.data.or
               </div>
             ))}
           </dl>
-          <span class="more">Read the case study</span>
-        </a>
+          {site.work.page && <span class="more">Read the case study</span>}
+        </Row>
       </li>
     ))
   }

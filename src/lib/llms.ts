@@ -8,6 +8,7 @@
 import { getCollection } from "astro:content";
 
 import { education, experience, formatMonth, profile, skills } from "@/data/profile";
+import { site as show } from "@/data/site";
 import { getArticles, getBadges, getOpenSourceContributions, getProjects } from "@/lib/portfolio";
 
 export async function buildLlmsText({ full }: { full: boolean }): Promise<string> {
@@ -21,11 +22,10 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
   push(...profile.about, "");
 
   push("## Contact", "");
-  push(
-    `- Contact: ${profile.email}`,
-    `- Resume: ${site}/resume (PDF: ${site}${profile.resumePdf}, JSON: ${site}/resume.json)`,
-    ""
-  );
+  push(`- Contact: ${profile.email}`);
+  if (show.resume.page) push(`- Resume: ${site}/resume (PDF: ${site}${profile.resumePdf}, JSON: ${site}/resume.json)`);
+  else if (show.resume.home) push(`- Resume (PDF): ${site}${profile.resumePdf}`);
+  push("");
 
   push("## Experience", "");
   for (const role of experience) {
@@ -40,7 +40,12 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
   }
 
   push("## Case studies", "");
-  for (const study of studies) push(`- [${study.data.title}](${site}/work/${study.id}): ${study.data.summary}`);
+  // Links only where the pages exist (src/data/site.ts); the facts stay either way.
+  const workLink = (id: string) => (show.work.page ? `${site}/work/${id}` : null);
+  for (const study of studies) {
+    const link = workLink(study.id);
+    push(`- ${link ? `[${study.data.title}](${link})` : study.data.title}: ${study.data.summary}`);
+  }
   push("");
 
   push("## Skills", "");
@@ -48,8 +53,10 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
   push("");
 
   push("## Open source", "");
-  for (const project of await getProjects())
-    push(`- [${project.title}](${site}/projects/${project.slug}): ${project.summary}`);
+  for (const project of await getProjects()) {
+    const link = show.projects.page ? `${site}/projects/${project.slug}` : project.url;
+    push(`- ${link ? `[${project.title}](${link})` : project.title}: ${project.summary}`);
+  }
   for (const row of getOpenSourceContributions()) {
     push(`- Merged ${row.prs.length} PR(s) into [${row.repo}](${row.repoUrl}) (${row.stars} stars)`);
   }

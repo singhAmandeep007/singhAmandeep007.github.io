@@ -1,24 +1,45 @@
 ---
 /**
  * dev.to articles as cover-image cards (v1's posts page style). Articles without a cover
- * get a typographic card instead.
+ * get a typographic card instead. Covers come from dev.to's image service in a few widths,
+ * so a phone fetches a small one. With `priority`, the first row's covers load straight away
+ * (use it where the cards are on screen when the page opens).
  *
  * @example <ArticleCards articles={getArticles().slice(0, 3)} />
  */
 import { formatDate, type Article } from "@/lib/portfolio";
 
-type Props = { articles: Article[] };
-const { articles } = Astro.props;
+type Props = { articles: Article[]; priority?: boolean };
+const { articles, priority = false } = Astro.props;
+
+/** Cover widths offered; the height keeps dev.to's 1000 x 420 cover ratio. */
+const WIDTHS = [400, 640, 800, 1000];
+const DEVTO_SIZE = /width=1000,height=420/;
+/** The cover at another width, when it comes from dev.to's resizer; otherwise null. */
+const sized = (cover: string, width: number) =>
+  DEVTO_SIZE.test(cover) ? cover.replace(DEVTO_SIZE, `width=${width},height=${Math.round(width * 0.42)}`) : null;
+const srcset = (cover: string) =>
+  sized(cover, WIDTHS[0]) ? WIDTHS.map((width) => `${sized(cover, width)} ${width}w`).join(", ") : undefined;
 ---
 
 <ul class="cards" role="list">
   {
-    articles.map((article) => (
+    articles.map((article, index) => (
       <li data-reveal>
         <a class="card" href={article.url}>
           <span class="cover">
             {article.cover ? (
-              <img src={article.cover} alt="" width="1000" height="420" loading="lazy" decoding="async" />
+              <img
+                src={sized(article.cover, 640) ?? article.cover}
+                srcset={srcset(article.cover)}
+                sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                alt=""
+                width="1000"
+                height="420"
+                {...(priority && index < 3
+                  ? { loading: "eager", fetchpriority: index === 0 ? "high" : "auto" }
+                  : { loading: "lazy", decoding: "async" })}
+              />
             ) : (
               <span class="cover-text" aria-hidden="true">
                 {article.tags

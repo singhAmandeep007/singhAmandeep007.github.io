@@ -5,7 +5,7 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 
 import DetailLayout from "@/layouts/DetailLayout.astro";
-import { resolveMedia } from "@/lib/portfolio";
+import { resolveMedia, resolveScene } from "@/lib/portfolio";
 import { caseStudyNode } from "@/lib/schema";
 
 export async function getStaticPaths() {
@@ -37,6 +37,7 @@ const schema = [
   schema={schema}
   metrics={study.data.metrics}
   media={resolveMedia("work", study.id, study.data.media)}
+  scene={resolveScene("work", study.id, study.data.shape) ?? undefined}
   next={{ href: `/work/${next.id}`, title: next.data.title, label: "Next case study" }}
 >
   <Content />

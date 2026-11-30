@@ -12,6 +12,8 @@ metrics:
   - { value: "Ticket to MR", label: "security fixes, end to end" }
 links:
   - { label: "Related: OneNote MCP server", url: "https://github.com/singhAmandeep007/onenote-mcp" }
+# The 3D shape beside the title: a named shape from src/data/shapes.ts, or one written out (docs/shapes.md).
+shape: agents
 ---
 
 ## The problem

@@ -1,19 +1,23 @@
 ---
 /**
- * Site header: Home and section links, plus a contact action.
+ * Site header: Home and section links, plus "Get in touch", which opens the contact panel.
  * On narrow screens the links collapse into a native <details> menu (no JavaScript).
+ * Links follow src/data/site.ts: a section or page that is off has no link.
  *
  * @example <Nav />
  */
-const links = [
+import { linkTo, showGithub } from "@/data/site";
+
+const candidates = [
   { href: "/", label: "Home" },
   { href: "/#about", label: "About" },
-  { href: "/#work", label: "Work" },
-  { href: "/projects", label: "Projects" },
-  { href: "/#github", label: "GitHub" },
-  { href: "/writing", label: "Writing" },
-  { href: "/resume", label: "Resume" },
+  { href: linkTo("work", "home"), label: "Work" },
+  { href: linkTo("projects"), label: "Projects" },
+  { href: showGithub ? "/#github" : null, label: "GitHub" },
+  { href: linkTo("writing"), label: "Writing" },
+  { href: linkTo("resume"), label: "Resume" },
 ];
+const links = candidates.filter((link): link is { href: string; label: string } => link.href !== null);
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
@@ -30,7 +34,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     </nav>
 
     <div class="actions">
-      <a class="button button-primary contact" href="/#contact">Get in touch</a>
+      <a class="button button-primary contact" href="/#contact" data-contact>Get in touch</a>
 
       <details class="menu">
         <summary aria-label="Open menu">Menu</summary>

@@ -1,0 +1,311 @@
+---
+/**
+ * Shape playground, at /dev/shapes while `npm run dev` is running. It is not part of the
+ * built site (astro.config.mjs only adds the route in development).
+ *
+ * Write a shape on the left and see it on the right, drawn by the same scene the site uses,
+ * in whichever theme, look and motion setting the palette button is set to. When it looks
+ * right, copy it into a project's or case study's frontmatter. See docs/shapes.md.
+ */
+import { getCollection } from "astro:content";
+import { Document, isCollection, type Node } from "yaml";
+
+import { shapes } from "@/data/shapes";
+import Base from "@/layouts/Base.astro";
+import { entrySvgs } from "@/lib/portfolio";
+import { compileScene } from "@/lib/shapes/compile";
+import type { ShapeInput } from "@/lib/shapes/schema";
+
+/** A shape as YAML, the way it is written in frontmatter: one part per line. */
+function toYaml(shape: ShapeInput): string {
+  const doc = new Document(shape);
+  const compact = (node: unknown) => isCollection(node) && (node.flow = true);
+  compact(doc.get("view"));
+  const parts = doc.get("parts") as Node;
+  if (isCollection(parts)) parts.items.forEach(compact);
+  // Brackets without inner spaces, the way Prettier formats frontmatter.
+  return doc.toString({ lineWidth: 0 }).replace(/\[ /g, "[").replace(/ \]/g, "]");
+}
+
+type Preset = { name: string; source: string; files: Record<string, string> };
+
+const presets: Preset[] = Object.entries(shapes).map(([name, shape]) => ({ name, source: toYaml(shape), files: {} }));
+for (const collection of ["work", "projects"] as const)
+  for (const entry of await getCollection(collection)) {
+    const shape = entry.data.shape;
+    if (shape && typeof shape !== "string")
+      presets.push({
+        name: `${collection}/${entry.id}`,
+        source: toYaml(shape),
+        files: entrySvgs(collection, entry.id),
+      });
+  }
+---
+
+<Base title="Shape playground" description="Write a shape and see it live." scene={compileScene([shapes.stack])}>
+  <div class="wrap lab">
+    <section class="editor">
+      <h1 class="title">Shape playground</h1>
+      <p class="muted">
+        Edit the shape; the preview follows. The palette button switches theme, look and animations. The format is in
+        <code>docs/shapes.md</code>.
+      </p>
+
+      <label class="field">
+        <span>Start from</span>
+        <select data-preset>
+          {presets.map((preset) => <option value={preset.name}>{preset.name}</option>)}
+        </select>
+      </label>
+
+      <div class="field">
+        <label for="idea">Or describe one, for an LLM to write</label>
+        <div class="inline">
+          <input id="idea" type="text" placeholder="A padlock with a keyhole" data-idea />
+          <button class="button" type="button" data-prompt>Copy prompt</button>
+        </div>
+        <span class="muted hint">Paste the prompt into any LLM, then paste the YAML it returns below.</span>
+      </div>
+
+      <label class="field">
+        <span>Shape</span>
+        <textarea data-source rows="11" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      </label>
+      <p class="status" role="status" data-status></p>
+
+      <div class="actions">
+        <button class="button button-primary" type="button" data-copy>Copy for frontmatter</button>
+        <label class="button">
+          Add an SVG file
+          <input class="visually-hidden" type="file" accept=".svg,image/svg+xml" data-svg />
+        </label>
+      </div>
+    </section>
+
+    <div class="stage" aria-hidden="true" data-scene-anchor></div>
+  </div>
+
+  <script type="application/json" data-presets set:html={JSON.stringify(presets).replaceAll("<", "\\u003c")} />
+</Base>
+
+<script>
+  import { Document, isCollection, parse, parseDocument, type YAMLSeq } from "yaml";
+
+  import { compileScene, MAX_PRIMITIVES } from "@/lib/shapes/compile";
+  import { shapeSchema } from "@/lib/shapes/schema";
+  import { startScene } from "@/scripts/scene";
+  import type { SignalField } from "@/scripts/signal-field";
+
+  import llmPrompt from "../../docs/shape-prompt.md?raw";
+
+  type Preset = { name: string; source: string; files: Record<string, string> };
+
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+  const source = $<HTMLTextAreaElement>("[data-source]");
+  const status = $("[data-status]");
+  const select = $<HTMLSelectElement>("[data-preset]");
+  const presets: Preset[] = JSON.parse($("[data-presets]").textContent ?? "[]");
+
+  // SVG files the current shape may name: the preset's own, plus any added with the file button.
+  let files: Record<string, string> = {};
+  let field: SignalField | null = null;
+  let latest = 0;
+
+  const report = (message: string, bad = false) => {
+    status.textContent = message;
+    status.classList.toggle("is-error", bad);
+  };
+
+  /** Validates the editor's text, compiles it and shows it. Problems go to the status line. */
+  async function update() {
+    const run = ++latest;
+    try {
+      const parsed = shapeSchema.safeParse(parse(source.value));
+      if (!parsed.success) {
+        const [issue] = parsed.error.issues;
+        throw new Error(`${issue.path.join(".") || "shape"}: ${issue.message}`);
+      }
+      const scene = compileScene([parsed.data], (path) => {
+        const key = path.startsWith("./") ? path : `./${path}`;
+        if (!(key in files))
+          throw new Error(`"${path}" is not loaded here. Use "Add an SVG file", or paste the markup.`);
+        return files[key];
+      });
+      await field?.setScene(scene);
+      if (run !== latest) return;
+      const primitives = parsed.data.parts.reduce((total, part) => total + (part.repeat?.count ?? 1), 0);
+      report(`Valid. ${primitives} of ${MAX_PRIMITIVES} primitives.`);
+    } catch (error) {
+      if (run === latest) report((error as Error).message, true);
+    }
+  }
+
+  const load = (preset: Preset) => {
+    files = { ...preset.files };
+    source.value = preset.source;
+    select.value = preset.name;
+    void update();
+  };
+
+  let timer = 0;
+  source.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(() => void update(), 250);
+  });
+  select.addEventListener("change", () => load(presets.find((preset) => preset.name === select.value)!));
+
+  $("[data-copy]").addEventListener("click", async () => {
+    const indented = source.value.trimEnd().replace(/^/gm, "  ");
+    await navigator.clipboard.writeText(`shape:\n${indented}\n`);
+    report("Copied. Paste it into the frontmatter of an index.md.");
+  });
+
+  $("[data-prompt]").addEventListener("click", async () => {
+    const idea = $<HTMLInputElement>("[data-idea]").value.trim() || "(describe the shape here)";
+    await navigator.clipboard.writeText(`${llmPrompt.trim()}\n\n## Shape to make\n\n${idea}\n`);
+    report("Prompt copied.");
+  });
+
+  // An SVG file is kept in memory under "./name.svg" and added as a part, the way it would
+  // be named in frontmatter once the file sits next to index.md.
+  $<HTMLInputElement>("[data-svg]").addEventListener("change", async (event) => {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const path = `./${file.name}`;
+    files[path] = await file.text();
+    const doc = source.value.trim() ? parseDocument(source.value) : new Document({ parts: [] });
+    const parts = doc.get("parts");
+    if (!isCollection(parts)) return report('Add "parts:" first.', true);
+    const part = doc.createNode({ svg: path });
+    part.flow = true;
+    (parts as YAMLSeq).add(part);
+    source.value = doc.toString({ lineWidth: 0 }).replace(/\[ /g, "[").replace(/ \]/g, "]");
+    input.value = "";
+    await update();
+    report(`Added ${file.name}. Put the file next to the entry's index.md.`);
+  });
+
+  // ?preset=name opens on that shape.
+  const wanted = new URLSearchParams(location.search).get("preset");
+  load(
+    presets.find((preset) => preset.name === wanted) ?? presets.find((preset) => preset.name === "stack") ?? presets[0]
+  );
+  void startScene({ anchor: $("[data-scene-anchor]") }).then((mounted) => {
+    field = mounted;
+    if (!mounted) report("WebGL2 is not available in this browser, so there is no preview.", true);
+    else void update();
+  });
+</script>
+
+<style>
+  .lab {
+    display: grid;
+    grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    align-items: start;
+    padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  .editor {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .title {
+    font-size: var(--step-3);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+
+  .field :is(select, textarea, input) {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--bg) 82%, var(--text) 4%);
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+  }
+
+  .field textarea {
+    resize: vertical;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    tab-size: 2;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .field :is(select, textarea, input):focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  .status {
+    min-height: 1.5em;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .status.is-error {
+    color: #ff6b5e;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .inline {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .inline .button {
+    flex: none;
+  }
+
+  .hint {
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  /* The shape is drawn on the page's fixed canvas, centred on this box. */
+  .stage {
+    position: sticky;
+    top: 5rem;
+    aspect-ratio: 1;
+    max-height: calc(100svh - 9rem);
+    pointer-events: none;
+  }
+
+  @media (max-width: 900px) {
+    .lab {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stage {
+      position: static;
+      order: -1;
+      max-height: 50svh;
+    }
+  }
+</style>

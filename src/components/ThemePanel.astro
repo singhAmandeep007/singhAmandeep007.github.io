@@ -1,7 +1,7 @@
 ---
 /**
  * Floating palette button (from v1) that opens a panel with the colour themes, the look of
- * the hero scene (on pages that have one) and an Animations switch. Uses the native popover
+ * the 3D shape (on pages that have one) and an Animations switch. Uses the native popover
  * API, so opening and closing need no script.
  *
  * @example <ThemePanel />
@@ -41,7 +41,7 @@ import { HERO_STYLES } from "@/lib/heroStyle";
     </div>
 
     <div class="hero-style" hidden data-hero-style>
-      <p class="heading" id="hero-style-label">Hero animation</p>
+      <p class="heading" id="hero-style-label">3D shape</p>
       <div class="segments" role="radiogroup" aria-labelledby="hero-style-label">
         {
           HERO_STYLES.map((style) => (
@@ -105,7 +105,7 @@ import { HERO_STYLES } from "@/lib/heroStyle";
     syncMotion();
   });
 
-  // Hero look: only offered on pages that have the hero scene.
+  // Look of the 3D shape: only offered on pages that have one.
   const heroGroup = document.querySelector<HTMLElement>("[data-hero-style]");
   const heroOptions = [...document.querySelectorAll<HTMLButtonElement>("[data-hero-style-id]")];
   const syncHeroStyle = () => {

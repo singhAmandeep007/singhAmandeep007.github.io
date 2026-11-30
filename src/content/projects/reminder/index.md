@@ -26,4 +26,12 @@ highlights:
 media:
   - src: https://res.cloudinary.com/dryiuvv1l/video/upload/v1732476046/reminder-app/reminder-app-small_afenqb.mov
     caption: ReMinder demo
+# A bell.
+shape:
+  view: [8, -18]
+  parts:
+    - { cone: [0.6, 0.85], top: 0.2, round: 0.06, at: [0, 0.05, 0] }
+    - { cylinder: [0.7, 0.1], round: 0.04, at: [0, -0.4, 0] }
+    - { sphere: 0.15, at: [0, -0.56, 0] }
+    - { sphere: 0.11, at: [0, 0.56, 0] }
 ---

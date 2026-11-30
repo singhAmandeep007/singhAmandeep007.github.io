@@ -1,11 +1,14 @@
 ---
 /**
- * Inner-page shell: Base layout plus a consistent page header.
+ * Inner-page shell: Base layout plus a consistent page header. With a `scene`, the page's
+ * 3D shape sits at the right of the header.
  *
  * @example
  *   <Page title="Projects" lede="Open-source work.">...</Page>
  */
+import SceneAnchor from "@/components/SceneAnchor.astro";
 import Base from "@/layouts/Base.astro";
+import type { CompiledScene } from "@/lib/shapes/compile";
 
 type Props = {
   title: string;
@@ -15,16 +18,21 @@ type Props = {
   schema?: object[];
   /** Small line above the title, for context like the company. Use sparingly. */
   kicker?: string;
+  /** The page's 3D shape, from `compileScene`. */
+  scene?: CompiledScene;
 };
 
-const { title, lede, description = lede, ogImage, schema, kicker } = Astro.props;
+const { title, lede, description = lede, ogImage, schema, kicker, scene } = Astro.props;
 ---
 
-<Base title={title} description={description} ogImage={ogImage} schema={schema}>
+<Base title={title} description={description} ogImage={ogImage} schema={schema} scene={scene}>
   <header class="wrap page-head">
-    {kicker && <p class="kicker">{kicker}</p>}
-    <h1 class="page-title">{title}</h1>
-    {lede && <p class="page-lede">{lede}</p>}
+    <div class:list={["page-intro", { "has-scene": scene }]}>
+      {scene && <SceneAnchor />}
+      {kicker && <p class="kicker">{kicker}</p>}
+      <h1 class="page-title">{title}</h1>
+      {lede && <p class="page-lede">{lede}</p>}
+    </div>
     <slot name="head" />
   </header>
   <div class="wrap page-body">
@@ -33,10 +41,19 @@ const { title, lede, description = lede, ogImage, schema, kicker } = Astro.props
 </Base>
 
 <style>
-  .page-head {
+  .page-head,
+  .page-intro {
     display: grid;
     gap: 1.25rem;
+  }
+
+  .page-head {
     padding-block: clamp(3rem, 2rem + 5vw, 7rem) clamp(2rem, 1.5rem + 2vw, 3.5rem);
+  }
+
+  /* The 3D shape is placed against the intro, so it stays beside the title however tall that is. */
+  .page-intro {
+    position: relative;
   }
 
   .kicker {
@@ -58,6 +75,28 @@ const { title, lede, description = lede, ogImage, schema, kicker } = Astro.props
     color: var(--muted);
     font-size: var(--step-1);
     line-height: 1.5;
+  }
+
+  /* With a 3D shape, the text keeps clear of it on wide screens (see SceneAnchor.astro). */
+  .has-scene {
+    --scene-size: clamp(18rem, 33vw, 28rem);
+  }
+
+  /* On narrow screens the shape hangs off the right edge; the header clips it there. */
+  @media (max-width: 900px) {
+    .page-head:has(.has-scene) {
+      overflow-x: clip;
+    }
+  }
+
+  @media (min-width: 901px) {
+    .has-scene > .page-title {
+      max-width: min(18ch, 100% - var(--scene-size) - 2rem);
+    }
+
+    .has-scene > .page-lede {
+      max-width: min(44rem, 100% - var(--scene-size) - 2rem);
+    }
   }
 
   .page-body {

@@ -2,20 +2,31 @@
 /**
  * Home hero, keeping v1's voice ("Hi there!", the waving hand, `<Amandeep Singh />`)
  * beside the 3D scene (behind the text on narrow screens). Text is plain HTML at first
- * paint; the WebGL scene loads afterwards and falls back to a static outline without WebGL.
- * The small cue under the scene names the current shape and morphs to the next one.
+ * paint; the WebGL scene surfaces afterwards. Without WebGL2 or scripts there is no
+ * scene, and the text stands on its own.
+ * The small cue under the scene names the current shape; a click on the scene morphs it.
  *
- * @example <Hero />
+ * Each shape has its own headline (src/content/hero.md, via `getHero`); the headline changes
+ * with the morph. All of them are in the page, stacked in one place, so the hero never changes
+ * height. Only the first is read by screen readers and search engines.
+ *
+ * @example <Hero headlines={(await getHero()).headlines} />
  */
-import Mark from "@/components/Mark.astro";
 import { profile } from "@/data/profile";
+import { linkTo } from "@/data/site";
+
+type Props = {
+  /** One headline per shape, as HTML, in the scene's order. */
+  headlines: string[];
+};
+const { headlines } = Astro.props;
+// Buttons follow src/data/site.ts: "See my work" falls back to projects, and a link to a
+// section or page that is off is left out.
+const workLink = linkTo("work", "home") ?? linkTo("projects", "home");
+const resumeLink = linkTo("resume", "home");
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="fallback" aria-hidden="true">
-    <Mark size={420} stroke />
-  </div>
-
   <div class="wrap inner" data-parallax style="--parallax: -36px">
     <p class="hello">
       Hi there!
@@ -24,19 +35,41 @@ import { profile } from "@/data/profile";
     <h1 id="hero-title" class="title">
       I'm <span class="name">&lt;{profile.name} /&gt;</span>
     </h1>
-    <p class="headline">{profile.headline}</p>
+    <p class="headline" data-headline>
+      {
+        headlines.map((html, index) => (
+          <span
+            class:list={["line", { "is-active": index === 0 }]}
+            aria-hidden={index > 0 ? "true" : undefined}
+            set:html={html}
+          />
+        ))
+      }
+    </p>
     <p class="intro">{profile.intro}</p>
     <div class="actions">
-      <a class="button button-primary" href="#work">See my work</a>
-      <a class="button" href="#contact">Get in touch</a>
-      <a class="text-link" href="#resume">Resume</a>
+      {
+        workLink && (
+          <a class="button button-primary" href={workLink}>
+            See my work
+          </a>
+        )
+      }
+      <a class="button" href="#contact" data-contact>Get in touch</a>
+      {
+        resumeLink && (
+          <a class="text-link" href={resumeLink}>
+            Resume
+          </a>
+        )
+      }
     </div>
   </div>
 
-  <button class="morph-cue no-print" type="button" hidden data-morph-cue>
+  <p class="morph-cue no-print" hidden aria-hidden="true" data-morph-cue>
     <span class="morph-label" data-morph-label>&lt;A /&gt;</span>
     <span class="morph-hint">Click to morph</span>
-  </button>
+  </p>
 
   <a class="scroll-cue no-print" href="#about" aria-label="Scroll to About">
     <span></span>
@@ -44,41 +77,27 @@ import { profile } from "@/data/profile";
 </section>
 
 <script>
-  import { getHeroStyle, onHeroStyleChange } from "@/lib/heroStyle";
   import { isMotionOn, onMotionChange } from "@/lib/motion";
+  import { startScene } from "@/scripts/scene";
 
   // Start the 3D scene after first paint. With animations off it draws one still frame.
-  const canvas = document.querySelector<HTMLCanvasElement>("[data-signal-field]");
-  const cue = document.querySelector<HTMLButtonElement>("[data-morph-cue]");
+  const cue = document.querySelector<HTMLElement>("[data-morph-cue]");
   const label = cue?.querySelector<HTMLElement>("[data-morph-label]");
-  if (canvas) {
-    const start = async () => {
-      try {
-        const { mountSignalField } = await import("@/scripts/signal-field");
-        const field = await mountSignalField(canvas, {
-          motion: isMotionOn(),
-          style: getHeroStyle(),
-          onShape: (shape) => label && (label.textContent = shape.label),
-        });
-        if (!field) return;
-        document.documentElement.classList.add("field-ready");
-        // The cue only makes sense while the scene can morph.
-        if (cue) {
-          cue.hidden = !(field.animates && isMotionOn());
-          cue.addEventListener("click", () => field.next());
-        }
-        onHeroStyleChange((style) => field.setStyle(style));
-        onMotionChange((on) => {
-          field.setMotion(on);
-          if (cue) cue.hidden = !(field.animates && on);
-        });
-      } catch (error) {
-        console.warn("3D hero disabled:", error);
-      }
-    };
-    if ("requestIdleCallback" in window) requestIdleCallback(() => void start(), { timeout: 1000 });
-    else setTimeout(() => void start(), 200);
-  }
+  const lines = [...document.querySelectorAll<HTMLElement>("[data-headline] .line")];
+
+  /** Shows the label and headline of the shape the scene is on, or heading to. */
+  const onShape = (shape: { label: string }, index: number) => {
+    if (label) label.textContent = shape.label;
+    lines.forEach((line, i) => line.classList.toggle("is-active", i === index));
+  };
+
+  void startScene({ onShape }).then((field) => {
+    if (!field || !cue) return;
+    // The cue only makes sense while the scene can morph.
+    const showCue = (on: boolean) => (cue.hidden = !(field.animates && on));
+    showCue(isMotionOn());
+    onMotionChange(showCue);
+  });
 </script>
 
 <style>
@@ -88,25 +107,6 @@ import { profile } from "@/data/profile";
     align-items: center;
     min-height: calc(100svh - 4.25rem);
     padding-block: 3rem 5rem;
-  }
-
-  /* Static mark when WebGL is unavailable; hidden once the scene is running. */
-  .fallback {
-    position: absolute;
-    top: 50%;
-    right: max(var(--gutter), calc((100vw - var(--max)) / 2));
-    translate: 0 -55%;
-    color: color-mix(in srgb, var(--signal) 55%, transparent);
-    transition: opacity 600ms ease;
-    pointer-events: none;
-  }
-
-  :global(html.field-ready) .fallback {
-    opacity: 0;
-  }
-
-  :global(.signal-field.is-hidden) {
-    opacity: 0 !important;
   }
 
   .inner {
@@ -175,13 +175,37 @@ import { profile } from "@/data/profile";
     text-underline-offset: 0.12em;
   }
 
+  /* Every headline sits in the same grid cell, so the block is as tall as the longest one. */
   .headline {
+    display: grid;
     max-width: 22ch;
     font-size: var(--step-3);
     font-stretch: 88%;
     font-weight: 650;
     line-height: 1.1;
     letter-spacing: -0.015em;
+  }
+
+  .line {
+    grid-area: 1 / 1;
+    transition:
+      opacity 520ms ease,
+      translate 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .line:not(.is-active) {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 0.3em;
+    transition:
+      opacity 320ms ease,
+      translate 320ms ease,
+      visibility 0s 320ms;
+  }
+
+  .line :global(strong) {
+    color: var(--accent-text);
+    font-weight: inherit;
   }
 
   .intro {
@@ -204,7 +228,7 @@ import { profile } from "@/data/profile";
     font-weight: 600;
   }
 
-  /* Names the current shape under the scene and morphs to the next one. */
+  /* Names the current shape under the scene. */
   .morph-cue {
     position: absolute;
     right: max(var(--gutter), calc((100vw - var(--max)) / 2));
@@ -212,13 +236,12 @@ import { profile } from "@/data/profile";
     display: inline-flex;
     align-items: baseline;
     gap: 0.75rem;
+    margin: 0;
     padding: 0.4rem 0;
-    border: 0;
-    background: none;
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 0.8rem;
-    cursor: pointer;
+    pointer-events: none;
   }
 
   .morph-cue[hidden] {
@@ -228,11 +251,6 @@ import { profile } from "@/data/profile";
   .morph-label {
     color: var(--accent-text);
     font-weight: 600;
-  }
-
-  .morph-cue:hover .morph-hint,
-  .morph-cue:focus-visible .morph-hint {
-    color: var(--text);
   }
 
   /* Scroll cue: a line that runs down, inviting the scroll that shatters the mark. */
@@ -281,17 +299,6 @@ import { profile } from "@/data/profile";
     .hero {
       min-height: calc(100svh - 4.25rem);
       overflow: hidden;
-    }
-
-    .fallback {
-      right: -18vw;
-      top: 44%;
-      opacity: 0.4;
-    }
-
-    .fallback :global(svg) {
-      width: auto;
-      height: 62svh;
     }
 
     .scroll-cue,

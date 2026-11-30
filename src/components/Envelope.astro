@@ -7,6 +7,7 @@
  * @example <Envelope />
  */
 import { profile } from "@/data/profile";
+import { site } from "@/data/site";
 
 const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
 ---
@@ -30,7 +31,13 @@ const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
     </div>
     <div class="letter-actions">
       <a href={profile.resumePdf} download tabindex="-1">Download PDF</a>
-      <a href="/resume" tabindex="-1">Read online</a>
+      {
+        site.resume.page && (
+          <a href="/resume" tabindex="-1">
+            Read online
+          </a>
+        )
+      }
     </div>
     <div class="letter-lines" aria-hidden="true">
       {lines.map((width) => <i style={`width:${width}%`} />)}

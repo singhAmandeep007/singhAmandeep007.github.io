@@ -5,14 +5,25 @@
  * on touch and works without JavaScript. The last window dot (in the theme colour)
  * maximises the window to fullscreen and, once expanded, minimises it back.
  *
- * @example <MediaSlider title="ReMinder" slides={[{ type: "video", src: "…", text: "Demo" }]} />
+ * Images load lazily, except the first slide of a `priority` slider: one that is on screen
+ * when the page opens, where that image is usually the largest thing painted. Video poster
+ * frames are set by script once the slider nears the screen, because browsers fetch a
+ * `poster` straight away and those requests would compete with the page's first paint.
+ *
+ * @example <MediaSlider title="ReMinder" slides={[{ type: "video", src: "…", text: "Demo" }]} priority />
  */
 import { Image } from "astro:assets";
 
-import type { Slide } from "@/lib/portfolio";
+import { SLIDE_WIDTHS, type Slide } from "@/lib/portfolio";
 
-type Props = { title: string; slides: Slide[] };
-const { title, slides } = Astro.props;
+type Props = { title: string; slides: Slide[]; priority?: boolean };
+const { title, slides, priority = false } = Astro.props;
+const SIZES = "(max-width: 900px) 100vw, 55vw";
+/** Loading attributes for a slide's image: only a priority slider's first image is fetched eagerly. */
+const loading = (index: number) =>
+  priority && index === 0
+    ? ({ loading: "eager", fetchpriority: "high" } as const)
+    : ({ loading: "lazy", decoding: "async" } as const);
 ---
 
 <figure class="slider" data-slider>
@@ -38,19 +49,20 @@ const { title, slides } = Astro.props;
                 controls
                 muted
                 playsinline
-                preload="metadata"
+                data-poster={slide.poster}
+                preload={slide.poster ? "none" : "metadata"}
                 aria-label={slide.text}
               />
             ) : typeof slide.src === "string" ? (
-              <img src={slide.src} alt={slide.text} loading="lazy" decoding="async" />
-            ) : (
-              <Image
+              <img
                 src={slide.src}
+                srcset={slide.srcset}
+                sizes={slide.srcset && SIZES}
                 alt={slide.text}
-                widths={[640, 960, 1440]}
-                sizes="(max-width: 900px) 100vw, 55vw"
-                loading="lazy"
+                {...loading(index)}
               />
+            ) : (
+              <Image src={slide.src} alt={slide.text} widths={SLIDE_WIDTHS} sizes={SIZES} {...loading(index)} />
             )}
           </li>
         ))
@@ -82,7 +94,21 @@ const { title, slides } = Astro.props;
 </figure>
 
 <script>
+  // Poster frames load once their slider is within a screen of the viewport.
+  const posters = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        posters.unobserve(entry.target);
+        for (const video of entry.target.querySelectorAll<HTMLVideoElement>("video[data-poster]"))
+          video.poster = video.dataset.poster!;
+      }
+    },
+    { rootMargin: "100% 0px" }
+  );
+
   document.querySelectorAll<HTMLElement>("[data-slider]").forEach((slider) => {
+    if (slider.querySelector("video[data-poster]")) posters.observe(slider);
     const track = slider.querySelector<HTMLElement>("[data-track]")!;
     const slides = [...track.children] as HTMLElement[];
     const caption = slider.querySelector<HTMLElement>("[data-caption]");

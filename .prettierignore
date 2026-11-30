@@ -6,3 +6,5 @@ src/data/synced
 package-lock.json
 /reports
 /.private
+# Templates hold {{placeholders}} that Prettier would rewrite.
+scripts/templates

@@ -14,7 +14,6 @@ export const GET: APIRoute = async () => {
     basics: {
       name: profile.name,
       label: profile.title,
-      image: `${profile.site}/profilePic.webp`,
       email: profile.email,
       url: profile.site,
       summary: profile.intro,
