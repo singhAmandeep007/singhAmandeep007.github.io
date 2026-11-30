@@ -2,6 +2,27 @@
   "profileUrl": "https://www.credly.com/users/amandeep-singh.4de3948f",
   "badges": [
     {
+      "id": "64a76ce0-b6c6-4956-b47b-c13324e38846",
+      "name": "Generative AI Leader Certification",
+      "issuer": "Google Cloud",
+      "issuedAt": "2026-11-22",
+      "expiresAt": "2029-11-22",
+      "image": "https://images.credly.com/images/ec23e41a-0f32-4a98-9c00-28925621b281/blob",
+      "url": "https://www.credly.com/badges/64a76ce0-b6c6-4956-b47b-c13324e38846",
+      "skills": [
+        "AI Ethics",
+        "Artificial Intelligence (AI)",
+        "Artificial Intelligence Applications",
+        "Business Acumen",
+        "Business Analysis",
+        "Business Awareness",
+        "Cloud Computing",
+        "Generative AI",
+        "Google Cloud Platform (GCP)",
+        "Strategic Business Units"
+      ]
+    },
+    {
       "id": "fb057fc0-2d93-421c-97c7-2d350c75e8a0",
       "name": "Associate Cloud Engineer Certification",
       "issuer": "Google Cloud",
