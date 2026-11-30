@@ -14,8 +14,11 @@
  */
 
 export const site = {
-  /** Story and quick facts: /about, or a section on the home page. Also hosts the envelope resume. */
-  about: { home: false, page: true },
+  /**
+   * Story and quick facts: /about, or a section on the home page. Also holds the
+   * certifications (from Credly, when `certifications` is on) and the envelope resume.
+   */
+  about: { home: false, page: true, certifications: true },
 
   /**
    * `envelope`: the envelope resume (with the PDF download) inside About.
@@ -52,9 +55,6 @@ export const site = {
 
   /** Articles from dev.to: a section on the home page (the latest three), and /writing with the RSS feed. */
   writing: { home: false, page: true },
-
-  /** Certifications from Credly: /certifications, or a section on the home page. */
-  certifications: { home: false, page: true },
 };
 
 const { home: _home, page: _page, ...githubParts } = site.github;
@@ -62,7 +62,7 @@ const { home: _home, page: _page, ...githubParts } = site.github;
 const githubHasParts = Object.values(githubParts).some(Boolean);
 
 /** An area with a home page section and a page of its own. */
-export type Area = "about" | "work" | "projects" | "github" | "writing" | "certifications";
+export type Area = "about" | "work" | "projects" | "github" | "writing";
 
 /**
  * Whether an area shows on the home page or as a page.

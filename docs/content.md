@@ -144,17 +144,17 @@ The slider is `src/components/MediaSlider.astro`; local paths are resolved by `r
 By default the home page is just the hero and the contact band, and every area has its own page.
 Whatever is off disappears with every link to it: the navigation, buttons, `llms.txt`, the sitemap and the link-preview images.
 
-| Area             | `home`: section on the home page       | `page`: its own page               |
-| ---------------- | -------------------------------------- | ---------------------------------- |
-| `about`          | Story, facts, envelope resume, marquee | `/about`                           |
-| `work`           | Selected work                          | `/work` and a page per case study  |
-| `projects`       | Featured projects                      | `/projects` and a page per project |
-| `github`         | Calendar, profile, numbers, repos, PRs | `/github`                          |
-| `writing`        | The latest three articles              | `/writing` and `/rss.xml`          |
-| `certifications` | Certifications                         | `/certifications`                  |
+| Area       | `home`: section on the home page                       | `page`: its own page               |
+| ---------- | ------------------------------------------------------ | ---------------------------------- |
+| `about`    | Story, facts, certifications, envelope resume, marquee | `/about`                           |
+| `work`     | Selected work                                          | `/work` and a page per case study  |
+| `projects` | Featured projects                                      | `/projects` and a page per project |
+| `github`   | Calendar, profile, numbers, repos, PRs                 | `/github`                          |
+| `writing`  | The latest three articles                              | `/writing` and `/rss.xml`          |
 
-Two more groups of switches:
+More switches:
 
+- `about.certifications` shows the certifications from Credly inside About.
 - `resume.envelope` shows the envelope resume inside About; `resume.page` builds `/resume` and `/resume.json`.
 - `projects.count` shows the total on the home page ("See all 16 projects").
 - `github.profile`, `tiles`, `languages`, `repos`, `calendar` and `upstream` turn each part of the GitHub area on or off, wherever it appears.

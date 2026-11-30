@@ -43,7 +43,6 @@ const optionalPages = {
         [site.writing.page, "/writing", "writing.astro"],
         [site.writing.page, "/rss.xml", "rss.xml.ts"],
         [shows("github", "page"), "/github", "github.astro"],
-        [site.certifications.page, "/certifications", "certifications.astro"],
       ];
       for (const [on, pattern, file] of pages) if (on) injectRoute({ pattern, entrypoint: `./src/routes/${file}` });
     },
@@ -63,6 +62,11 @@ export default defineConfig({
     ...(site.about.page ? {} : { "/about": linkTo("about") ?? "/" }),
     "/posts": linkTo("writing") ?? "/",
     "/hire": "/#contact",
+  },
+  vite: {
+    // Dev server only: bundle React up front. Otherwise Vite finds it only when a page with the
+    // calendar island first loads, re-bundles mid-session, and the island fails until a reload.
+    optimizeDeps: { include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime"] },
   },
   build: {
     // All CSS goes into the page (about 8 KB gzipped), so first paint never waits on a stylesheet request.

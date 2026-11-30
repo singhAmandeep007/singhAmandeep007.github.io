@@ -30,12 +30,11 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
   // Every page that is built (src/data/site.ts), so tools can read each one directly.
   const pages: [boolean, string, string][] = [
     [true, "/", "Home"],
-    [shows("about", "page"), "/about", "About: story and quick facts"],
+    [shows("about", "page"), "/about", "About: story, quick facts and certifications"],
     [shows("work", "page"), "/work", "Case studies from my work at Egnyte"],
     [shows("projects", "page"), "/projects", "Every project, grouped by kind"],
     [shows("github", "page"), "/github", "GitHub contributions, pinned repositories and merged upstream pull requests"],
     [shows("writing", "page"), "/writing", "Articles"],
-    [shows("certifications", "page"), "/certifications", "Certifications, verified on Credly"],
     [show.resume.page, "/resume", "One-page resume"],
   ];
   push("## Pages", "");

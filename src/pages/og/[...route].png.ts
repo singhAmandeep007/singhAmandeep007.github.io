@@ -45,7 +45,6 @@ export const getStaticPaths = (async () => {
       title: "GitHub",
       subtitle: "Contributions, pinned repositories and merged upstream pull requests",
     };
-  if (site.certifications.page) cards.certifications = { title: "Certifications", subtitle: "Verified on Credly" };
   if (site.resume.page)
     cards.resume = { title: "Resume", subtitle: `${profile.name}: TypeScript, React, Go, AI agents` };
   return Object.entries(cards).map(([route, card]) => ({ params: { route }, props: card }));

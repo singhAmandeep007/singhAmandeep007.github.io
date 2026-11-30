@@ -15,7 +15,6 @@ const candidates = [
   { href: linkTo("projects"), label: "Projects" },
   { href: linkTo("github"), label: "GitHub" },
   { href: linkTo("writing"), label: "Writing" },
-  { href: linkTo("certifications"), label: "Certifications" },
   { href: linkTo("resume"), label: "Resume" },
 ];
 const links = candidates.filter((link): link is { href: string; label: string } => link.href !== null);

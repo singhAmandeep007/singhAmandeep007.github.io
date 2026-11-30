@@ -1,12 +1,14 @@
 ---
 /**
- * About: story, quick facts and, when `site.resume.envelope` is on, the envelope resume.
+ * About: story, quick facts, certifications (`site.about.certifications`) and the envelope
+ * resume (`site.resume.envelope`).
  * On the home page it is a section with its own heading; on /about (`standalone`) the page
  * header is the heading.
  *
  * @example <About />            // home page section
  * @example <About standalone /> // body of /about
  */
+import Credentials from "@/components/Credentials.astro";
 import Envelope from "@/components/Envelope.astro";
 import RevealText from "@/components/RevealText.astro";
 import { experience, formatMonth, profile } from "@/data/profile";
@@ -69,10 +71,21 @@ const newest = getBadges().certifications[0];
   </div>
 
   {
+    site.about.certifications && (
+      <div class="certifications">
+        <Sub id="certifications" class="block-title" data-reveal>
+          Certifications
+        </Sub>
+        <Credentials />
+      </div>
+    )
+  }
+
+  {
     site.resume.envelope && (
       <div id="resume" class="resume-block">
         <div class="resume-text" data-reveal>
-          <Sub class="resume-title">My resume, in an envelope</Sub>
+          <Sub class="block-title">My resume, in an envelope</Sub>
           <p class="muted">
             One page: experience, skills, open source and certifications. Open the envelope, or grab it directly.
           </p>
@@ -99,6 +112,12 @@ const newest = getBadges().certifications[0];
   .about {
     display: grid;
     gap: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+
+  .certifications {
+    display: grid;
+    gap: 1.5rem;
+    scroll-margin-top: 6rem;
   }
 
   .story {
@@ -153,7 +172,7 @@ const newest = getBadges().certifications[0];
     max-width: 30rem;
   }
 
-  .resume-title {
+  .block-title {
     font-size: var(--step-2);
     font-stretch: 85%;
   }

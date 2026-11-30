@@ -1,7 +1,7 @@
 ---
 /**
- * Home: the 3D hero and the contact band. Every other area (about, work, projects, GitHub,
- * writing, certifications) can also appear here as a section, when its `home` switch is on
+ * Home: the 3D hero and the contact band. Every other area (about with certifications, work,
+ * projects, GitHub, writing) can also appear here as a section, when its `home` switch is on
  * in src/data/site.ts; by default they live on their own pages.
  */
 import { getCollection } from "astro:content";
@@ -9,7 +9,6 @@ import { getCollection } from "astro:content";
 import About from "@/components/About.astro";
 import ArticleCards from "@/components/ArticleCards.astro";
 import ContactBand from "@/components/ContactBand.astro";
-import Credentials from "@/components/Credentials.astro";
 import GithubActivity from "@/components/github/GithubActivity.astro";
 import Hero from "@/components/Hero.astro";
 import Marquee from "@/components/Marquee.astro";
@@ -104,19 +103,6 @@ const articles = getArticles().slice(0, 3);
             </a>
           </p>
         )}
-      </section>
-    )
-  }
-
-  {
-    shows("certifications", "home") && (
-      <section id="certifications" class="section wrap" aria-labelledby="certifications-title">
-        <div class="section-head" data-reveal>
-          <h2 id="certifications-title" class="section-title">
-            Certifications
-          </h2>
-        </div>
-        <Credentials />
       </section>
     )
   }
