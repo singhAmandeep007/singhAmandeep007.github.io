@@ -9,9 +9,12 @@ Everything the site says comes from the files below, so the pages, the resume PD
 | --------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------ |
 | Projects (text, tags, stack, metrics, links, media)       | `src/content/projects/<slug>/index.md` + media files beside it | `npm run new -- project <repo>`, then edit |
 | Case studies                                              | `src/content/work/<slug>/index.md` + media files beside it     | `npm run new -- work <slug>`, then edit    |
+| Which sections and pages the site shows                   | `src/data/site.ts`                                             | Edit by hand                               |
 | Identity, experience, education, skills, marquee words    | `src/data/profile.ts`                                          | Edit by hand                               |
 | Project groups                                            | `src/data/groups.ts`                                           | Edit by hand                               |
 | Colour themes                                             | `src/data/themes.ts` + `src/styles/global.css`                 | Edit by hand (both files)                  |
+| Home page shapes and the headline for each                | `src/content/hero.md`                                          | Edit by hand                               |
+| Named 3D shapes for reuse                                 | `src/data/shapes.ts`                                           | Edit by hand; try them at `/dev/shapes`    |
 | Tech logos and their spellings                            | `src/data/techLogos.ts` + `public/logos/*.svg`                 | Edit by hand                               |
 | GitHub stars, languages, merged PRs, yearly contributions | `src/data/synced/github.json`                                  | `npm run sync -- github`                   |
 | dev.to articles                                           | `src/data/synced/devto.json`                                   | `npm run sync -- devto`                    |
@@ -67,6 +70,7 @@ The schema is `projects` in `src/content.config.ts`.
 | `metrics`    | no       | Up to four `{ value, label }` pairs, for example `{ value: "-90%", label: "build time" }`.                          |
 | `links`      | no       | `demo`, `article` and `code` (for code outside GitHub), all full URLs. Without `demo`, the repo's homepage is used. |
 | `media`      | no       | Slides for the media slider. See [Media](#media).                                                                   |
+| `shape`      | no       | The 3D shape beside the title on the project page. See [Shapes](#shapes).                                           |
 
 A repository that is private, or missing from the synced GitHub data, shows "Private repository" instead of a code link.
 
@@ -101,6 +105,7 @@ The template, `scripts/templates/work.md`, has "The problem", "What I did" and "
 | `tags`    | no       | Short lowercase words.                                                   |
 | `links`   | no       | `{ label, url }` pairs, for example a write-up.                          |
 | `media`   | no       | Same as for projects.                                                    |
+| `shape`   | no       | Same as for projects. See [Shapes](#shapes).                             |
 
 Every case study page ends with a note that details are shared at the level the employer allows.
 Keep internal numbers rounded and soft ("petabyte-scale", "1,000+ customer domains").
@@ -124,11 +129,88 @@ media:
 - Images and videos are told apart by the file extension.
 - A local path that does not exist fails the build, naming the file and the missing media.
 
+Prefer local images over links: they are optimised at build time and served from the site.
 Keep local videos small (a few MB).
 Host long ones on Cloudinary and link them.
+Cloudinary images are resized and converted to WebP or AVIF automatically, and Cloudinary videos get a poster frame, so linking those costs little.
+Images from anywhere else are loaded as they are, often several megabytes: download them into the entry's folder instead.
 The caption is also the image's alt text, so describe what the slide shows.
 
 The slider is `src/components/MediaSlider.astro`; local paths are resolved by `resolveMedia` in `src/lib/portfolio.ts`.
+
+## What the site shows
+
+`src/data/site.ts` turns sections and pages on and off.
+Set a value to `false` and that part disappears, together with every link to it: the navigation, buttons, `llms.txt`, the sitemap and the link-preview images.
+
+| Setting                          | Home page                                           | Page                               |
+| -------------------------------- | --------------------------------------------------- | ---------------------------------- |
+| `resume.home`, `resume.page`     | The envelope resume in About                        | `/resume` and `/resume.json`       |
+| `work.home`, `work.page`         | Selected work                                       | `/work` and a page per case study  |
+| `projects.home`, `projects.page` | Projects I've built                                 | `/projects` and a page per project |
+| `projects.count`                 | "See all 16 projects" instead of "See all projects" |                                    |
+| `writing.home`, `writing.page`   | Writing                                             | `/writing` and `/rss.xml`          |
+| `certifications.home`            | Certifications                                      |                                    |
+| `github.profile`                 | The GitHub profile card                             |                                    |
+| `github.tiles`                   | The numbers (stars, repos, pull requests)           |                                    |
+| `github.languages`               | The language mix bar                                |                                    |
+| `github.repos`                   | Pinned repositories                                 |                                    |
+| `github.calendar`                | The contributions calendar                          | Also on `/projects`                |
+| `github.upstream`                | Merged upstream                                     | Also on `/projects`                |
+
+Links pick whatever is still on.
+For example, with `writing.page` off and `writing.home` on, "Writing" in the navigation goes to the home page's Writing section; with both off, there is no "Writing" link at all.
+The GitHub section disappears when every `github` part is off.
+
+`page` values decide which pages are built, so restart `npm run dev` after changing one; everything else updates on save.
+With `resume.page` off, `npm run resume:pdf` cannot run, since it prints the `/resume` page.
+
+## Home page hero
+
+`src/content/hero.md` lists the hero's moments: each pairs a 3D shape with the headline shown while that shape is on screen.
+The shapes cycle in the file's order, on a click or every few seconds.
+
+```yaml
+moments:
+  - shape: mark # the first one is what loads
+  - shape: agents
+    text: I code with **Claude**, and build agents that help run production.
+  - shape: bars
+    label: speed # optional: the name under the scene
+    text: I love **performance**. Builds 90% faster, bundles 28% smaller.
+```
+
+- `shape` is a name from `src/data/shapes.ts`, or a shape written out (see [Shapes](#shapes)).
+- `text` is the headline; `**bold**` marks the phrase shown in the theme colour.
+  Leave it out to use `headline` from `src/data/profile.ts`, which is also what search engines and the resume see; the first moment does this.
+- `label` overrides the name shown under the scene.
+- Keep the headlines about the same length: the hero reserves room for the longest one.
+
+Up to 12 moments.
+A wrong shape name or a typo fails the build, naming the file.
+
+## Shapes
+
+A project or case study can have a 3D shape beside its title, drawn by the same glyph scene as the home page.
+Add `shape` to its frontmatter: the name of a shape from `src/data/shapes.ts`, or a shape written out as a list of parts.
+
+```yaml
+shape: agents
+```
+
+```yaml
+shape:
+  view: front
+  parts:
+    - { svg: ./paw.svg, size: 1.5, depth: 0.34, round: 0.03 }
+```
+
+A part can be an SVG file next to `index.md`, a tech logo, a few characters of text, or a simple solid such as a box or a ring.
+Design it live at `/dev/shapes` while `npm run dev` is running, then press "Copy for frontmatter".
+The same page hands you a prompt that lets any LLM write the shape for you.
+[Shapes](shapes.md) has the full format.
+
+An invalid shape fails the build, naming the entry and what is wrong.
 
 ## Profile, experience and skills
 
@@ -178,4 +260,5 @@ What each source drives:
 - **dev.to:** the Writing section and `/writing`.
   Only articles with a reading time of 3 minutes or more are listed.
 - **Credly:** the Certifications section.
-  Only badges with "Certif" in the name are shown; everything else is one click away through the "All badges on Credly" link.
+  Only badges with "Certif" in the name are shown; skill and course badges are left out.
+  Each certification links to its badge on Credly.

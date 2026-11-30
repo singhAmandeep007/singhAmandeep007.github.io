@@ -13,6 +13,9 @@ How the site is put together: what renders where, how data flows into pages, and
 - **No third-party calls at build or run time.**
   GitHub, dev.to and Credly data is synced on demand into `src/data/synced/` and committed.
   No API tokens reach the browser, and there are no trackers.
+- **Fast first.**
+  All CSS is inlined, images are sized and lazy, and decorative scripts start only after the page has painted.
+  `npm run audit` checks it ([Operations](operations.md#auditing-performance-and-quality)).
 - **Motion is optional.**
   Every animation is gated on `html[data-motion="on"]`, which follows the visitor's reduced-motion setting until they flip the Animations switch.
 
@@ -22,7 +25,7 @@ How the site is put together: what renders where, how data flows into pages, and
 | ------------------ | --------------------------------------------------------- |
 | Framework          | Astro 7, static output, Node 22 (pinned in `.nvmrc`)      |
 | Interactive island | React 19, only for the contributions calendar             |
-| Hero               | Raw WebGL2 (`src/scripts/signal-field.ts`), no library    |
+| 3D scene           | Raw WebGL2 (`src/scripts/signal-field.ts`), no library    |
 | Background         | tsparticles 4 (`src/scripts/particles.ts`)                |
 | Fonts              | Archivo and JetBrains Mono, self-hosted via Fontsource    |
 | Images             | `astro:assets` (responsive WebP for local media)          |
@@ -38,10 +41,14 @@ src/
   content/
     projects/<slug>/     index.md + media for each project
     work/<slug>/         index.md + media for each case study
+    hero.md              The home page's shapes and the headline for each
   data/
     profile.ts           Identity, experience, education, skills
     groups.ts            Project groups and their headings
     themes.ts            Colour themes for the palette panel
+    shapes.ts            Named 3D shapes, used by hero.md and by entries
+    scene.ts             Tuning for the 3D scene: size, cursor follow, glass, contrast, sharpness, scroll
+    site.ts              What the site shows: sections and pages on or off
     techLogos.ts         Logo files, labels and spellings
     synced/              github.json, devto.json, credly.json (written by npm run sync)
   lib/
@@ -49,17 +56,25 @@ src/
     schema.ts            schema.org JSON-LD builders
     llms.ts              llms.txt and llms-full.txt builder
     motion.ts            Animations on/off state
-    heroStyle.ts         Chosen hero look (shine, matte, depth, flat)
+    settled.ts           Waits until the page has loaded and painted, for decorative scripts
+    heroStyle.ts         Chosen look of the 3D shape (shine, matte, depth, flat)
+    shapes/schema.ts     The shape format (Zod schema)
+    shapes/compile.ts    Shapes to GLSL, at build time
   layouts/
     Base.astro           <html>, head, theme bootstrap, background, nav, footer
     Page.astro           Shared page header (kicker, title, lede)
     DetailLayout.astro   Project and case study pages
   components/            Sections and widgets (see below)
   scripts/
-    signal-field.ts      WebGL hero: runtime, looks and theme colours
-    signal-field.shaders.ts  WebGL hero: shapes, glyphs and GLSL
+    signal-field.ts      WebGL scene: runtime, looks and theme colours
+    signal-field.shaders.ts  WebGL scene: glyphs and GLSL
+    silhouette.ts        Bakes SVG, logo and text outlines into distance textures
+    scene.ts             Starts the scene on a page
     particles.ts         Particle background
-  pages/                 Routes (see below)
+  dev/
+    shapes.astro         Shape playground, served at /dev/shapes in development only
+  pages/                 Routes that always exist (see below)
+  routes/                Pages that can be turned off in data/site.ts (see below)
   styles/global.css      Tokens, themes, base styles, scroll animations
 scripts/
   sync.ts                Pull GitHub, dev.to and Credly data
@@ -67,6 +82,7 @@ scripts/
   new.ts                 Scaffold a project or case study
   templates/             Templates used by new.ts
   resume-pdf.ts          Render /resume to public/Amandeep-Singh-Resume.pdf
+  audit.ts               Lighthouse audit of the production build (npm run audit)
 public/
   logos/                 Tech logo SVGs
   Amandeep-Singh-Resume.pdf
@@ -78,21 +94,24 @@ docs/                    This documentation
 
 ## Routes
 
-| Route                         | Source                            | Notes                                                                                              |
-| ----------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `/`                           | `src/pages/index.astro`           | Hero, About and resume, marquee, work, featured projects, GitHub, writing, certifications, contact |
-| `/projects`                   | `src/pages/projects/index.astro`  | All projects by group, a tag filter, the calendar, merged upstream PRs                             |
-| `/projects/<slug>`            | `src/pages/projects/[slug].astro` | One page per project folder                                                                        |
-| `/work`                       | `src/pages/work/index.astro`      | Case study list                                                                                    |
-| `/work/<slug>`                | `src/pages/work/[slug].astro`     | One page per case study folder                                                                     |
-| `/writing`                    | `src/pages/writing.astro`         | dev.to articles                                                                                    |
-| `/resume`                     | `src/pages/resume.astro`          | One-page resume that prints to A4                                                                  |
-| `/resume.json`                | `src/pages/resume.json.ts`        | JSON Resume format                                                                                 |
-| `/llms.txt`, `/llms-full.txt` | `src/pages/llms*.txt.ts`          | Plain-text summaries for AI tools                                                                  |
-| `/rss.xml`                    | `src/pages/rss.xml.ts`            | Articles feed                                                                                      |
-| `/robots.txt`                 | `src/pages/robots.txt.ts`         | Allows search and AI crawlers, points at the sitemap                                               |
-| `/og/**.png`                  | `src/pages/og/[...route].png.ts`  | 1200x630 link previews for home, listing pages, projects and case studies                          |
-| `/sitemap-index.xml`          | `@astrojs/sitemap`                | Generated                                                                                          |
+| Route                         | Source                             | Notes                                                                                              |
+| ----------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `/`                           | `src/pages/index.astro`            | Hero, About and resume, marquee, work, featured projects, GitHub, writing, certifications, contact |
+| `/projects`                   | `src/routes/projects/index.astro`  | All projects by group, a tag filter, the calendar, merged upstream PRs                             |
+| `/projects/<slug>`            | `src/routes/projects/[slug].astro` | One page per project folder, with its 3D shape if it has one                                       |
+| `/work`                       | `src/routes/work/index.astro`      | Case study list                                                                                    |
+| `/work/<slug>`                | `src/routes/work/[slug].astro`     | One page per case study folder, with its 3D shape if it has one                                    |
+| `/writing`                    | `src/routes/writing.astro`         | dev.to articles                                                                                    |
+| `/resume`                     | `src/routes/resume.astro`          | One-page resume that prints to A4                                                                  |
+| `/resume.json`                | `src/routes/resume.json.ts`        | JSON Resume format                                                                                 |
+| `/llms.txt`, `/llms-full.txt` | `src/pages/llms*.txt.ts`           | Plain-text summaries for AI tools                                                                  |
+| `/rss.xml`                    | `src/routes/rss.xml.ts`            | Articles feed                                                                                      |
+| `/robots.txt`                 | `src/pages/robots.txt.ts`          | Allows search and AI crawlers, points at the sitemap                                               |
+| `/og/**.png`                  | `src/pages/og/[...route].png.ts`   | 1200x630 link previews for home, listing pages, projects and case studies                          |
+| `/sitemap-index.xml`          | `@astrojs/sitemap`                 | Generated                                                                                          |
+
+Pages that can be turned off (resume, work, projects, writing and their feeds) live in `src/routes/`, not `src/pages/`.
+`optionalPages` in `astro.config.mjs` adds each one only when it is on in `src/data/site.ts`, so a page that is off is never built, linked or listed in the sitemap.
 
 ## Data flow
 
@@ -109,6 +128,7 @@ src/data/synced/*.json ──┘          │
 
 - `getProjects()` merges each project file with its GitHub repo (stars, language, last push, code and demo links) and resolves its media.
 - `resolveMedia()` turns `./file` media paths into optimised assets and fails the build when a file is missing.
+- `resolveScene()` compiles an entry's `shape` into the scene for its page and fails the build when the shape is invalid.
 - `getArticles()`, `getBadges()`, `getGithubShowcase()`, `getContributionCalendars()` and `getOpenSourceContributions()` shape the synced JSON for the page sections.
 
 Content schemas in `src/content.config.ts` validate every field at build time.
@@ -119,8 +139,9 @@ A typo fails the build with the file and field named, so bad content never ships
 | Component                         | Used on                    | What it does                                                               |
 | --------------------------------- | -------------------------- | -------------------------------------------------------------------------- |
 | `Nav.astro`                       | every page                 | Home and section links; collapses into a menu below 900px                  |
-| `Hero.astro`                      | home                       | "Hi there!" intro; starts the WebGL scene and its morph cue                |
-| `About.astro` + `Envelope.astro`  | home                       | Photo, story, facts and the envelope resume (opens and closes)             |
+| `Hero.astro`                      | home                       | "Hi there!" intro, a headline per shape; starts the scene and morph cue    |
+| `SceneAnchor.astro`               | detail pages               | Marks where the page's 3D shape sits and starts the scene there            |
+| `About.astro` + `Envelope.astro`  | home                       | Story, facts and the envelope resume (opens and closes)                    |
 | `Marquee.astro`                   | home                       | Two rows of skills scrolling in opposite directions                        |
 | `WorkList.astro`                  | home, `/work`              | Case study list                                                            |
 | `ProjectRows.astro`               | home, `/projects`          | Alternating rows of media slider and project details                       |
@@ -130,9 +151,18 @@ A typo fails the build with the file and field named, so bad content never ships
 | `ArticleCards.astro`              | home, `/writing`           | dev.to article cards                                                       |
 | `Credentials.astro`               | home                       | Certifications plus a link to all badges on Credly                         |
 | `ContactBand.astro`               | home, detail pages         | "Let's connect" call to action                                             |
-| `ThemePanel.astro`                | every page                 | Floating palette button: themes, hero looks and Animations switch          |
+| `ContactPanel.astro`              | every page                 | "Get in touch" panel: email (with Copy), LinkedIn, GitHub, in place        |
+| `ThemePanel.astro`                | every page                 | Floating palette button: themes, 3D shape looks and Animations switch      |
 | `Background.astro`                | every page                 | Hosts the particle background                                              |
-| `RevealText.astro`, `Mark.astro`  | various                    | Word-by-word reveal; the "A" mark as SVG                                   |
+| `RevealText.astro`                | various                    | Word-by-word reveal                                                        |
+
+## 3D shapes
+
+Shapes are data: a list of parts in `src/data/shapes.ts` or in an entry's frontmatter.
+`compileScene` (`src/lib/shapes/compile.ts`) turns them into GLSL in page frontmatter, at build time, and the layout embeds the result as JSON.
+In the browser only the runtime runs; the compiler and the schema never ship.
+The one page that compiles in the browser is the shape playground (`src/dev/shapes.astro`), which `astro.config.mjs` adds as a route in development only.
+[Shapes](shapes.md) has the details.
 
 ## Styling
 

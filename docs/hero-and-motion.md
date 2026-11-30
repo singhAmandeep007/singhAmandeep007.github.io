@@ -1,40 +1,52 @@
 # Hero and motion
 
-How the WebGL hero, the particle background and the page animations work, and the settings worth tuning.
+How the WebGL scene, the particle background and the page animations work, and the settings worth tuning.
 
-## The WebGL hero
+## The WebGL scene
 
-The hero draws a lit 3D object through a hex grid of glyphs, in three tones: shade, mid and highlight.
-It is raw WebGL2 with no libraries, in two files:
+The scene draws a lit 3D object through a hex grid of glyphs, in three tones: shade, mid and highlight.
+The home page hero cycles through eight shapes, each with its own headline; a project or case study page shows its own shape beside the title.
+It is raw WebGL2 with no libraries:
 
-- `src/scripts/signal-field.shaders.ts`: the shapes, the glyph list and the GLSL.
+- `src/scripts/signal-field.shaders.ts`: the glyph list and the GLSL (`shapeFragment`, `GLYPH_FRAGMENT`).
 - `src/scripts/signal-field.ts`: the runtime (`mountSignalField`), the four looks (`STYLES`) and the theme colours.
+- `src/scripts/silhouette.ts`: bakes SVG, logo and text outlines into distance textures (`bakeSilhouettes`).
+- `src/scripts/scene.ts`: starts the scene on a page (`startScene`).
 
-The canvas is fixed behind the page (`.signal-field` in `src/layouts/Base.astro`), and `src/components/Hero.astro` starts it once the browser is idle after first paint.
+The shapes themselves are data, compiled to GLSL when the site builds.
+[Shapes](shapes.md) covers the format, the playground and how to add one.
+
+The canvas is fixed behind the page (`.signal-field` in `src/layouts/Base.astro`), and the page starts it once the browser is idle after first paint: `src/components/Hero.astro` on the home page, `src/components/SceneAnchor.astro` on detail pages.
 
 ### Shapes
 
-The object cycles through seven shapes (`SHAPES`):
+The home page's shapes, their order and the headline for each come from `src/content/hero.md` (see [Managing content](content.md#home-page-hero)).
+The named shapes it uses are in `src/data/shapes.ts`:
 
-| Shape                         | Label         | Shader function | Resting view    |
-| ----------------------------- | ------------- | --------------- | --------------- |
-| The "A" mark                  | `<A />`       | `sdMark`        | Turned a little |
-| Code brackets `</>`           | `web apps`    | `sdBrackets`    | Turned a little |
-| Three slabs                   | `full stack`  | `sdStack`       | Isometric       |
-| Three stacked discs           | `petabytes`   | `sdStore`       | From above      |
-| The frame of a cube           | `dev tooling` | `sdFrame`       | Isometric       |
-| A hub with six nodes circling | `AI agents`   | `sdAgents`      | From above      |
-| Four rising bars              | `performance` | `sdBars`        | Three-quarter   |
+| Shape                         | Label            | Name in `shapes` | Resting view    |
+| ----------------------------- | ---------------- | ---------------- | --------------- |
+| The "A" mark                  | `<A />`          | `mark`           | Turned a little |
+| Code brackets `</>`           | `web apps`       | `brackets`       | Turned a little |
+| Three slabs                   | `full stack`     | `stack`          | Isometric       |
+| Three stacked discs           | `petabytes`      | `store`          | From above      |
+| The frame of a cube           | `dev tooling`    | `frame`          | Isometric       |
+| A hub with six nodes circling | `AI agents`      | `agents`         | From above      |
+| Four rising bars              | `performance`    | `bars`           | Three-quarter   |
+| A line chart                  | `visualizations` | `chart`          | Turned a little |
 
 A click anywhere in the hero (outside links, buttons and the settings panel) morphs to the next shape and sends a ripple from the click.
-Left alone, the scene moves on by itself every 9 seconds (`AUTO_MS`).
-The small cue under the scene (`.morph-cue` in `Hero.astro`) names the current shape and is a real button, so the morph also works from the keyboard.
+Left alone, the scene moves on by itself every 9 seconds (`morph.rest` in `src/data/scene.ts`).
+The small cue under the scene (`.morph-cue` in `Hero.astro`) names the current shape; it is a label, not a control.
 
-To add a shape: write its distance function in `SHAPE_FRAGMENT` (upright, facing the camera, inside the bounding sphere `BOUND`), add a case to `shapeSd`, and add an entry to `SHAPES` with a label and a resting `view` (pitch and yaw).
+The headline under the name changes with each morph.
+All headlines are in the page, stacked in one grid cell, so the hero is as tall as the longest one and never jumps; the active one fades in as the morph starts (`onShape` in `Hero.astro`).
+Only the first is exposed to screen readers and search engines, and it is the one shown with Animations off or on narrow screens, where the scene does not morph.
+
+A page with a single shape (a project or case study) does not morph; a click there only sends the ripple.
 
 ### Looks
 
-The theme panel offers four looks under "Hero animation" (`HERO_STYLES` in `src/lib/heroStyle.ts`), remembered per browser.
+The theme panel offers four looks under "3D shape" (`HERO_STYLES` in `src/lib/heroStyle.ts`), remembered per browser and used on every page that has a shape.
 Each is a preset in `STYLES` in `signal-field.ts`:
 
 | Look  | What it does                                                                                                        |
@@ -61,7 +73,8 @@ A preset sets the strength of each light term (`lights`), `shadow`, `shimmer`, `
    Cells twinkle (now and then one swells to the highlight tone and settles back), sparkle along the cursor's recent path, scramble during a morph, and fall away like rain on scroll.
    Below the shape, a mirrored and faded read of the buffer is its reflection on a glass floor.
 
-The "A" comes from a 2D distance field of the logo, baked once at start-up by `buildDistanceField`; the other shapes are plain maths in the shader.
+The "A" and the brackets are SVG outlines, baked into distance textures at start-up by `bakeSilhouettes` and extruded in the shader; the other hero shapes are solids, compiled to plain maths.
+The glass floor sits just under each shape's lowest point, and moves with it during a morph.
 The glyphs (`GLYPHS`: a hexagon, a ring and `* + < > #`) are drawn once into a texture by `buildGlyphAtlas`.
 
 ### Colours
@@ -72,47 +85,100 @@ The glyphs (`GLYPHS`: a hexagon, a ring and `* + < > #`) are drawn once into a t
 - Light themes: shade is the deepest ink, mid is the theme colour, highlight is a pale tint, so lit faces look lit on paper.
 - Shade and highlight get a small hue shift, so the tones do not look like one colour at three opacities.
 
-### Layout by screen width
+### Layout
+
+On the home page:
 
 | Width            | Position                                                                         | Morphing, ghosts, reflection |
 | ---------------- | -------------------------------------------------------------------------------- | ---------------------------- |
 | Wider than 900px | Right of the hero text                                                           | Yes                          |
 | 900px or less    | Behind the hero text, large and partly off the right edge, dimmed to 45% opacity | No, it stays on the mark     |
 
-The position and size come from `offset` and `scale` in `resize()`, which also places the glass floor.
+The position and size come from `offset` and `scale` in `resize()`.
 The dimming is the `max-width: 900px` rule on `.signal-field` in `src/layouts/Base.astro`.
-`Hero.astro` places its static fallback mark to match.
+
+On a project or case study page the scene is fitted to an element instead: `mountSignalField` takes an `anchor`, centres the shape on it and sizes it to the anchor's shorter side (`ANCHOR_FILL`).
+`src/components/SceneAnchor.astro` is that element.
+It is as tall as the title block and sits at its right on wide screens, where `src/layouts/Page.astro` keeps the title and lede clear of it; on narrow screens it sits behind the title, dimmed like the home page.
+An anchored scene has a finer glyph grid (9px) and no ghost copies.
+
+### Scrolling
+
+By default the canvas belongs to the top of the page (`.in-page` in `Base.astro`): the shape stays whole where it is and scrolls away with the text.
+`scroll.mode` in `src/data/scene.ts` can instead keep the canvas on screen while the shape falls apart, column by column ("rain"), or fades out ("fade"), over `scroll.distance`.
+
+### Start-up
+
+The scene must never slow the page down or flash something that then changes.
+
+1. `startScene` (`src/scripts/scene.ts`) waits for `whenSettled` (`src/lib/settled.ts`): the page has loaded, painted twice, and the browser is idle.
+   Starting WebGL earlier makes the graphics process compile shaders while it should be painting the page.
+2. The three shader programs compile at the same time, off the main thread where the browser supports `KHR_parallel_shader_compile` (`link` in `signal-field.ts`).
+   No program is asked for its status until every program in flight reports done, because any other question to the GPU waits for all queued work.
+3. Outlines are baked and the glyph atlas is drawn while the shaders compile, yielding to the browser between outlines.
+4. Nothing is drawn until all of that is ready.
+   Then the shape surfaces cell by cell, from the glass floor upwards, with the reflection last (`uIntro` in `GLYPH_FRAGMENT`, length `intro` in `src/data/scene.ts`).
+   The glow grows with it.
+5. Ghost copies start hidden and fade in only once frames are known to be smooth (below).
+
+If the scene cannot start, there is no fallback image: the hero's text stands on its own.
 
 ### Performance and fallbacks
 
 - The loop stops once the hero has scrolled out of view and starts again when it comes back.
   It also pauses while the tab is hidden.
 - Each shape is skipped early when a ray is far from its bounding sphere.
-- If the first 120 frames average more than 24ms, the ghost copies and self-shadows are dropped.
-- With Animations off, the scene renders one still frame of the mark, with no cursor effects and no morphing.
-  The canvas hides once the hero scrolls away instead of raining.
+- Frame times are averaged in windows of 45 frames (`PACE_FRAMES`).
+  After the first smooth window the ghost copies fade in; after two slow windows in a row (over `SLOW_FRAME_MS`) ghosts and self-shadows fade out, and stay off for the rest of the browser session.
+- With Animations off, the scene renders one still frame of the first shape, with no cursor effects and no morphing.
+  The still frame always belongs to the top of the page, so it scrolls away with it.
 - On software renderers (SwiftShader, llvmpipe), where every frame would block the main thread, it always renders the still frame.
-- Without WebGL2, `mountSignalField` returns `null` and the static SVG mark in `Hero.astro` stays.
-- Start-up runs in small steps with `yieldToMain()` between them, so it does not hurt input responsiveness.
+- Without WebGL2, `mountSignalField` returns `null` and the page has no scene.
 
-### Settings worth tuning
+Raw WebGL2 is deliberate.
+The runtime is 28 KB (about 10 KB gzipped) and loads only after the page has painted; three.js or a similar library would add 150 KB or more for a full-screen triangle and three shaders.
+
+### Settings
+
+The main numbers live in one file, `src/data/scene.ts`.
+Change a value, save, and the dev server reloads.
+
+| Setting                          | Effect                                                                                             |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `size.home`, `size.page`         | Size of the shape on the home page, and beside a detail page's title                               |
+| `cell`                           | Glyph size in CSS pixels on the home page, detail pages and phones                                 |
+| `follow.turn`                    | How far the shape turns towards the cursor; it always turns about its own centre                   |
+| `follow.speed`                   | How quickly it catches up with the cursor                                                          |
+| `follow.light`                   | How far the light moves with the cursor                                                            |
+| `sway`                           | The slow side-to-side turn when nothing else moves the shape                                       |
+| `glass.reflection`               | Strength of the reflection on the glass floor                                                      |
+| `glass.depth`                    | How far down the reflection reaches                                                                |
+| `contrast`                       | Spread between shade and highlight                                                                 |
+| `sharpness`                      | Tighter corners on every shape (compile time) and a crisper step in tone where faces meet (shader) |
+| `glow`                           | The light around the shape on dark themes, the soft shadow under it on light ones                  |
+| `twinkle`                        | How often a cell flashes to the highlight tone                                                     |
+| `scroll.mode`, `scroll.distance` | Stay in the page and scroll away (default), or fall apart ("rain") or fade on scroll               |
+| `morph.duration`, `morph.rest`   | How long a morph takes, and how long a shape rests before the next                                 |
+| `intro`                          | How long the shape takes to surface at page load                                                   |
+
+Deeper settings, for when the file above is not enough:
 
 | Setting                         | Where                     | Effect                                                                  |
 | ------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
-| `SHAPES`                        | `signal-field.shaders.ts` | The cycle, the cue labels and each shape's resting view                 |
-| `GLYPHS`, `POOL`                | `signal-field.shaders.ts` | Which glyphs exist, and which each tone uses                            |
-| `TRAIL_POINTS`, `TRAIL_SECONDS` | `signal-field.shaders.ts` | How long and how lasting the cursor sparkle is                          |
+| `src/content/hero.md`           | content                   | The home page cycle and its headlines                                   |
+| `shapes`                        | `src/data/shapes.ts`      | The named shapes, their cue labels and resting views                    |
 | `STYLES`                        | `signal-field.ts`         | The lighting and features of each look                                  |
 | `TONE_SPLIT`                    | `signal-field.ts`         | Where shade ends and highlight starts                                   |
-| `MORPH_MS`, `AUTO_MS`           | `signal-field.ts`         | Morph duration, and the rest before the next shape                      |
-| `offset`, `scale`, `cell`       | `resize()`                | Where the scene sits, its size, and the grid size (12px, 9px on phones) |
-| `rotations()`                   | `mountSignalField`        | Idle sway, and how far the shape leans towards the pointer              |
+| `ANCHOR_FILL`, `FLOOR_GAP`      | `signal-field.ts`         | How much of its anchor a shape fills, and the gap above the glass floor |
+| `GLYPHS`, `POOL`                | `signal-field.shaders.ts` | Which glyphs exist, and which each tone uses                            |
+| `TRAIL_POINTS`, `TRAIL_SECONDS` | `signal-field.shaders.ts` | How long and how lasting the cursor sparkle is                          |
 | Tone colours                    | `applyTheme()`            | How shade, mid and highlight derive from the theme                      |
 
 ## The particle background
 
 `src/scripts/particles.ts` ports v1's tsparticles setup: small stars drifting right, plus a faint group of tech logos (from `techLogoFiles`) drifting a little faster.
 Colours follow the theme, phones get fewer particles, and with Animations off the particles freeze in place.
+Like the scene, it starts only once the page has settled (`whenSettled`).
 `src/components/Background.astro` mounts it on every page.
 
 ## Page animations
@@ -126,7 +192,7 @@ All of these run only when `<html data-motion="on">`:
 
 ## The Animations switch
 
-The palette button (`src/components/ThemePanel.astro`) has an Animations switch, next to the themes and the hero looks.
+The palette button (`src/components/ThemePanel.astro`) has an Animations switch, next to the themes and the looks of the 3D shape.
 Until a visitor uses it, motion follows their operating system's reduced-motion setting.
 Their choice is stored in `localStorage` under `motion`.
 

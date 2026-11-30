@@ -13,6 +13,10 @@ npm run dev      # http://localhost:4321
 Astro 7 runs `dev` and `preview` as background servers.
 Stop them with `npx astro dev stop` or `npx astro preview stop`.
 
+While `dev` is running, `http://localhost:4321/dev/shapes` is the shape playground: write a 3D shape and see it live.
+It is not part of the built site.
+See [Shapes](shapes.md).
+
 ## Commands
 
 | Command                         | What it does                                                             |
@@ -27,6 +31,7 @@ Stop them with `npx astro dev stop` or `npx astro preview stop`.
 | `npm run sync`                  | Pull GitHub, dev.to and Credly data (or name sources: `-- github devto`) |
 | `npm run resume:pdf`            | Build, then render `/resume` to `public/Amandeep-Singh-Resume.pdf`       |
 | `npm run refresh`               | `sync` then `resume:pdf`                                                 |
+| `npm run audit`                 | Build, then run Lighthouse on key pages for phone and desktop            |
 
 ## Syncing data
 
@@ -79,12 +84,50 @@ It can also be run by hand from the Actions tab, and the sync workflow calls it 
 
 The site is served at `https://singhamandeep007.github.io/`, set as `site` in `astro.config.mjs`.
 
+## Auditing performance and quality
+
+`scripts/audit.ts` runs Lighthouse against the production build, for a phone and a desktop, and prints one table plus every scored audit that did not pass.
+
+```sh
+npm run audit                                  # build, then audit the default pages
+npm run audit -- /work /resume                 # other pages
+npm run audit -- --only mobile --no-build      # reuse dist/, phone only
+npm run audit -- --hints                       # also list unscored advice ("insights")
+npm run audit -- --min 95                      # fail below 95 in any category
+npm run audit -- --url http://localhost:4321   # a server that is already running
+```
+
+Full HTML and JSON reports land in `reports/lighthouse/<date>_<time>/`, which is not committed.
+Open the HTML file for Lighthouse's own report.
+
+Notes:
+
+- Audit the build, not the dev server.
+  The dev server serves unminified code, Vite's client and Astro's toolbar, so its scores are much lower and say little about the live site.
+- The phone run simulates a mid-range phone (four times slower CPU, slow 4G), so it is the one to watch.
+- Scores move a few points between runs; compare trends, not single numbers.
+- On macOS the audit gives Chrome the real GPU, so the 3D scene runs as visitors see it.
+
+What keeps the scores high:
+
+| Practice                                                                          | Where                                                         |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| All CSS inlined into each page, so first paint needs no extra request             | `build.inlineStylesheets` in `astro.config.mjs`               |
+| Decorative scripts (scene, particles) start only after the page settles           | `whenSettled` in `src/lib/settled.ts`                         |
+| Shaders compile off the main thread                                               | `link` in `src/scripts/signal-field.ts`                       |
+| Slider images are local files, optimised to responsive WebP at build              | `resolveMedia` in `src/lib/portfolio.ts`, `MediaSlider.astro` |
+| Cloudinary images are resized and converted on the fly; videos get a small poster | `remoteSlide` in `src/lib/portfolio.ts`                       |
+| Video posters load only when their slider nears the screen                        | `MediaSlider.astro`                                           |
+| The first on-screen image loads eagerly with high priority; the rest lazily       | `priority` on `MediaSlider`, `ProjectRows` and `ArticleCards` |
+| dev.to covers come in four widths                                                 | `ArticleCards.astro`                                          |
+
 ## Before committing
 
 1. `npm run lint` passes.
 2. `npm run build` succeeds (this also validates every content file and media path).
 3. Changed pages look right at desktop and phone widths, in a dark and a light theme, with Animations on and off.
-4. If resume content changed, `npm run resume:pdf` has been run.
+4. For changes that could affect loading (images, scripts, the scene), `npm run audit` scores stay at or above where they were.
+5. If resume content changed, `npm run resume:pdf` has been run.
 
 ## Security notes
 
@@ -104,3 +147,5 @@ The site is served at `https://singhamandeep007.github.io/`, set as `site` in `a
 | `npm run resume:pdf` cannot find Chrome                | Install Google Chrome, or set `PDF_BROWSER_CHANNEL`                          |
 | Hero looks static                                      | Animations are off (OS reduced motion); flip the switch in the palette panel |
 | Dev server shows stale React errors                    | `npx astro dev stop`, delete `node_modules/.vite`, start again               |
+| Dev server ignores a field just added to the schema    | `npx astro dev stop`, delete `.astro/data-store.json`, start again           |
+| Build fails with `The shape in ... is not valid`       | Fix the shape; the message says what is wrong ([Shapes](shapes.md))          |

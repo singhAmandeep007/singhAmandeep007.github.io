@@ -14,10 +14,14 @@
 ## What is in here
 
 - A static Astro site that keeps v1's personality: "Hi there!", `<Amandeep Singh />`, the envelope resume, the drifting stars and tech logos, the theme palette, and media sliders on every project (the coloured window dot maximises to fullscreen and back).
-- A WebGL hero (`src/scripts/signal-field.ts`): a lit 3D object drawn through a hex grid of glyphs in three tones, with a reflection below it. A click morphs it through seven shapes (the "A" mark, `</>`, a stack, a data store, a cube frame, agents, rising bars). The light follows the cursor, glyphs twinkle and sparkle along its path, and the scene rains away on scroll. Four looks (Shine, Matte, Depth, Flat) are in the theme panel. On narrow screens the mark sits behind the hero text instead.
+- A WebGL hero (`src/scripts/signal-field.ts`): a lit 3D object drawn through a hex grid of glyphs in three tones, with a reflection below it. A click morphs it through eight shapes (the "A" mark, `</>`, a stack, a data store, a cube frame, agents, rising bars, a chart), and the headline changes with each one; both are set in `src/content/hero.md`. The light follows the cursor and glyphs twinkle and sparkle along its path. Four looks (Shine, Matte, Depth, Flat) are in the theme panel. On narrow screens the mark sits behind the hero text instead.
+- Shapes as data: a shape is a short list of parts (an SVG, a tech logo, text, or simple solids) in `src/data/shapes.ts` or in an entry's frontmatter, compiled to GLSL at build time. Projects and case studies show their own shape beside the title. A dev-only playground at `/dev/shapes` previews a shape live and hands out a prompt so any LLM can write one.
+- Fast on a phone: inlined CSS, optimised and lazy images, and the 3D scene starting only after the page has painted, with shaders compiled off the main thread. `npm run audit` runs Lighthouse on the production build. Tuning for the scene (size, cursor follow, glass, contrast, sharpness, scroll) is in `src/data/scene.ts`.
+- One settings file, `src/data/site.ts`, turns sections and pages on and off (resume, work, projects, GitHub parts, writing, certifications); everything that links to a hidden part follows.
+- "Get in touch" opens a contact panel in place (email with Copy, LinkedIn, GitHub) instead of scrolling to the bottom of the page.
 - v1's background (`src/scripts/particles.ts`): stars and tech logos drifting across every page, on tsparticles.
 - v1's GitHub views: the contributions calendar with Heatmap, Forest, Garden and Skyline views and year playback (`src/components/github/ContributionCalendar.tsx`, a React island), and the showcase with stats, language mix and pinned repos.
-- Five colour themes, the hero looks and an Animations switch in the floating palette button. Motion follows the visitor's reduced-motion setting until they flip the switch (`src/lib/motion.ts`).
+- Five colour themes, the looks of the 3D shape and an Animations switch in the floating palette button. Motion follows the visitor's reduced-motion setting until they flip the switch (`src/lib/motion.ts`).
 - Every page is real HTML at first paint, plus machine-readable copies for search engines and AI tools (linked from the page head, not shown to visitors):
   - `/llms.txt` and `/llms-full.txt`.
   - `/resume.json` in the [JSON Resume](https://jsonresume.org/schema) format.
@@ -50,8 +54,9 @@ The full guide is in [docs/content.md](docs/content.md).
 | ------------------------------------------ | -------------------------------------------------------------------------- |
 | [Managing content](docs/content.md)        | Projects, case studies, media, profile, groups, logos, themes, synced data |
 | [Architecture](docs/architecture.md)       | Folder map, routes, data flow, components, styling, conventions            |
-| [Hero and motion](docs/hero-and-motion.md) | The WebGL hero, particle background, page animations, Animations switch    |
-| [Operations](docs/operations.md)           | Commands, syncing data, resume PDF, deploying, troubleshooting             |
+| [Hero and motion](docs/hero-and-motion.md) | The WebGL scene, particle background, page animations, Animations switch   |
+| [Shapes](docs/shapes.md)                   | Making 3D shapes: the format, the playground, LLM prompt, limits           |
+| [Operations](docs/operations.md)           | Commands, syncing data, resume PDF, auditing, deploying, troubleshooting   |
 
 ## Deploy
 
