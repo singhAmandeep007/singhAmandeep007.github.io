@@ -21,6 +21,10 @@ type Props = {
   headlines: string[];
 };
 const { headlines } = Astro.props;
+// The intro as HTML, with "dev.to" linking to the dev.to profile. Built as one string so no
+// stray whitespace lands around the link.
+const escape = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const introHtml = escape(profile.intro).replace("dev.to", `<a href="${profile.links.devto.url}">dev.to</a>`);
 // Buttons follow src/data/site.ts: "See my work" falls back to projects, and a link to a
 // section or page that is off is left out.
 const workLink = linkTo("work", "home") ?? linkTo("projects", "home");
@@ -52,7 +56,7 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
     <div class="stage no-print" aria-hidden="true" data-stage>
       <p class="stage-label" data-morph-label>&lt;A /&gt;</p>
     </div>
-    <p class="intro">{profile.intro}</p>
+    <p class="intro" set:html={introHtml} />
     <div class="actions">
       {
         workLink && (

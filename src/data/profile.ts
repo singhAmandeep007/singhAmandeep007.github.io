@@ -50,7 +50,7 @@ export const profile = {
   /** Hero statement. Keep it specific; it is the first thing a reader sees. */
   headline: "Shipping enterprise web apps used by thousands of customers every day.",
   intro:
-    "Full-stack engineer with 5+ years in TypeScript, React, Next.js, Node.js, Go and Google Cloud. Ships faster with agentic AI workflows, without trading away performance, clean code or long-term maintainability. Self-taught, always learning, and writing about it on dev.to.",
+    "Full-stack engineer with 5+ years in TypeScript, React, Next.js, Node.js, Go, Python and Google Cloud. Ships faster with agentic AI workflows, without trading away performance, clean code or long-term maintainability. Self-taught, always learning, and writing about it on dev.to.",
   /** Large scroll-revealed statement on the home page. One idea, two sentences at most. */
   statement:
     "I'm happiest where performance and developer experience meet. Lately that means AI agents engineers actually trust: grounded in live data, built on typed tools, with a person approving every merge.",
