@@ -64,9 +64,22 @@ export default defineConfig({
     "/hire": "/#contact",
   },
   vite: {
-    // Dev server only: bundle React up front. Otherwise Vite finds it only when a page with the
-    // calendar island first loads, re-bundles mid-session, and the island fails until a reload.
-    optimizeDeps: { include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime"] },
+    // Dev server only: bundle browser dependencies up front. Otherwise Vite finds some only when
+    // a page that uses them first loads (the calendar island, the particles, the shape
+    // playground), re-bundles mid-session, and that page fails until a reload.
+    optimizeDeps: {
+      include: [
+        "react",
+        "react-dom",
+        "react-dom/client",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+        "@tsparticles/engine",
+        "@tsparticles/basic",
+        "@tsparticles/shape-image",
+        "yaml",
+      ],
+    },
   },
   build: {
     // All CSS goes into the page (about 8 KB gzipped), so first paint never waits on a stylesheet request.
