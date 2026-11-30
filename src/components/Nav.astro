@@ -6,15 +6,16 @@
  *
  * @example <Nav />
  */
-import { linkTo, showGithub } from "@/data/site";
+import { linkTo } from "@/data/site";
 
 const candidates = [
   { href: "/", label: "Home" },
-  { href: "/#about", label: "About" },
-  { href: linkTo("work", "home"), label: "Work" },
+  { href: linkTo("about"), label: "About" },
+  { href: linkTo("work"), label: "Work" },
   { href: linkTo("projects"), label: "Projects" },
-  { href: showGithub ? "/#github" : null, label: "GitHub" },
+  { href: linkTo("github"), label: "GitHub" },
   { href: linkTo("writing"), label: "Writing" },
+  { href: linkTo("certifications"), label: "Certifications" },
   { href: linkTo("resume"), label: "Resume" },
 ];
 const links = candidates.filter((link): link is { href: string; label: string } => link.href !== null);

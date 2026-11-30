@@ -13,7 +13,7 @@
  * @example <Hero headlines={(await getHero()).headlines} />
  */
 import { profile } from "@/data/profile";
-import { linkTo } from "@/data/site";
+import { linkTo, shows } from "@/data/site";
 
 type Props = {
   /** One headline per shape, as HTML, in the scene's order. */
@@ -23,7 +23,9 @@ const { headlines } = Astro.props;
 // Buttons follow src/data/site.ts: "See my work" falls back to projects, and a link to a
 // section or page that is off is left out.
 const workLink = linkTo("work", "home") ?? linkTo("projects", "home");
-const resumeLink = linkTo("resume", "home");
+const resumeLink = linkTo("resume");
+// The scroll cue points at whatever comes next on the home page.
+const next = shows("about", "home") ? { href: "#about", label: "About" } : { href: "#contact", label: "contact" };
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -71,7 +73,7 @@ const resumeLink = linkTo("resume", "home");
     <span class="morph-hint">Click to morph</span>
   </p>
 
-  <a class="scroll-cue no-print" href="#about" aria-label="Scroll to About">
+  <a class="scroll-cue no-print" href={next.href} aria-label={`Scroll to ${next.label}`}>
     <span></span>
   </a>
 </section>

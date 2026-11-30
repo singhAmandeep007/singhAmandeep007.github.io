@@ -1,0 +1,16 @@
+---
+/**
+ * GitHub page: contributions calendar, profile, numbers, languages, pinned repositories and
+ * pull requests merged upstream. Built only when `site.github.page` is on (src/data/site.ts).
+ */
+import GithubActivity from "@/components/github/GithubActivity.astro";
+import Page from "@/layouts/Page.astro";
+---
+
+<Page
+  title="GitHub"
+  lede="Every contribution since 2019, what I build in public, and what I've merged into other people's projects."
+  ogImage="/og/github.png"
+>
+  <GithubActivity standalone />
+</Page>

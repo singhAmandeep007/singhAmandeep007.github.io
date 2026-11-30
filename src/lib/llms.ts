@@ -8,7 +8,7 @@
 import { getCollection } from "astro:content";
 
 import { education, experience, formatMonth, profile, skills } from "@/data/profile";
-import { site as show } from "@/data/site";
+import { shows, site as show } from "@/data/site";
 import { getArticles, getBadges, getOpenSourceContributions, getProjects } from "@/lib/portfolio";
 
 export async function buildLlmsText({ full }: { full: boolean }): Promise<string> {
@@ -25,6 +25,21 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
   push(`- Contact: ${profile.email}`);
   if (show.resume.page) push(`- Resume: ${site}/resume (PDF: ${site}${profile.resumePdf}, JSON: ${site}/resume.json)`);
   else if (show.resume.home) push(`- Resume (PDF): ${site}${profile.resumePdf}`);
+  push("");
+
+  // Every page that is built (src/data/site.ts), so tools can read each one directly.
+  const pages: [boolean, string, string][] = [
+    [true, "/", "Home"],
+    [shows("about", "page"), "/about", "About: story and quick facts"],
+    [shows("work", "page"), "/work", "Case studies from my work at Egnyte"],
+    [shows("projects", "page"), "/projects", "Every project, grouped by kind"],
+    [shows("github", "page"), "/github", "GitHub contributions, pinned repositories and merged upstream pull requests"],
+    [shows("writing", "page"), "/writing", "Articles"],
+    [shows("certifications", "page"), "/certifications", "Certifications, verified on Credly"],
+    [show.resume.page, "/resume", "One-page resume"],
+  ];
+  push("## Pages", "");
+  for (const [on, path, title] of pages) if (on) push(`- [${title}](${site}${path})`);
   push("");
 
   push("## Experience", "");

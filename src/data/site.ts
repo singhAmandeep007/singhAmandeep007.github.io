@@ -1,6 +1,7 @@
 /**
- * What the portfolio shows. Set anything to false to hide it: the section or page goes away,
- * and so does every link to it (navigation, buttons, llms.txt, the sitemap, link previews).
+ * What the portfolio shows, and where. Each area can appear as a section on the home page
+ * (`home`), as a page of its own (`page`), both, or neither. Whatever is off disappears with
+ * every link to it: navigation, buttons, llms.txt, the sitemap and link previews.
  *
  * `page` values decide which pages are built, so restart `npm run dev` after changing one.
  * Everything else updates on save. This file is also read by astro.config.mjs, so it must
@@ -9,27 +10,32 @@
  * @example
  *   import { site, linkTo } from "@/data/site";
  *   if (site.writing.home) { ... }
- *   linkTo("resume"); // "/resume", or "/#resume" without the page, or null without either
+ *   linkTo("work"); // "/work", or "/#work" without the page, or null without either
  */
 
 export const site = {
-  /** The envelope resume on the home page, and the /resume page with /resume.json. */
-  resume: { home: true, page: true },
-
-  /** "Selected work" on the home page, and /work with a page per case study. */
-  work: { home: true, page: true },
+  /** Story and quick facts: /about, or a section on the home page. Also hosts the envelope resume. */
+  about: { home: false, page: true },
 
   /**
-   * "Projects I've built" on the home page, and /projects with a page per project.
-   * `count` shows how many there are ("See all 16 projects").
+   * `envelope`: the envelope resume (with the PDF download) inside About.
+   * `page`: the printable /resume page, with /resume.json.
    */
-  projects: { home: true, page: true, count: true },
+  resume: { envelope: true, page: true },
+
+  /** Case studies: "Selected work" on the home page, and /work with a page per case study. */
+  work: { home: false, page: true },
 
   /**
-   * The GitHub section on the home page, part by part; it disappears when every part is off.
-   * The calendar and merged PRs are also shown on /projects, and follow the same switches.
+   * Projects: "Projects I've built" on the home page (featured ones only), and /projects with a
+   * page per project. `count` shows how many there are on the home page ("See all 16 projects").
    */
+  projects: { home: false, page: true, count: true },
+
+  /** GitHub: /github, or a section on the home page, part by part. It is left out when every part is off. */
   github: {
+    home: false,
+    page: true,
     /** Avatar, name and followers, linking to the GitHub profile. */
     profile: true,
     /** Stars, repos, pull requests, commits and languages, as numbers. */
@@ -44,28 +50,44 @@ export const site = {
     upstream: true,
   },
 
-  /** "Writing" on the home page, and the /writing page with the RSS feed. */
-  writing: { home: true, page: true },
+  /** Articles from dev.to: a section on the home page (the latest three), and /writing with the RSS feed. */
+  writing: { home: false, page: true },
 
-  /** "Certifications" on the home page. */
-  certifications: { home: true },
+  /** Certifications from Credly: /certifications, or a section on the home page. */
+  certifications: { home: false, page: true },
 };
 
-/** Whether the home page has a GitHub section at all. */
-export const showGithub = Object.values(site.github).some(Boolean);
+const { home: _home, page: _page, ...githubParts } = site.github;
+/** Whether any part of the GitHub area is on. */
+const githubHasParts = Object.values(githubParts).some(Boolean);
 
-/** An area that has both a home page section and a page of its own. */
-export type Area = "resume" | "work" | "projects" | "writing";
+/** An area with a home page section and a page of its own. */
+export type Area = "about" | "work" | "projects" | "github" | "writing" | "certifications";
+
+/**
+ * Whether an area shows on the home page or as a page.
+ *
+ * @example shows("github", "home") // false with the defaults above
+ */
+export function shows(area: Area, where: "home" | "page"): boolean {
+  if (area === "github" && !githubHasParts) return false;
+  return site[area][where];
+}
 
 /**
  * Where a link to an area goes: its own page or its section on the home page, whichever is
- * on, trying `prefer` first. Null when both are off, so the link is left out.
+ * on, trying `prefer` first. "resume" goes to /resume, or to the envelope in About. Null when
+ * there is nowhere to go, so the link is left out.
  *
  * @example linkTo("work", "home") // "/#work", or "/work" when the home section is off
  */
-export function linkTo(area: Area, prefer: "page" | "home" = "page"): string | null {
-  const { home, page } = site[area];
-  const toPage = page ? `/${area}` : null;
-  const toHome = home ? `/#${area}` : null;
+export function linkTo(area: Area | "resume", prefer: "page" | "home" = "page"): string | null {
+  if (area === "resume") {
+    if (site.resume.page) return "/resume";
+    const about = shows("about", "page") ? "/about" : shows("about", "home") ? "/" : null;
+    return site.resume.envelope && about ? `${about}#resume` : null;
+  }
+  const toPage = shows(area, "page") ? `/${area}` : null;
+  const toHome = shows(area, "home") ? `/#${area}` : null;
   return prefer === "page" ? (toPage ?? toHome) : (toHome ?? toPage);
 }

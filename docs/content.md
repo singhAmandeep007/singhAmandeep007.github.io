@@ -140,30 +140,36 @@ The slider is `src/components/MediaSlider.astro`; local paths are resolved by `r
 
 ## What the site shows
 
-`src/data/site.ts` turns sections and pages on and off.
-Set a value to `false` and that part disappears, together with every link to it: the navigation, buttons, `llms.txt`, the sitemap and the link-preview images.
+`src/data/site.ts` decides where each area appears: as a section on the home page (`home`), as a page of its own (`page`), both, or neither.
+By default the home page is just the hero and the contact band, and every area has its own page.
+Whatever is off disappears with every link to it: the navigation, buttons, `llms.txt`, the sitemap and the link-preview images.
 
-| Setting                          | Home page                                           | Page                               |
-| -------------------------------- | --------------------------------------------------- | ---------------------------------- |
-| `resume.home`, `resume.page`     | The envelope resume in About                        | `/resume` and `/resume.json`       |
-| `work.home`, `work.page`         | Selected work                                       | `/work` and a page per case study  |
-| `projects.home`, `projects.page` | Projects I've built                                 | `/projects` and a page per project |
-| `projects.count`                 | "See all 16 projects" instead of "See all projects" |                                    |
-| `writing.home`, `writing.page`   | Writing                                             | `/writing` and `/rss.xml`          |
-| `certifications.home`            | Certifications                                      |                                    |
-| `github.profile`                 | The GitHub profile card                             |                                    |
-| `github.tiles`                   | The numbers (stars, repos, pull requests)           |                                    |
-| `github.languages`               | The language mix bar                                |                                    |
-| `github.repos`                   | Pinned repositories                                 |                                    |
-| `github.calendar`                | The contributions calendar                          | Also on `/projects`                |
-| `github.upstream`                | Merged upstream                                     | Also on `/projects`                |
+| Area             | `home`: section on the home page       | `page`: its own page               |
+| ---------------- | -------------------------------------- | ---------------------------------- |
+| `about`          | Story, facts, envelope resume, marquee | `/about`                           |
+| `work`           | Selected work                          | `/work` and a page per case study  |
+| `projects`       | Featured projects                      | `/projects` and a page per project |
+| `github`         | Calendar, profile, numbers, repos, PRs | `/github`                          |
+| `writing`        | The latest three articles              | `/writing` and `/rss.xml`          |
+| `certifications` | Certifications                         | `/certifications`                  |
 
-Links pick whatever is still on.
-For example, with `writing.page` off and `writing.home` on, "Writing" in the navigation goes to the home page's Writing section; with both off, there is no "Writing" link at all.
-The GitHub section disappears when every `github` part is off.
+Two more groups of switches:
+
+- `resume.envelope` shows the envelope resume inside About; `resume.page` builds `/resume` and `/resume.json`.
+- `projects.count` shows the total on the home page ("See all 16 projects").
+- `github.profile`, `tiles`, `languages`, `repos`, `calendar` and `upstream` turn each part of the GitHub area on or off, wherever it appears.
+  With every part off, there is no GitHub area at all.
+
+Links pick whatever is on: with `writing.page` off and `writing.home` on, "Writing" in the navigation goes to the home page section; with both off, there is no "Writing" link.
 
 `page` values decide which pages are built, so restart `npm run dev` after changing one; everything else updates on save.
 With `resume.page` off, `npm run resume:pdf` cannot run, since it prints the `/resume` page.
+
+### For search engines and AI tools
+
+Every page is plain HTML at first paint, listed in the sitemap, and allowed in `robots.txt` (including GPTBot, ClaudeBot and PerplexityBot).
+`/llms.txt` starts with an index of every page that is built, then summarises the whole profile; `/llms-full.txt` adds the case study text.
+Turning a page off removes it from all three.
 
 ## Home page hero
 

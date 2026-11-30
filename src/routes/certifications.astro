@@ -1,0 +1,16 @@
+---
+/**
+ * Certifications page, from the Credly sync. Each certification links to its badge on
+ * Credly. Built only when `site.certifications.page` is on (src/data/site.ts).
+ */
+import Credentials from "@/components/Credentials.astro";
+import Page from "@/layouts/Page.astro";
+---
+
+<Page
+  title="Certifications"
+  lede="Professional certifications, each one verifiable on Credly."
+  ogImage="/og/certifications.png"
+>
+  <Credentials />
+</Page>

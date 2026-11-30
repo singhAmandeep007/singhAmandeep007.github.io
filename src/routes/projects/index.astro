@@ -1,15 +1,12 @@
 ---
 /**
- * Every project, grouped by kind, with a tag filter, then the full contributions
- * calendar and merged upstream work (each when on in src/data/site.ts). Each project links
- * to its own page.
+ * Every project, grouped by kind, with a tag filter. Each project links to its own page.
+ * The contributions calendar and merged upstream work are on /github.
  */
-import ContributionCalendar from "@/components/github/ContributionCalendar";
 import ProjectRows from "@/components/ProjectRows.astro";
 import { projectGroupKeys, projectGroups } from "@/data/groups";
-import { site } from "@/data/site";
 import Page from "@/layouts/Page.astro";
-import { formatDate, getContributionCalendars, getOpenSourceContributions, getProjects } from "@/lib/portfolio";
+import { getProjects } from "@/lib/portfolio";
 
 const projects = await getProjects();
 // Filter by tags that group at least two projects; one-off tags still show on each project.
@@ -22,7 +19,6 @@ const tags = [...tagCounts]
 const groups = projectGroupKeys
   .map((key) => ({ key, label: projectGroups[key], items: projects.filter((p) => p.group === key) }))
   .filter((group) => group.items.length > 0);
-const contributions = getOpenSourceContributions();
 ---
 
 <Page
@@ -54,39 +50,6 @@ const contributions = getOpenSourceContributions();
         <ProjectRows projects={group.items} priority={index === 0} />
       </section>
     ))
-  }
-
-  {
-    site.github.calendar && (
-      <section class="group" aria-labelledby="activity-title">
-        <h2 id="activity-title" class="section-title" data-reveal>
-          Contributions
-        </h2>
-        <ContributionCalendar client:visible calendars={getContributionCalendars()} />
-      </section>
-    )
-  }
-
-  {
-    site.github.upstream && (
-      <section class="group" aria-labelledby="upstream-title">
-        <h2 id="upstream-title" class="section-title" data-reveal>
-          Merged upstream
-        </h2>
-        <ul class="upstream" role="list">
-          {contributions.flatMap((row) =>
-            row.prs.map((pr) => (
-              <li>
-                <a href={pr.url}>{pr.title}</a>
-                <span class="muted">
-                  {row.repo}, {formatDate(pr.mergedAt)}
-                </span>
-              </li>
-            ))
-          )}
-        </ul>
-      </section>
-    )
   }
 </Page>
 
@@ -171,31 +134,5 @@ const contributions = getOpenSourceContributions();
   .group .section-title {
     margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
     font-size: var(--step-3);
-  }
-
-  .upstream {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--border);
-  }
-
-  .upstream li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0.25rem 2rem;
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .upstream a {
-    font-weight: 600;
-  }
-
-  @media (max-width: 760px) {
-    .upstream li {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

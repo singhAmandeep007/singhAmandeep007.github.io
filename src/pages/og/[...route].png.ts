@@ -13,7 +13,7 @@ import { getCollection } from "astro:content";
 import satori from "satori";
 
 import { profile } from "@/data/profile";
-import { site } from "@/data/site";
+import { shows, site } from "@/data/site";
 import { getProjects } from "@/lib/portfolio";
 
 // ---------------------------------------------------------------------------
@@ -39,6 +39,13 @@ export const getStaticPaths = (async () => {
     for (const study of await getCollection("work"))
       cards[`work/${study.id}`] = { title: study.data.title, subtitle: `Case study, ${study.data.company}` };
   if (site.writing.page) cards.writing = { title: "Writing", subtitle: "Notes from building things, on dev.to" };
+  if (site.about.page) cards.about = { title: "About me", subtitle: profile.tagline };
+  if (shows("github", "page"))
+    cards.github = {
+      title: "GitHub",
+      subtitle: "Contributions, pinned repositories and merged upstream pull requests",
+    };
+  if (site.certifications.page) cards.certifications = { title: "Certifications", subtitle: "Verified on Credly" };
   if (site.resume.page)
     cards.resume = { title: "Resume", subtitle: `${profile.name}: TypeScript, React, Go, AI agents` };
   return Object.entries(cards).map(([route, card]) => ({ params: { route }, props: card }));

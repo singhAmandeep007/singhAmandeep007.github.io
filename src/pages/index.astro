@@ -1,8 +1,8 @@
 ---
 /**
- * Home: 3D hero, about (story and envelope resume), case studies, projects with media,
- * GitHub contributions and showcase, writing, certifications, and contact. Each section
- * shows only when it is on in src/data/site.ts.
+ * Home: the 3D hero and the contact band. Every other area (about, work, projects, GitHub,
+ * writing, certifications) can also appear here as a section, when its `home` switch is on
+ * in src/data/site.ts; by default they live on their own pages.
  */
 import { getCollection } from "astro:content";
 
@@ -10,40 +10,37 @@ import About from "@/components/About.astro";
 import ArticleCards from "@/components/ArticleCards.astro";
 import ContactBand from "@/components/ContactBand.astro";
 import Credentials from "@/components/Credentials.astro";
-import ContributionCalendar from "@/components/github/ContributionCalendar";
-import GithubShowcase from "@/components/github/GithubShowcase.astro";
+import GithubActivity from "@/components/github/GithubActivity.astro";
 import Hero from "@/components/Hero.astro";
 import Marquee from "@/components/Marquee.astro";
 import ProjectRows from "@/components/ProjectRows.astro";
 import WorkList from "@/components/WorkList.astro";
 import { marqueeSkills } from "@/data/profile";
-import { showGithub, site } from "@/data/site";
+import { shows, site } from "@/data/site";
 import Base from "@/layouts/Base.astro";
-import {
-  getArticles,
-  getContributionCalendars,
-  getHero,
-  getOpenSourceContributions,
-  getProjects,
-} from "@/lib/portfolio";
+import { getArticles, getHero, getProjects } from "@/lib/portfolio";
 
 const hero = await getHero();
 const studies = await getCollection("work");
 const projects = await getProjects();
 const featured = projects.filter((project) => project.featured);
-const contributions = getOpenSourceContributions();
 const articles = getArticles().slice(0, 3);
 ---
 
 <Base scene={hero.scene}>
   <Hero headlines={hero.headlines} />
 
-  <About />
-
-  <Marquee items={marqueeSkills} />
+  {
+    shows("about", "home") && (
+      <>
+        <About />
+        <Marquee items={marqueeSkills} />
+      </>
+    )
+  }
 
   {
-    site.work.home && (
+    shows("work", "home") && (
       <section id="work" class="section wrap" aria-labelledby="work-title">
         <div class="section-head" data-reveal>
           <h2 id="work-title" class="section-title">
@@ -57,7 +54,7 @@ const articles = getArticles().slice(0, 3);
   }
 
   {
-    site.projects.home && (
+    shows("projects", "home") && (
       <section id="projects" class="section wrap" aria-labelledby="projects-title">
         <div class="section-head" data-reveal>
           <h2 id="projects-title" class="section-title">
@@ -78,47 +75,20 @@ const articles = getArticles().slice(0, 3);
   }
 
   {
-    showGithub && (
+    shows("github", "home") && (
       <section id="github" class="section wrap" aria-labelledby="github-title">
         <div class="section-head" data-reveal>
           <h2 id="github-title" class="section-title">
             My GitHub
           </h2>
-          {site.github.calendar && (
-            <p class="section-lede">
-              Every contribution since 2019. Switch the view, jump between years, or press play.
-            </p>
-          )}
         </div>
-        {site.github.calendar && (
-          <div class="calendar" data-reveal>
-            <ContributionCalendar client:visible calendars={getContributionCalendars()} />
-          </div>
-        )}
-        <GithubShowcase />
-
-        {site.github.upstream && (
-          <div class="upstream" data-reveal>
-            <h3>Merged upstream</h3>
-            <ul role="list">
-              {contributions.map((row) => (
-                <li>
-                  <a href={row.repoUrl}>{row.repo}</a>
-                  <span class="muted">
-                    {(row.stars / 1000).toFixed(1)}k stars, {row.prs.length} merged{" "}
-                    {row.prs.length === 1 ? "PR" : "PRs"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <GithubActivity />
       </section>
     )
   }
 
   {
-    site.writing.home && (
+    shows("writing", "home") && (
       <section id="writing" class="section wrap" aria-labelledby="writing-title">
         <div class="section-head" data-reveal>
           <h2 id="writing-title" class="section-title">
@@ -139,10 +109,10 @@ const articles = getArticles().slice(0, 3);
   }
 
   {
-    site.certifications.home && (
-      <section id="credentials" class="section wrap" aria-labelledby="credentials-title">
+    shows("certifications", "home") && (
+      <section id="certifications" class="section wrap" aria-labelledby="certifications-title">
         <div class="section-head" data-reveal>
-          <h2 id="credentials-title" class="section-title">
+          <h2 id="certifications-title" class="section-title">
             Certifications
           </h2>
         </div>
@@ -155,37 +125,6 @@ const articles = getArticles().slice(0, 3);
 </Base>
 
 <style>
-  .calendar {
-    margin-bottom: 2.5rem;
-  }
-
-  .upstream {
-    margin-top: 2.5rem;
-  }
-
-  .upstream h3 {
-    margin-bottom: 1rem;
-    font-size: var(--step-1);
-  }
-
-  .upstream ul {
-    display: grid;
-    gap: 0.6rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .upstream li {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-  }
-
-  .upstream a {
-    font-weight: 600;
-  }
-
   .more {
     margin-top: 3rem;
   }

@@ -94,23 +94,26 @@ docs/                    This documentation
 
 ## Routes
 
-| Route                         | Source                             | Notes                                                                                              |
-| ----------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `/`                           | `src/pages/index.astro`            | Hero, About and resume, marquee, work, featured projects, GitHub, writing, certifications, contact |
-| `/projects`                   | `src/routes/projects/index.astro`  | All projects by group, a tag filter, the calendar, merged upstream PRs                             |
-| `/projects/<slug>`            | `src/routes/projects/[slug].astro` | One page per project folder, with its 3D shape if it has one                                       |
-| `/work`                       | `src/routes/work/index.astro`      | Case study list                                                                                    |
-| `/work/<slug>`                | `src/routes/work/[slug].astro`     | One page per case study folder, with its 3D shape if it has one                                    |
-| `/writing`                    | `src/routes/writing.astro`         | dev.to articles                                                                                    |
-| `/resume`                     | `src/routes/resume.astro`          | One-page resume that prints to A4                                                                  |
-| `/resume.json`                | `src/routes/resume.json.ts`        | JSON Resume format                                                                                 |
-| `/llms.txt`, `/llms-full.txt` | `src/pages/llms*.txt.ts`           | Plain-text summaries for AI tools                                                                  |
-| `/rss.xml`                    | `src/routes/rss.xml.ts`            | Articles feed                                                                                      |
-| `/robots.txt`                 | `src/pages/robots.txt.ts`          | Allows search and AI crawlers, points at the sitemap                                               |
-| `/og/**.png`                  | `src/pages/og/[...route].png.ts`   | 1200x630 link previews for home, listing pages, projects and case studies                          |
-| `/sitemap-index.xml`          | `@astrojs/sitemap`                 | Generated                                                                                          |
+| Route                         | Source                             | Notes                                                                                  |
+| ----------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------- |
+| `/`                           | `src/pages/index.astro`            | Hero and contact; any area whose `home` switch is on in `src/data/site.ts`             |
+| `/about`                      | `src/routes/about.astro`           | Story, facts, envelope resume, skills marquee                                          |
+| `/github`                     | `src/routes/github.astro`          | Contributions calendar, profile, numbers, languages, pinned repos, merged upstream PRs |
+| `/certifications`             | `src/routes/certifications.astro`  | Certifications from Credly                                                             |
+| `/projects`                   | `src/routes/projects/index.astro`  | All projects by group, with a tag filter                                               |
+| `/projects/<slug>`            | `src/routes/projects/[slug].astro` | One page per project folder, with its 3D shape if it has one                           |
+| `/work`                       | `src/routes/work/index.astro`      | Case study list                                                                        |
+| `/work/<slug>`                | `src/routes/work/[slug].astro`     | One page per case study folder, with its 3D shape if it has one                        |
+| `/writing`                    | `src/routes/writing.astro`         | dev.to articles                                                                        |
+| `/resume`                     | `src/routes/resume.astro`          | One-page resume that prints to A4                                                      |
+| `/resume.json`                | `src/routes/resume.json.ts`        | JSON Resume format                                                                     |
+| `/llms.txt`, `/llms-full.txt` | `src/pages/llms*.txt.ts`           | Plain-text summaries for AI tools                                                      |
+| `/rss.xml`                    | `src/routes/rss.xml.ts`            | Articles feed                                                                          |
+| `/robots.txt`                 | `src/pages/robots.txt.ts`          | Allows search and AI crawlers, points at the sitemap                                   |
+| `/og/**.png`                  | `src/pages/og/[...route].png.ts`   | 1200x630 link previews for home, listing pages, projects and case studies              |
+| `/sitemap-index.xml`          | `@astrojs/sitemap`                 | Generated                                                                              |
 
-Pages that can be turned off (resume, work, projects, writing and their feeds) live in `src/routes/`, not `src/pages/`.
+Pages that can be turned off (about, work, projects, GitHub, writing, certifications, resume and their feeds) live in `src/routes/`, not `src/pages/`.
 `optionalPages` in `astro.config.mjs` adds each one only when it is on in `src/data/site.ts`, so a page that is off is never built, linked or listed in the sitemap.
 
 ## Data flow
@@ -136,20 +139,23 @@ A typo fails the build with the file and field named, so bad content never ships
 
 ## Components
 
+Each area's component is also used on the home page when that area's `home` switch is on.
+
 | Component                         | Used on                    | What it does                                                               |
 | --------------------------------- | -------------------------- | -------------------------------------------------------------------------- |
 | `Nav.astro`                       | every page                 | Home and section links; collapses into a menu below 900px                  |
 | `Hero.astro`                      | home                       | "Hi there!" intro, a headline per shape; starts the scene and morph cue    |
 | `SceneAnchor.astro`               | detail pages               | Marks where the page's 3D shape sits and starts the scene there            |
-| `About.astro` + `Envelope.astro`  | home                       | Story, facts and the envelope resume (opens and closes)                    |
-| `Marquee.astro`                   | home                       | Two rows of skills scrolling in opposite directions                        |
-| `WorkList.astro`                  | home, `/work`              | Case study list                                                            |
-| `ProjectRows.astro`               | home, `/projects`          | Alternating rows of media slider and project details                       |
+| `About.astro` + `Envelope.astro`  | `/about`                   | Story, facts and the envelope resume (opens and closes)                    |
+| `Marquee.astro`                   | `/about`                   | Two rows of skills scrolling in opposite directions                        |
+| `WorkList.astro`                  | `/work`                    | Case study list                                                            |
+| `ProjectRows.astro`               | `/projects`                | Alternating rows of media slider and project details                       |
 | `MediaSlider.astro`               | project rows, detail pages | Browser-window slider; the coloured dot toggles fullscreen                 |
-| `github/ContributionCalendar.tsx` | home, `/projects`          | React island: heatmap, forest, garden and skyline views with year playback |
-| `github/GithubShowcase.astro`     | home                       | Stats, language mix and pinned repos                                       |
-| `ArticleCards.astro`              | home, `/writing`           | dev.to article cards                                                       |
-| `Credentials.astro`               | home                       | Certifications plus a link to all badges on Credly                         |
+| `github/GithubActivity.astro`     | `/github`                  | Calendar, showcase and merged upstream PRs, part by part                   |
+| `github/ContributionCalendar.tsx` | `/github`                  | React island: heatmap, forest, garden and skyline views with year playback |
+| `github/GithubShowcase.astro`     | `/github`                  | Profile card, numbers, language mix and pinned repos                       |
+| `ArticleCards.astro`              | `/writing`                 | dev.to article cards                                                       |
+| `Credentials.astro`               | `/certifications`          | Certifications, each linking to its Credly badge                           |
 | `ContactBand.astro`               | home, detail pages         | "Let's connect" call to action                                             |
 | `ContactPanel.astro`              | every page                 | "Get in touch" panel: email (with Copy), LinkedIn, GitHub, in place        |
 | `ThemePanel.astro`                | every page                 | Floating palette button: themes, 3D shape looks and Animations switch      |

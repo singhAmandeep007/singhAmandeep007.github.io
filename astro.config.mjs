@@ -3,7 +3,7 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
-import { linkTo, site } from "./src/data/site.ts";
+import { linkTo, shows, site } from "./src/data/site.ts";
 
 /**
  * Pages that only exist while developing. They live outside src/pages, so a build never
@@ -33,6 +33,7 @@ const optionalPages = {
     "astro:config:setup": ({ injectRoute }) => {
       /** @type {[boolean, string, string][]} [on, URL pattern, file in src/routes] */
       const pages = [
+        [site.about.page, "/about", "about.astro"],
         [site.resume.page, "/resume", "resume.astro"],
         [site.resume.page, "/resume.json", "resume.json.ts"],
         [site.work.page, "/work", "work/index.astro"],
@@ -41,6 +42,8 @@ const optionalPages = {
         [site.projects.page, "/projects/[slug]", "projects/[slug].astro"],
         [site.writing.page, "/writing", "writing.astro"],
         [site.writing.page, "/rss.xml", "rss.xml.ts"],
+        [shows("github", "page"), "/github", "github.astro"],
+        [site.certifications.page, "/certifications", "certifications.astro"],
       ];
       for (const [on, pattern, file] of pages) if (on) injectRoute({ pattern, entrypoint: `./src/routes/${file}` });
     },
@@ -56,7 +59,8 @@ export default defineConfig({
   integrations: [react(), sitemap({ filter: (page) => !page.includes("/og/") }), optionalPages, devPages],
   // Old v1 routes, kept so existing links and search results still land somewhere useful.
   redirects: {
-    "/about": "/#about",
+    // v1's /about is now a page; with that page off it lands wherever About is.
+    ...(site.about.page ? {} : { "/about": linkTo("about") ?? "/" }),
     "/posts": linkTo("writing") ?? "/",
     "/hire": "/#contact",
   },

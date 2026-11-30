@@ -1,8 +1,11 @@
 ---
 /**
- * About section: story, quick facts and, when `site.resume.home` is on, the envelope resume.
+ * About: story, quick facts and, when `site.resume.envelope` is on, the envelope resume.
+ * On the home page it is a section with its own heading; on /about (`standalone`) the page
+ * header is the heading.
  *
- * @example <About />
+ * @example <About />            // home page section
+ * @example <About standalone /> // body of /about
  */
 import Envelope from "@/components/Envelope.astro";
 import RevealText from "@/components/RevealText.astro";
@@ -10,14 +13,28 @@ import { experience, formatMonth, profile } from "@/data/profile";
 import { site } from "@/data/site";
 import { getBadges } from "@/lib/portfolio";
 
+type Props = { standalone?: boolean };
+const { standalone = false } = Astro.props;
+// Sub-headings sit one level under whatever heads the About content: h2 on /about, h3 at home.
+const Sub = standalone ? "h2" : "h3";
 const current = experience[0];
 const first = experience.at(-1)!;
 // The newest certification, from the Credly sync, e.g. "Google Cloud Generative AI Leader".
 const newest = getBadges().certifications[0];
 ---
 
-<section id="about" class="section wrap about" aria-labelledby="about-title">
-  <h2 id="about-title" class="section-title" data-reveal>About me</h2>
+<section
+  id={standalone ? undefined : "about"}
+  class:list={["about", { "section wrap": !standalone }]}
+  aria-labelledby={standalone ? undefined : "about-title"}
+>
+  {
+    !standalone && (
+      <h2 id="about-title" class="section-title" data-reveal>
+        About me
+      </h2>
+    )
+  }
 
   <div class="story">
     <RevealText text={profile.statement} />
@@ -52,10 +69,10 @@ const newest = getBadges().certifications[0];
   </div>
 
   {
-    site.resume.home && (
+    site.resume.envelope && (
       <div id="resume" class="resume-block">
         <div class="resume-text" data-reveal>
-          <h3>My resume, in an envelope</h3>
+          <Sub class="resume-title">My resume, in an envelope</Sub>
           <p class="muted">
             One page: experience, skills, open source and certifications. Open the envelope, or grab it directly.
           </p>
@@ -136,7 +153,7 @@ const newest = getBadges().certifications[0];
     max-width: 30rem;
   }
 
-  h3 {
+  .resume-title {
     font-size: var(--step-2);
     font-stretch: 85%;
   }
