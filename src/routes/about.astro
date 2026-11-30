@@ -9,7 +9,7 @@ import { marqueeSkills, profile } from "@/data/profile";
 import Page from "@/layouts/Page.astro";
 ---
 
-<Page title="About me" lede={profile.intro} ogImage="/og/about.png">
+<Page title="About me" ogImage="/og/about.png" description={profile.tagline}>
   <About standalone />
   <div class="marquee">
     <Marquee items={marqueeSkills} />

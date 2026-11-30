@@ -9,7 +9,7 @@ How the site is put together: what renders where, how data flows into pages, and
   JavaScript only adds motion and small interactions, and the page works without it.
 - **One source of truth.**
   Content lives in `src/content/` and `src/data/`.
-  Pages, the resume PDF, `llms.txt`, `resume.json`, JSON-LD and Open Graph images all read from it.
+  Pages, `llms.txt`, JSON-LD, Open Graph images and the private resume all read from it.
 - **No third-party calls at build or run time.**
   GitHub, dev.to and Credly data is synced on demand into `src/data/synced/` and committed.
   No API tokens reach the browser, and there are no trackers.
@@ -21,17 +21,17 @@ How the site is put together: what renders where, how data flows into pages, and
 
 ## Stack
 
-| Piece              | Choice                                                    |
-| ------------------ | --------------------------------------------------------- |
-| Framework          | Astro 7, static output, Node 22 (pinned in `.nvmrc`)      |
-| Interactive island | React 19, only for the contributions calendar             |
-| 3D scene           | Raw WebGL2 (`src/scripts/signal-field.ts`), no library    |
-| Background         | tsparticles 4 (`src/scripts/particles.ts`)                |
-| Fonts              | Archivo and JetBrains Mono, self-hosted via Fontsource    |
-| Images             | `astro:assets` (responsive WebP for local media)          |
-| OG images          | satori + resvg at build time                              |
-| Resume PDF         | Chrome via playwright-core, from the built `/resume` page |
-| Hosting            | GitHub Pages via GitHub Actions                           |
+| Piece              | Choice                                                   |
+| ------------------ | -------------------------------------------------------- |
+| Framework          | Astro 7, static output, Node 22 (pinned in `.nvmrc`)     |
+| Interactive island | React 19, only for the contributions calendar            |
+| 3D scene           | Raw WebGL2 (`src/scripts/signal-field.ts`), no library   |
+| Background         | tsparticles 4 (`src/scripts/particles.ts`)               |
+| Fonts              | Archivo and JetBrains Mono, self-hosted via Fontsource   |
+| Images             | `astro:assets` (responsive WebP for local media)         |
+| OG images          | satori + resvg at build time                             |
+| Resume PDF         | Chrome via playwright-core, from a private build (local) |
+| Hosting            | GitHub Pages via GitHub Actions                          |
 
 ## Folder map
 
@@ -40,7 +40,6 @@ src/
   content.config.ts      Schemas for the projects and work collections
   content/
     projects/<slug>/     index.md + media for each project
-    work/<slug>/         index.md + media for each case study
     hero.md              The home page's shapes and the headline for each
   data/
     profile.ts           Identity, experience, education, skills
@@ -60,10 +59,11 @@ src/
     heroStyle.ts         Chosen look of the 3D shape (shine, matte, depth, flat)
     shapes/schema.ts     The shape format (Zod schema)
     shapes/compile.ts    Shapes to GLSL, at build time
+    richText.ts          Inline Markdown in content strings: HTML for pages, plain text elsewhere
   layouts/
     Base.astro           <html>, head, theme bootstrap, background, nav, footer
     Page.astro           Shared page header (kicker, title, lede)
-    DetailLayout.astro   Project and case study pages
+    DetailLayout.astro   Project pages
   components/            Sections and widgets (see below)
   scripts/
     signal-field.ts      WebGL scene: runtime, looks and theme colours
@@ -79,13 +79,12 @@ src/
 scripts/
   sync.ts                Pull GitHub, dev.to and Credly data
   github.ts              GitHub GraphQL client and token lookup
-  new.ts                 Scaffold a project or case study
+  new.ts                 Scaffold a project
   templates/             Templates used by new.ts
-  resume-pdf.ts          Render /resume to public/Amandeep-Singh-Resume.pdf
+  resume-pdf.ts          Print the local /resume to .private/ (never committed)
   audit.ts               Lighthouse audit of the production build (npm run audit)
 public/
   logos/                 Tech logo SVGs
-  Amandeep-Singh-Resume.pdf
 .github/workflows/
   static.yml             Build and deploy to GitHub Pages
   sync.yml               Manual sync, PDF, commit and deploy
@@ -101,18 +100,15 @@ docs/                    This documentation
 | `/github`                     | `src/routes/github.astro`          | Contributions calendar, profile, numbers, languages, pinned repos, merged upstream PRs |
 | `/projects`                   | `src/routes/projects/index.astro`  | All projects by group, with a tag filter                                               |
 | `/projects/<slug>`            | `src/routes/projects/[slug].astro` | One page per project folder, with its 3D shape if it has one                           |
-| `/work`                       | `src/routes/work/index.astro`      | Case study list                                                                        |
-| `/work/<slug>`                | `src/routes/work/[slug].astro`     | One page per case study folder, with its 3D shape if it has one                        |
 | `/writing`                    | `src/routes/writing.astro`         | dev.to articles                                                                        |
-| `/resume`                     | `src/routes/resume.astro`          | One-page resume that prints to A4                                                      |
-| `/resume.json`                | `src/routes/resume.json.ts`        | JSON Resume format                                                                     |
 | `/llms.txt`, `/llms-full.txt` | `src/pages/llms*.txt.ts`           | Plain-text summaries for AI tools                                                      |
 | `/rss.xml`                    | `src/routes/rss.xml.ts`            | Articles feed                                                                          |
 | `/robots.txt`                 | `src/pages/robots.txt.ts`          | Allows search and AI crawlers, points at the sitemap                                   |
-| `/og/**.png`                  | `src/pages/og/[...route].png.ts`   | 1200x630 link previews for home, listing pages, projects and case studies              |
+| `/og/**.png`                  | `src/pages/og/[...route].png.ts`   | 1200x630 link previews for home, listing pages and projects                            |
 | `/sitemap-index.xml`          | `@astrojs/sitemap`                 | Generated                                                                              |
 
-Pages that can be turned off (about, work, projects, GitHub, writing, resume and their feeds) live in `src/routes/`, not `src/pages/`.
+Pages that can be turned off (about, projects, GitHub, writing and its feed) live in `src/routes/`, not `src/pages/`.
+The printable resume lives in `src/local/resume.astro` and is only ever served locally (`localResume` in `astro.config.mjs`).
 `optionalPages` in `astro.config.mjs` adds each one only when it is on in `src/data/site.ts`, so a page that is off is never built, linked or listed in the sitemap.
 
 ## Data flow
@@ -123,7 +119,7 @@ src/data/*.ts ───────────┼─> src/lib/portfolio.ts ─>
 src/data/synced/*.json ──┘          │
                                     ├─> src/lib/llms.ts   ─> /llms.txt, /llms-full.txt
                                     ├─> src/lib/schema.ts ─> JSON-LD in every page head
-                                    └─> resume.json, rss.xml, og images
+                                    └─> rss.xml, og images
 ```
 
 `src/lib/portfolio.ts` is the only place that joins content with synced data:
@@ -147,8 +143,6 @@ Each area's component is also used on the home page when that area's `home` swit
 | `SceneAnchor.astro`               | detail pages                | Marks where the page's 3D shape sits and starts the scene there            |
 | `About.astro` + `Envelope.astro`  | `/about`                    | Story, facts and the envelope resume (opens and closes)                    |
 | `Marquee.astro`                   | `/about`                    | Two rows of skills scrolling in opposite directions                        |
-| `WorkList.astro`                  | `/work`                     | Case study list                                                            |
-| `ProjectRows.astro`               | `/projects`                 | Alternating rows of media slider and project details                       |
 | `MediaSlider.astro`               | project rows, detail pages  | Browser-window slider; the coloured dot toggles fullscreen                 |
 | `github/GithubActivity.astro`     | `/github`                   | Calendar, showcase and merged upstream PRs, part by part                   |
 | `github/ContributionCalendar.tsx` | `/github`                   | React island: heatmap, forest, garden and skyline views with year playback |
@@ -195,7 +189,6 @@ Browsers without support simply show the content in place.
 The site is built to be read by search engines and AI tools as well as people, without showing anything extra to visitors:
 
 - `llms.txt` and `llms-full.txt` summarise the profile, work, projects and writing in Markdown.
-- `resume.json` follows the JSON Resume schema.
 - Every page carries schema.org JSON-LD: a `Person` and `WebSite` graph, plus `Article` nodes on detail pages.
 - Every page has an Open Graph image, a canonical URL and an RSS link.
 

@@ -15,19 +15,17 @@
  */
 import { profile } from "@/data/profile";
 import { linkTo, shows } from "@/data/site";
+import { richText } from "@/lib/richText";
 
 type Props = {
   /** One headline per shape, as HTML, in the scene's order. */
   headlines: string[];
 };
 const { headlines } = Astro.props;
-// The intro as HTML, with "dev.to" linking to the dev.to profile. Built as one string so no
-// stray whitespace lands around the link.
-const escape = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const introHtml = escape(profile.intro).replace("dev.to", `<a href="${profile.links.devto.url}">dev.to</a>`);
-// Buttons follow src/data/site.ts: "See my work" falls back to projects, and a link to a
+const introHtml = richText(profile.intro);
+// Buttons follow src/data/site.ts: a link to a
 // section or page that is off is left out.
-const workLink = linkTo("work", "home") ?? linkTo("projects", "home");
+const workLink = linkTo("projects", "home");
 const resumeLink = linkTo("resume");
 // The scroll cue points at whatever comes next on the home page.
 const next = shows("about", "home") ? { href: "#about", label: "About" } : { href: "#contact", label: "contact" };

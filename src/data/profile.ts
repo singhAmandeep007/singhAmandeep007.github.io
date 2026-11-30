@@ -1,7 +1,7 @@
 /**
  * Single source of truth for who Amandeep is: identity, experience, education and skills.
  *
- * Every surface reads from here: pages, the printable resume, `resume.json`, `llms.txt`
+ * Every surface reads from here: pages, the printable resume (local only), `llms.txt`
  * and the JSON-LD graph. Edit this file, rebuild, and they all stay consistent.
  *
  * @example
@@ -49,16 +49,17 @@ export const profile = {
   tagline: "Full-stack engineer building fast web apps, data tooling and AI agents.",
   /** Hero statement. Keep it specific; it is the first thing a reader sees. */
   headline: "Shipping enterprise web apps used by thousands of customers every day.",
+  /** Rich text (src/lib/richText.ts): Markdown links, **bold** and _italic_ work here. */
   intro:
-    "Full-stack engineer with 5+ years in TypeScript, React, Next.js, Node.js, Go, Python and Google Cloud. Ships faster with agentic AI workflows, without trading away performance, clean code or long-term maintainability. Self-taught, always learning, and writing about it on dev.to.",
+    "Full-stack engineer with 5+ years in TypeScript, React, Next.js, Node.js, Go, Python and Google Cloud. Ships faster with agentic AI workflows, without trading away performance, clean code or long-term maintainability. Self-taught, always learning, and writing about it on [dev.to](https://dev.to/singhamandeep007).",
   /** Large scroll-revealed statement on the home page. One idea, two sentences at most. */
   statement:
     "I'm happiest where performance and developer experience meet. Lately that means AI agents engineers actually trust: grounded in live data, built on typed tools, with a person approving every merge.",
-  /** Longer narrative for the about block and llms.txt. */
+  /** Longer narrative for the about block and llms.txt. Rich text, like `intro`. */
   about: [
     "The work covers every phase: research, design, build, deploy, then improving on real feedback. Most of it happens alongside product managers, designers, backend engineers and customers, from the first brainstorm to the demo.",
-    "Day to day that means enterprise products used by thousands of customers, data pipelines and analytics tooling, automation that removes repetitive engineering chores, and AI agents grounded in live data. Performance, clean code, testing, security and good developer tooling run through all of it, along with on-call escalations and agile delivery across several projects at once.",
-    "Outside the day job: open source, technical writing on dev.to, tech sessions for other engineers, and plenty of exploring and hacking on new ideas.",
+    "Day to day that means enterprise products used by thousands of customers, data pipelines and analytics tooling, automation that removes repetitive engineering chores, and AI agents grounded in live data. Performance, clean code, testing, security and good developer tooling run through all of it, along with customer queries and feedback, and agile delivery across several projects at once.",
+    "Outside the day job: open source, technical writing on [dev.to](https://dev.to/singhamandeep007), tech sessions for other engineers, plenty of exploring and hacking on new ideas, and travel and sports.",
   ],
   links: {
     github: { label: "GitHub", url: "https://github.com/singhAmandeep007", handle: "singhAmandeep007" },
@@ -66,7 +67,6 @@ export const profile = {
     devto: { label: "dev.to", url: "https://dev.to/singhamandeep007", handle: "singhamandeep007" },
     credly: { label: "Credly", url: "https://www.credly.com/users/amandeep-singh.4de3948f" },
   } satisfies Record<string, Link>,
-  resumePdf: "/Amandeep-Singh-Resume.pdf",
 } as const;
 
 // ---------------------------------------------------------------------------

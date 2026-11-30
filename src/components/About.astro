@@ -12,8 +12,8 @@ import Credentials from "@/components/Credentials.astro";
 import Envelope from "@/components/Envelope.astro";
 import RevealText from "@/components/RevealText.astro";
 import { experience, formatMonth, profile } from "@/data/profile";
+import { richText } from "@/lib/richText";
 import { site } from "@/data/site";
-import { getBadges } from "@/lib/portfolio";
 
 type Props = { standalone?: boolean };
 const { standalone = false } = Astro.props;
@@ -21,8 +21,6 @@ const { standalone = false } = Astro.props;
 const Sub = standalone ? "h2" : "h3";
 const current = experience[0];
 const first = experience.at(-1)!;
-// The newest certification, from the Credly sync, e.g. "Google Cloud Generative AI Leader".
-const newest = getBadges().certifications[0];
 ---
 
 <section
@@ -41,8 +39,7 @@ const newest = getBadges().certifications[0];
   <div class="story">
     <RevealText text={profile.statement} />
     <div class="paragraphs" data-reveal>
-      {profile.about.map((paragraph) => <p>{paragraph}</p>)}
-      <p>Outside work I travel, play sports, and write about what I build.</p>
+      {profile.about.map((paragraph) => <p set:html={richText(paragraph)} />)}
     </div>
     <dl class="facts" data-reveal>
       <div>
@@ -57,16 +54,6 @@ const newest = getBadges().certifications[0];
         <dt>Based in</dt>
         <dd>{profile.location.city}, India</dd>
       </div>
-      {
-        newest && (
-          <div>
-            <dt>Certified</dt>
-            <dd>
-              {newest.issuer} {newest.name.replace(/\s*Certification$/i, "")}
-            </dd>
-          </div>
-        )
-      }
     </dl>
   </div>
 
@@ -86,17 +73,15 @@ const newest = getBadges().certifications[0];
       <div id="resume" class="resume-block">
         <div class="resume-text" data-reveal>
           <Sub class="block-title">My resume, in an envelope</Sub>
-          <p class="muted">
-            One page: experience, skills, open source and certifications. Open the envelope, or grab it directly.
-          </p>
           <p class="resume-links">
-            <a class="button button-primary" href={profile.resumePdf} download>
-              Download PDF
-            </a>
-            {site.resume.page && (
-              <a class="button" href="/resume">
-                Read it online
+            {site.resume.url ? (
+              <a class="button button-primary" href={site.resume.url}>
+                Download PDF
               </a>
+            ) : (
+              <span class="button button-primary soon" aria-disabled="true" title="Coming soon">
+                Download PDF
+              </span>
             )}
           </p>
         </div>
@@ -181,6 +166,12 @@ const newest = getBadges().certifications[0];
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+
+  /* No resume link yet (site.resume.url): the button shows, faded, and does nothing. */
+  .soon {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   @media (max-width: 900px) {

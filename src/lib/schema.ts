@@ -7,6 +7,7 @@
  */
 import { education, profile, skills } from "@/data/profile";
 import { getBadges } from "@/lib/portfolio";
+import { plainText } from "@/lib/richText";
 
 export const PERSON_ID = `${profile.site}/#person`;
 export const WEBSITE_ID = `${profile.site}/#website`;
@@ -27,7 +28,7 @@ export function personGraph() {
         url: profile.site,
         email: `mailto:${profile.email}`,
         jobTitle: profile.title,
-        description: profile.intro,
+        description: plainText(profile.intro),
         address: {
           "@type": "PostalAddress",
           addressLocality: profile.location.city,

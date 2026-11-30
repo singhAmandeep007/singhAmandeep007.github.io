@@ -23,6 +23,7 @@ import { DEFAULT_THEME, STORAGE_KEYS, themes } from "@/data/themes";
 import type { CompiledScene } from "@/lib/shapes/compile";
 import { personGraph } from "@/lib/schema";
 import "@/styles/global.css";
+import { plainText } from "@/lib/richText";
 
 type Props = {
   /** Page name; the site name is appended. Omit on the home page. */
@@ -35,7 +36,7 @@ type Props = {
   scene?: CompiledScene;
 };
 
-const { title, description = profile.intro, ogImage = "/og/home.png", schema = [], scene } = Astro.props;
+const { title, description = plainText(profile.intro), ogImage = "/og/home.png", schema = [], scene } = Astro.props;
 const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name}: ${profile.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogUrl = new URL(ogImage, Astro.site);
@@ -75,11 +76,6 @@ const schemes = Object.fromEntries(themes.map((theme) => [theme.id, theme.scheme
       )
     }
     <link rel="alternate" type="text/markdown" title="Profile for language models" href="/llms.txt" />
-    {
-      site.resume.page && (
-        <link rel="alternate" type="application/json" title="Resume (JSON Resume)" href="/resume.json" />
-      )
-    }
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
 

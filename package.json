@@ -23,8 +23,7 @@
     "format:check": "prettier --check .",
     "lint": "npm run format:check && npm run check",
     "sync": "node scripts/sync.ts",
-    "resume:pdf": "astro build && node scripts/resume-pdf.ts",
-    "refresh": "npm run sync && npm run resume:pdf",
+    "resume:pdf": "node scripts/resume-pdf.ts",
     "new": "node scripts/new.ts",
     "audit": "node scripts/audit.ts"
   },
@@ -38,6 +37,7 @@
     "@tsparticles/engine": "^4.4.0",
     "@tsparticles/shape-image": "^4.4.0",
     "astro": "^7.4.0",
+    "marked": "^18.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

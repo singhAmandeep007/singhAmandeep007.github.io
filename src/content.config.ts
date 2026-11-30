@@ -2,10 +2,9 @@
  * Content collections: one folder per project and per case study, with its media alongside.
  *
  *   src/content/projects/<slug>/index.md   (+ screenshots and videos in the same folder)
- *   src/content/work/<slug>/index.md
  *   src/content/hero.md                    (the home page's shapes and the headline for each)
  *
- * Create new entries with `npm run new -- project <repo>` or `npm run new -- work <slug>`.
+ * Create new projects with `npm run new -- project <repo>`.
  * A typo or missing field fails the build with a message naming the file and field.
  *
  * @example
@@ -72,24 +71,6 @@ const projects = defineCollection({
   }),
 });
 
-const work = defineCollection({
-  loader: folderLoader("./src/content/work"),
-  schema: z.object({
-    title: z.string(),
-    /** One sentence: the outcome, not the activity. Shown in lists and link previews. */
-    summary: z.string(),
-    role: z.string(),
-    period: z.string(),
-    order: z.number(),
-    tags: z.array(z.string()).default([]),
-    stack: z.array(z.string()),
-    metrics: z.array(metric).max(4),
-    links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
-    media: z.array(media).default([]),
-    shape,
-  }),
-});
-
 /**
  * The home page hero: a list of moments, each a shape and the headline shown while it is on
  * screen. One file, src/content/hero.md; the shapes cycle in its order.
@@ -112,4 +93,4 @@ const hero = defineCollection({
   }),
 });
 
-export const collections = { projects, work, hero };
+export const collections = { projects, hero };

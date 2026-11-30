@@ -1,14 +1,13 @@
 # Managing content
 
-How to add and update projects, case studies, your profile and synced data.
-Everything the site says comes from the files below, so the pages, the resume PDF, `llms.txt` and `resume.json` never disagree.
+How to add and update projects, your profile and synced data.
+Everything the site says comes from the files below, so the pages, `llms.txt` and the (private) resume never disagree.
 
 ## Where everything lives
 
 | What                                                      | Where                                                          | How it changes                             |
 | --------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------ |
 | Projects (text, tags, stack, metrics, links, media)       | `src/content/projects/<slug>/index.md` + media files beside it | `npm run new -- project <repo>`, then edit |
-| Case studies                                              | `src/content/work/<slug>/index.md` + media files beside it     | `npm run new -- work <slug>`, then edit    |
 | Which sections and pages the site shows                   | `src/data/site.ts`                                             | Edit by hand                               |
 | Identity, experience, education, skills, marquee words    | `src/data/profile.ts`                                          | Edit by hand                               |
 | Project groups                                            | `src/data/groups.ts`                                           | Edit by hand                               |
@@ -81,35 +80,6 @@ A repository that is private, or missing from the synced GitHub data, shows "Pri
 - Take it off the home page: set `featured: false`.
 - Remove it: delete its folder.
 
-## Case studies
-
-Case studies describe production work, at `/work/<slug>`.
-They deliberately do not name the employer; only the resume (`/resume`, `resume.json` and the PDF) does, from `experience` in `src/data/profile.ts`.
-They live in `src/content/work/<slug>/index.md`, with media beside them, just like projects.
-
-```sh
-npm run new -- work release-pipeline
-```
-
-The template, `scripts/templates/work.md`, has "The problem", "What I did" and "Results" sections to fill in.
-
-| Field     | Required | What it does                                                             |
-| --------- | -------- | ------------------------------------------------------------------------ |
-| `title`   | yes      | The outcome, not the activity.                                           |
-| `summary` | yes      | One sentence for lists and link previews.                                |
-| `role`    | yes      | Your part, for example "Design and implementation".                      |
-| `period`  | yes      | The area or time span.                                                   |
-| `order`   | yes      | Lower numbers come first.                                                |
-| `stack`   | yes      | Technologies used.                                                       |
-| `metrics` | yes      | Up to four `{ value, label }` pairs, shown large at the top of the page. |
-| `tags`    | no       | Short lowercase words.                                                   |
-| `links`   | no       | `{ label, url }` pairs, for example a write-up.                          |
-| `media`   | no       | Same as for projects.                                                    |
-| `shape`   | no       | Same as for projects. See [Shapes](#shapes).                             |
-
-Every case study page ends with a note that details are shared at the level the employer allows.
-Keep internal numbers rounded and soft ("petabyte-scale", "1,000+ customer domains").
-
 ## Media
 
 `media` is a list of slides for the browser-window slider on project rows and detail pages.
@@ -147,7 +117,6 @@ Whatever is off disappears with every link to it: the navigation, buttons, `llms
 | Area       | `home`: section on the home page                       | `page`: its own page               |
 | ---------- | ------------------------------------------------------ | ---------------------------------- |
 | `about`    | Story, facts, certifications, envelope resume, marquee | `/about`                           |
-| `work`     | Selected work                                          | `/work` and a page per case study  |
 | `projects` | Featured projects                                      | `/projects` and a page per project |
 | `github`   | Calendar, profile, numbers, repos, PRs                 | `/github`                          |
 | `writing`  | The latest three articles                              | `/writing` and `/rss.xml`          |
@@ -155,7 +124,7 @@ Whatever is off disappears with every link to it: the navigation, buttons, `llms
 More switches:
 
 - `about.certifications` shows the certifications from Credly inside About.
-- `resume.envelope` shows the envelope resume inside About; `resume.page` builds `/resume` and `/resume.json`.
+- `resume.envelope` shows the envelope resume inside About; `resume.url` is where its Download button points (see [The resume](#the-resume)).
 - `projects.count` shows the total on the home page ("See all 16 projects").
 - `github.profile`, `tiles`, `languages`, `repos`, `calendar` and `upstream` turn each part of the GitHub area on or off, wherever it appears.
   With every part off, there is no GitHub area at all.
@@ -163,12 +132,11 @@ More switches:
 Links pick whatever is on: with `writing.page` off and `writing.home` on, "Writing" in the navigation goes to the home page section; with both off, there is no "Writing" link.
 
 `page` values decide which pages are built, so restart `npm run dev` after changing one; everything else updates on save.
-With `resume.page` off, `npm run resume:pdf` cannot run, since it prints the `/resume` page.
 
 ### For search engines and AI tools
 
 Every page is plain HTML at first paint, listed in the sitemap, and allowed in `robots.txt` (including GPTBot, ClaudeBot and PerplexityBot).
-`/llms.txt` starts with an index of every page that is built, then summarises the whole profile; `/llms-full.txt` adds the case study text.
+`/llms.txt` starts with an index of every page that is built, then summarises the whole profile; `/llms-full.txt` adds each project's highlights.
 Turning a page off removes it from all three.
 
 ## Home page hero
@@ -197,7 +165,7 @@ A wrong shape name or a typo fails the build, naming the file.
 
 ## Shapes
 
-A project or case study can have a 3D shape beside its title, drawn by the same glyph scene as the home page.
+A project can have a 3D shape beside its title, drawn by the same glyph scene as the home page.
 Add `shape` to its frontmatter: the name of a shape from `src/data/shapes.ts`, or a shape written out as a list of parts.
 
 ```yaml
@@ -222,14 +190,43 @@ An invalid shape fails the build, naming the entry and what is wrong.
 
 `src/data/profile.ts` holds:
 
-- `profile`: name, title, email, location, headline, intro, the About text, profile links and the resume PDF path.
+- `profile`: name, title, email, location, headline, intro, the About text and profile links.
 - `experience`: roles, newest first, with highlights.
-  Used by `/resume`, `resume.json` and `llms-full.txt`.
+  Used by the resume and `llms.txt`; only the resume names the employer.
 - `education`.
 - `skills`: grouped skills for the resume.
 - `marqueeSkills`: the two rows of words that scroll across the home page.
 
-After changing anything that appears on the resume, run `npm run resume:pdf` so the PDF matches.
+After changing anything that appears on the resume, run `npm run resume:pdf` and upload the new PDF (see [The resume](#the-resume)).
+
+## Rich text
+
+Content strings (the hero headlines in `src/content/hero.md`, and `intro` and `about` in `src/data/profile.ts`) take Markdown's inline syntax:
+
+| Write                                       | Get                                  |
+| ------------------------------------------- | ------------------------------------ |
+| `**enterprise apps**`                       | Bold; in headlines, the theme colour |
+| `_carefully_`                               | Italic                               |
+| `[dev.to](https://dev.to/singhamandeep007)` | A link                               |
+| `` `npm run sync` ``                        | Code                                 |
+
+`richText` in `src/lib/richText.ts` turns a string into HTML for the page, and `plainText` strips the syntax for meta descriptions, link previews and structured data.
+Both run at build time on [marked](https://marked.js.org), so nothing ships to the browser.
+Raw HTML in a string is always escaped.
+To support something new, add a marked extension to `markdown` in that file.
+
+## The resume
+
+The resume is private: it is not part of the site and never committed.
+
+1. Preview it with `npm run dev` at `http://localhost:4321/resume` (the dev server only; see `localResume` in `astro.config.mjs`).
+2. Run `npm run resume:pdf`.
+   It writes `.private/Amandeep-Singh-Resume.pdf`; `.private/` is gitignored.
+3. Upload the PDF wherever you share it, for example Google Drive, with link sharing on.
+4. Put the share link in `site.resume.url` in `src/data/site.ts`.
+
+Until `url` is set, the Download buttons in About (the envelope and the block beside it) show but do nothing.
+To publish a new version, upload a replacement under the same link (Google Drive: Manage versions), or change `url`.
 
 ## Project groups
 

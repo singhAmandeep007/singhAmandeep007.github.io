@@ -1,5 +1,5 @@
-# Manual content sync: pulls GitHub, dev.to and Credly data, regenerates the resume PDF,
-# commits whatever changed, and redeploys. Run it from the Actions tab after you publish
+# Manual content sync: pulls GitHub, dev.to and Credly data, commits whatever changed, and
+# redeploys. (The resume is private and made locally with `npm run resume:pdf`.) Run it from the Actions tab after you publish
 # a post, earn a badge, or change a repo you feature. Nothing runs on a schedule.
 name: Sync content
 
@@ -40,13 +40,10 @@ jobs:
         env:
           # The built-in token can read public repositories and contribution data.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Regenerate resume PDF
-        # Google Chrome is preinstalled on GitHub's Ubuntu runners.
-        run: npm run resume:pdf
       - name: Commit changes
         id: commit
         run: |
-          git add src/data/synced public/Amandeep-Singh-Resume.pdf
+          git add src/data/synced
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else

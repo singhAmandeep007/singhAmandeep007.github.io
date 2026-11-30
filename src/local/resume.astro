@@ -1,7 +1,8 @@
 ---
 /**
- * Resume as a single-column, ATS-friendly page. Prints to A4, and `npm run resume:pdf`
- * renders this exact page to public/Amandeep-Singh-Resume.pdf.
+ * Resume as a single-column, ATS-friendly page that prints to A4. Local only: served by the
+ * dev server at /resume, and printed by `npm run resume:pdf` to .private/ (never committed,
+ * never published). See `localResume` in astro.config.mjs.
  */
 import Email from "@/components/Email.astro";
 import { education, experience, formatMonth, profile, skills } from "@/data/profile";
@@ -16,11 +17,9 @@ const summary =
   "Full-stack engineer with 5+ years building production web applications in TypeScript, React, Go and Node.js on Google Cloud. I build AI agents and MCP-based tooling with Claude, and I'm strongest where frontend performance, CI/CD and developer experience meet.";
 ---
 
-<Base title="Resume" description={summary} ogImage="/og/resume.png">
+<Base title="Resume" description={summary}>
   <div class="wrap screen-actions no-print">
-    <a class="button button-primary" href={profile.resumePdf} download>Download PDF</a>
-    <button class="button" type="button" onclick="window.print()">Print</button>
-    <a class="button" href="/resume.json">resume.json</a>
+    <button class="button button-primary" type="button" onclick="window.print()">Print</button>
   </div>
 
   <article class="wrap resume">

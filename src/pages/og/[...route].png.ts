@@ -2,14 +2,13 @@
  * Build-time Open Graph images (1200x630 PNG) for each page, so links shared on
  * LinkedIn, Slack or X show a real preview instead of a blank card.
  *
- * @example /og/home.png, /og/work/ai-tooling.png, /og/projects/onenote-mcp.png
+ * @example /og/home.png, /og/projects.png, /og/projects/onenote-mcp.png
  */
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 
 import { Resvg } from "@resvg/resvg-js";
 import type { APIRoute, GetStaticPaths } from "astro";
-import { getCollection } from "astro:content";
 import satori from "satori";
 
 import { profile } from "@/data/profile";
@@ -35,9 +34,6 @@ export const getStaticPaths = (async () => {
     for (const project of await getProjects())
       cards[`projects/${project.slug}`] = { title: project.title, subtitle: project.stack.slice(0, 4).join(", ") };
   }
-  if (site.work.page)
-    for (const study of await getCollection("work"))
-      cards[`work/${study.id}`] = { title: study.data.title, subtitle: `Case study: ${study.data.period}` };
   if (site.writing.page) cards.writing = { title: "Writing", subtitle: "Notes from building things, on dev.to" };
   if (site.about.page) cards.about = { title: "About me", subtitle: profile.tagline };
   if (shows("github", "page"))
@@ -45,8 +41,6 @@ export const getStaticPaths = (async () => {
       title: "GitHub",
       subtitle: "Contributions, pinned repositories and merged upstream pull requests",
     };
-  if (site.resume.page)
-    cards.resume = { title: "Resume", subtitle: `${profile.name}: TypeScript, React, Go, AI agents` };
   return Object.entries(cards).map(([route, card]) => ({ params: { route }, props: card }));
 }) satisfies GetStaticPaths;
 

@@ -10,7 +10,7 @@
  * @example
  *   import { site, linkTo } from "@/data/site";
  *   if (site.writing.home) { ... }
- *   linkTo("work"); // "/work", or "/#work" without the page, or null without either
+ *   linkTo("writing"); // "/writing", or "/#writing" without the page, or null without either
  */
 
 export const site = {
@@ -21,13 +21,14 @@ export const site = {
   about: { home: false, page: true, certifications: true },
 
   /**
-   * `envelope`: the envelope resume (with the PDF download) inside About.
-   * `page`: the printable /resume page, with /resume.json.
+   * The resume is not published with the site. `npm run resume:pdf` writes it to .private/
+   * (never committed); upload it wherever you like and put its share link in `url`.
+   *
+   * `envelope`: the envelope resume (with its Download button) inside About.
+   * `url`: where Download points, e.g. a Google Drive share link. While it is null the
+   * button shows but does nothing.
    */
-  resume: { envelope: true, page: true },
-
-  /** Case studies: "Selected work" on the home page, and /work with a page per case study. */
-  work: { home: false, page: true },
+  resume: { envelope: true, url: null as string | null },
 
   /**
    * Projects: "Projects I've built" on the home page (featured ones only), and /projects with a
@@ -62,7 +63,7 @@ const { home: _home, page: _page, ...githubParts } = site.github;
 const githubHasParts = Object.values(githubParts).some(Boolean);
 
 /** An area with a home page section and a page of its own. */
-export type Area = "about" | "work" | "projects" | "github" | "writing";
+export type Area = "about" | "projects" | "github" | "writing";
 
 /**
  * Whether an area shows on the home page or as a page.
@@ -76,14 +77,13 @@ export function shows(area: Area, where: "home" | "page"): boolean {
 
 /**
  * Where a link to an area goes: its own page or its section on the home page, whichever is
- * on, trying `prefer` first. "resume" goes to /resume, or to the envelope in About. Null when
- * there is nowhere to go, so the link is left out.
+ * on, trying `prefer` first. "resume" goes to the envelope in About. Null when there is
+ * nowhere to go, so the link is left out.
  *
- * @example linkTo("work", "home") // "/#work", or "/work" when the home section is off
+ * @example linkTo("projects", "home") // "/#projects", or "/projects" when the home section is off
  */
 export function linkTo(area: Area | "resume", prefer: "page" | "home" = "page"): string | null {
   if (area === "resume") {
-    if (site.resume.page) return "/resume";
     const about = shows("about", "page") ? "/about" : shows("about", "home") ? "/" : null;
     return site.resume.envelope && about ? `${about}#resume` : null;
   }

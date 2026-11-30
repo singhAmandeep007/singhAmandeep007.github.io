@@ -34,10 +34,6 @@ const optionalPages = {
       /** @type {[boolean, string, string][]} [on, URL pattern, file in src/routes] */
       const pages = [
         [site.about.page, "/about", "about.astro"],
-        [site.resume.page, "/resume", "resume.astro"],
-        [site.resume.page, "/resume.json", "resume.json.ts"],
-        [site.work.page, "/work", "work/index.astro"],
-        [site.work.page, "/work/[slug]", "work/[slug].astro"],
         [site.projects.page, "/projects", "projects/index.astro"],
         [site.projects.page, "/projects/[slug]", "projects/[slug].astro"],
         [site.writing.page, "/writing", "writing.astro"],
@@ -49,13 +45,30 @@ const optionalPages = {
   },
 };
 
+/**
+ * The printable resume, /resume. It is never part of the published site: it exists in the
+ * dev server, and in the private build `npm run resume:pdf` makes (RESUME_BUILD=1) to print
+ * .private/Amandeep-Singh-Resume.pdf.
+ *
+ * @type {import("astro").AstroIntegration}
+ */
+const localResume = {
+  name: "local-resume",
+  hooks: {
+    "astro:config:setup": ({ command, injectRoute }) => {
+      if (command === "dev" || process.env.RESUME_BUILD === "1")
+        injectRoute({ pattern: "/resume", entrypoint: "./src/local/resume.astro" });
+    },
+  },
+};
+
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({
   site: "https://singhamandeep007.github.io",
   trailingSlash: "ignore",
   // Astro 7 defaults to JSX whitespace rules, which glue inline elements together.
   compressHTML: true,
-  integrations: [react(), sitemap({ filter: (page) => !page.includes("/og/") }), optionalPages, devPages],
+  integrations: [react(), sitemap({ filter: (page) => !page.includes("/og/") }), optionalPages, localResume, devPages],
   // Old v1 routes, kept so existing links and search results still land somewhere useful.
   redirects: {
     // v1's /about is now a page; with that page off it lands wherever About is.

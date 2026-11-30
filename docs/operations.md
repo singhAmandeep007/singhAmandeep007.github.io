@@ -27,10 +27,8 @@ See [Shapes](shapes.md).
 | `npm run lint`                  | Prettier check plus `astro check` (types and templates)                  |
 | `npm run format`                | Format every file with Prettier                                          |
 | `npm run new -- project <repo>` | Scaffold a project, pre-filled from GitHub (`--no-repo` to skip)         |
-| `npm run new -- work <slug>`    | Scaffold a case study                                                    |
 | `npm run sync`                  | Pull GitHub, dev.to and Credly data (or name sources: `-- github devto`) |
-| `npm run resume:pdf`            | Build, then render `/resume` to `public/Amandeep-Singh-Resume.pdf`       |
-| `npm run refresh`               | `sync` then `resume:pdf`                                                 |
+| `npm run resume:pdf`            | Private build, then print `/resume` to `.private/` (never committed)     |
 | `npm run audit`                 | Build, then run Lighthouse on key pages for phone and desktop            |
 
 ## Syncing data
@@ -51,7 +49,6 @@ A file is only rewritten when its data actually changed.
 ```sh
 npm run sync                # everything
 npm run sync -- devto       # one source
-npm run refresh             # sync, then regenerate the resume PDF
 ```
 
 The GitHub token comes from the `GITHUB_TOKEN` (or `GH_TOKEN`) environment variable, or from your GitHub CLI login (`gh auth token`) when that is unset (`getGithubToken` in `scripts/github.ts`).
@@ -62,19 +59,20 @@ dev.to and Credly need no token.
 
 Actions, then **Sync content**, then **Run workflow** (`.github/workflows/sync.yml`).
 Optionally list sources, space-separated; blank syncs everything.
-The workflow syncs, regenerates the resume PDF, commits whatever changed as `chore(content): sync portfolio data`, and then deploys.
+The workflow syncs, commits whatever changed as `chore(content): sync portfolio data`, and then deploys.
 
 Run it after you publish a post, earn a certification, or change a repository you feature.
 
 ## Resume PDF
 
-`scripts/resume-pdf.ts` builds the site, serves `dist/` with `astro preview`, prints `/resume` with Chrome as an A4 page, and writes the PDF to `public/` (for the next build) and `dist/` (for the current one).
-The web resume and the PDF are the same page, so they cannot drift apart.
+The resume is private ([Managing content: the resume](content.md#the-resume)).
+`scripts/resume-pdf.ts` makes a private build that includes `/resume` (`RESUME_BUILD=1`) into `.private/resume-build`, serves it with `astro preview`, prints `/resume` with Chrome as an A4 page, and writes `.private/Amandeep-Singh-Resume.pdf`.
+The published site never contains the page or the PDF.
 
 It uses your installed Google Chrome through playwright-core.
 Set `PDF_BROWSER_CHANNEL` to use another channel, for example `chromium`.
 
-Regenerate it whenever `src/data/profile.ts`, featured projects or certifications change.
+Regenerate it whenever `src/data/profile.ts`, featured projects or certifications change, then upload it.
 
 ## Deploying
 
@@ -90,7 +88,7 @@ The site is served at `https://singhamandeep007.github.io/`, set as `site` in `a
 
 ```sh
 npm run audit                                  # build, then audit the default pages
-npm run audit -- /work /resume                 # other pages
+npm run audit -- /github /writing              # other pages
 npm run audit -- --only mobile --no-build      # reuse dist/, phone only
 npm run audit -- --hints                       # also list unscored advice ("insights")
 npm run audit -- --min 95                      # fail below 95 in any category
@@ -127,7 +125,7 @@ What keeps the scores high:
 2. `npm run build` succeeds (this also validates every content file and media path).
 3. Changed pages look right at desktop and phone widths, in a dark and a light theme, with Animations on and off.
 4. For changes that could affect loading (images, scripts, the scene), `npm run audit` scores stay at or above where they were.
-5. If resume content changed, `npm run resume:pdf` has been run.
+5. If resume content changed, `npm run resume:pdf` has been run and the PDF uploaded.
 
 ## Security notes
 

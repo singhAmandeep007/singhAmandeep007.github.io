@@ -5,7 +5,7 @@ How the WebGL scene, the particle background and the page animations work, and t
 ## The WebGL scene
 
 The scene draws a lit 3D object through a hex grid of glyphs, in three tones: shade, mid and highlight.
-The home page hero cycles through twelve moments, each a shape with its own headline; a project or case study page shows its own shape beside the title.
+The home page hero cycles through twelve moments, each a shape with its own headline; a project page shows its own shape beside the title.
 It is raw WebGL2 with no libraries:
 
 - `src/scripts/signal-field.shaders.ts`: the glyph list and the GLSL (`shapeFragment`, `GLYPH_FRAGMENT`).
@@ -47,7 +47,7 @@ The headline under the name changes with each morph.
 All headlines are in the page, stacked in one grid cell, so the hero is as tall as the longest one and never jumps; the active one fades in as the morph starts (`onShape` in `Hero.astro`).
 Only the first is exposed to screen readers and search engines, and it is the one shown with Animations off, where the scene does not morph.
 
-A page with a single shape (a project or case study) does not morph; a click there only sends the ripple.
+A page with a single shape (a project) does not morph; a click there only sends the ripple.
 
 ### Looks
 
@@ -106,7 +106,7 @@ The hero text does not drift with the parallax there, so it stays aligned with t
 
 Morphs start on a `click`, not a `pointerdown`, because on touch screens a pointerdown also starts every scroll.
 
-On a project or case study page the scene is fitted to an element instead: `mountSignalField` takes an `anchor`, centres the shape on it and sizes it to the anchor's shorter side (`ANCHOR_FILL`).
+On a project page the scene is fitted to an element instead: `mountSignalField` takes an `anchor`, centres the shape on it and sizes it to the anchor's shorter side (`ANCHOR_FILL`).
 `src/components/SceneAnchor.astro` is that element.
 It is as tall as the title block and sits at its right on wide screens, where `src/layouts/Page.astro` keeps the title and lede clear of it; on narrow screens it sits behind the title, dimmed like the home page.
 An anchored scene has a finer glyph grid (9px) and no ghost copies.

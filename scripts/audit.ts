@@ -11,7 +11,7 @@
  *
  * @example
  *   npm run audit                                   # build, then audit the default pages
- *   npm run audit -- /work /resume                  # other pages
+ *   npm run audit -- /github /writing               # other pages
  *   npm run audit -- --only mobile --no-build       # reuse dist/, phone only
  *   npm run audit -- --min 95                       # exit with an error below 95 in any category
  *   npm run audit -- --hints                        # also list advice that does not affect a score
@@ -34,8 +34,8 @@ import lighthouse, { desktopConfig, type Flags, type Result } from "lighthouse";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 4331;
 
-/** Audited when no pages are named: the home page (3D hero) and one of each detail page. */
-const DEFAULT_PAGES = ["/", "/projects", "/projects/onenote-mcp", "/work/monorepo-release"];
+/** Audited when no pages are named: the home page (3D hero), About, and the projects listing with one project. */
+const DEFAULT_PAGES = ["/", "/about", "/projects", "/projects/onenote-mcp"];
 const FORM_FACTORS = ["mobile", "desktop"] as const;
 type FormFactor = (typeof FORM_FACTORS)[number];
 

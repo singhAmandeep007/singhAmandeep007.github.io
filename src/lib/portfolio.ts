@@ -1,7 +1,7 @@
 /**
  * Read-side helpers that combine hand-written data with the synced snapshots.
  *
- * Pages and generated files (llms.txt, resume.json) call these instead of touching
+ * Pages and generated files (llms.txt, the local resume) call these instead of touching
  * `src/data/synced/*.json` directly, so selection rules live in one place.
  *
  * @example
@@ -17,6 +17,7 @@ import { shapes, type ShapeName } from "@/data/shapes";
 import credly from "@/data/synced/credly.json";
 import devto from "@/data/synced/devto.json";
 import github from "@/data/synced/github.json";
+import { richText } from "@/lib/richText";
 import { compileScene, type CompiledScene } from "@/lib/shapes/compile";
 import type { ShapeInput } from "@/lib/shapes/schema";
 
@@ -75,10 +76,10 @@ const VIDEO_EXTENSION = /\.(mp4|webm|mov|m4v)(\?|$)/i;
 
 // Every image and video stored next to a project's or case study's index.md.
 const localImages = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/content/{projects,work}/*/*.{png,jpg,jpeg,webp,avif,gif}",
+  "/src/content/projects/*/*.{png,jpg,jpeg,webp,avif,gif}",
   { eager: true }
 );
-const localVideos = import.meta.glob<string>("/src/content/{projects,work}/*/*.{mp4,webm,mov,m4v}", {
+const localVideos = import.meta.glob<string>("/src/content/projects/*/*.{mp4,webm,mov,m4v}", {
   eager: true,
   query: "?url",
   import: "default",
@@ -119,11 +120,7 @@ function remoteSlide(type: Slide["type"], src: string, text: string): Slide {
  *
  * @example resolveMedia("projects", "barkreels", [{ src: "./demo.mp4", caption: "Demo" }])
  */
-export function resolveMedia(
-  collection: "projects" | "work",
-  slug: string,
-  items: { src: string; caption: string }[]
-): Slide[] {
+export function resolveMedia(collection: "projects", slug: string, items: { src: string; caption: string }[]): Slide[] {
   return items.map(({ src, caption }) => {
     const type = VIDEO_EXTENSION.test(src) ? "video" : "image";
     if (!src.startsWith("./")) return remoteSlide(type, src, caption);
@@ -140,7 +137,7 @@ export function resolveMedia(
 // ---------------------------------------------------------------------------
 
 // Every SVG stored next to a project's or case study's index.md, for `svg: ./icon.svg` parts.
-const localSvgs = import.meta.glob<string>("/src/content/{projects,work}/*/*.svg", {
+const localSvgs = import.meta.glob<string>("/src/content/projects/*/*.svg", {
   eager: true,
   query: "?raw",
   import: "default",
@@ -152,7 +149,7 @@ const localSvgs = import.meta.glob<string>("/src/content/{projects,work}/*/*.svg
  *
  * @example entrySvgs("projects", "barkreels")["./icon.svg"]
  */
-export function entrySvgs(collection: "projects" | "work", slug: string): Record<string, string> {
+export function entrySvgs(collection: "projects", slug: string): Record<string, string> {
   const folder = `/src/content/${collection}/${slug}/`;
   return Object.fromEntries(
     Object.entries(localSvgs)
@@ -166,10 +163,10 @@ export function entrySvgs(collection: "projects" | "work", slug: string): Record
  * src/data/shapes.ts or one written out in full. SVG files are looked up next to the entry's
  * index.md. Returns null without a shape; a bad shape fails the build, naming the entry.
  *
- * @example resolveScene("work", "monorepo-release", "stack")
+ * @example resolveScene("projects", "onenote-mcp", "agents")
  */
 export function resolveScene(
-  collection: "projects" | "work",
+  collection: "projects",
   slug: string,
   shape: ShapeName | ShapeInput | undefined
 ): CompiledScene | null {
@@ -192,12 +189,6 @@ export function resolveScene(
 // Home hero
 // ---------------------------------------------------------------------------
 
-/** HTML-escapes text, then turns **bold** into <strong>. That is the only formatting a headline needs. */
-function headlineHtml(text: string): string {
-  const escaped = text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-  return escaped.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-}
-
 /**
  * The home page hero from src/content/hero.md: the compiled scene, and one headline (as
  * HTML) per shape, in the same order.
@@ -217,7 +208,7 @@ export async function getHero(): Promise<{ scene: CompiledScene; headlines: stri
         return label ? { ...input, label } : input;
       })
     );
-    return { scene, headlines: moments.map(({ text }) => headlineHtml(text ?? profile.headline)) };
+    return { scene, headlines: moments.map(({ text }) => richText(text ?? profile.headline)) };
   } catch (error) {
     throw new Error(`[portfolio] A shape in src/content/hero.md is not valid: ${(error as Error).message}`);
   }

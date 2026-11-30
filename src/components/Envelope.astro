@@ -1,7 +1,7 @@
 ---
 /**
  * v1's envelope resume: click the sticker and the flap opens, the letter slides out,
- * and the letter links to the PDF and the web version. The close button (or Escape) tucks
+ * and the letter links to the resume PDF (`site.resume.url`; inactive while that is null). The close button (or Escape) tucks
  * the letter back in. Shakes gently until first opened.
  *
  * @example <Envelope />
@@ -30,12 +30,15 @@ const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
       <span>{profile.title}</span>
     </div>
     <div class="letter-actions">
-      <a href={profile.resumePdf} download tabindex="-1">Download PDF</a>
       {
-        site.resume.page && (
-          <a href="/resume" tabindex="-1">
-            Read online
+        site.resume.url ? (
+          <a href={site.resume.url} tabindex="-1">
+            Download PDF
           </a>
+        ) : (
+          <span class="soon" aria-disabled="true" title="Coming soon">
+            Download PDF
+          </span>
         )
       }
     </div>
@@ -229,7 +232,7 @@ const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
     opacity: 1;
   }
 
-  .letter-actions a {
+  .letter-actions :is(a, .soon) {
     display: inline-flex;
     align-items: center;
     min-height: 1.75rem;
@@ -303,5 +306,11 @@ const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
     7.1% {
       transform: translate(0, 0);
     }
+  }
+
+  /* No resume link yet (site.resume.url): the button shows, faded, and does nothing. */
+  .letter-actions .soon {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 </style>

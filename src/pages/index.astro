@@ -1,11 +1,9 @@
 ---
 /**
- * Home: the 3D hero and the contact band. Every other area (about with certifications, work,
+ * Home: the 3D hero and the contact band. Every other area (about with certifications,
  * projects, GitHub, writing) can also appear here as a section, when its `home` switch is on
  * in src/data/site.ts; by default they live on their own pages.
  */
-import { getCollection } from "astro:content";
-
 import About from "@/components/About.astro";
 import ArticleCards from "@/components/ArticleCards.astro";
 import ContactBand from "@/components/ContactBand.astro";
@@ -13,14 +11,12 @@ import GithubActivity from "@/components/github/GithubActivity.astro";
 import Hero from "@/components/Hero.astro";
 import Marquee from "@/components/Marquee.astro";
 import ProjectRows from "@/components/ProjectRows.astro";
-import WorkList from "@/components/WorkList.astro";
 import { marqueeSkills } from "@/data/profile";
 import { shows, site } from "@/data/site";
 import Base from "@/layouts/Base.astro";
 import { getArticles, getHero, getProjects } from "@/lib/portfolio";
 
 const hero = await getHero();
-const studies = await getCollection("work");
 const projects = await getProjects();
 const featured = projects.filter((project) => project.featured);
 const articles = getArticles().slice(0, 3);
@@ -35,20 +31,6 @@ const articles = getArticles().slice(0, 3);
         <About />
         <Marquee items={marqueeSkills} />
       </>
-    )
-  }
-
-  {
-    shows("work", "home") && (
-      <section id="work" class="section wrap" aria-labelledby="work-title">
-        <div class="section-head" data-reveal>
-          <h2 id="work-title" class="section-title">
-            Selected work
-          </h2>
-          <p class="section-lede">Production systems, and what changed because of them.</p>
-        </div>
-        <WorkList studies={studies} />
-      </section>
     )
   }
 

@@ -1,11 +1,10 @@
 /**
- * Scaffolds a new project or case study folder with a commented index.md to fill in.
+ * Scaffolds a new project folder with a commented index.md to fill in.
  * Projects are pre-filled from GitHub (description, topics, languages, homepage).
  *
  * @example
  *   npm run new -- project my-repo             # pre-filled from github.com/singhAmandeep007/my-repo
  *   npm run new -- project my-app --no-repo    # not on GitHub
- *   npm run new -- work release-pipeline
  */
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -38,7 +37,7 @@ const toTitle = (name: string) =>
     .trim();
 
 /** Next free `order` value in a collection, so new entries land at the end. */
-async function nextOrder(collection: "projects" | "work", step: number): Promise<number> {
+async function nextOrder(collection: "projects", step: number): Promise<number> {
   const folders = await readdir(resolve(CONTENT, collection)).catch(() => []);
   let max = 0;
   for (const folder of folders) {
@@ -110,33 +109,16 @@ async function newProject(name: string, withRepo: boolean) {
   );
 }
 
-async function newWork(name: string) {
-  const slug = toSlug(name);
-  const dir = resolve(CONTENT, "work", slug);
-  if (existsSync(dir)) throw new Error(`src/content/work/${slug} already exists.`);
-
-  const content = await render("work.md", {
-    title: yaml(toTitle(name)),
-    order: String(await nextOrder("work", 1)),
-  });
-
-  await mkdir(dir, { recursive: true });
-  await writeFile(resolve(dir, "index.md"), content);
-  console.log(`Created src/content/work/${slug}/index.md`);
-  console.log(`Next: fill in the fields and sections, then \`npm run dev\` and open /work/${slug}.`);
-}
-
 // ---------------------------------------------------------------------------
 // Runner
 // ---------------------------------------------------------------------------
 
 const [kind, name, ...flags] = process.argv.slice(2);
-const usage = "Usage: npm run new -- project <repo> [--no-repo]  |  npm run new -- work <slug>";
+const usage = "Usage: npm run new -- project <repo> [--no-repo]";
 
 try {
   if (!name) throw new Error(usage);
   if (kind === "project") await newProject(name, !flags.includes("--no-repo"));
-  else if (kind === "work") await newWork(name);
   else throw new Error(usage);
 } catch (error) {
   console.error((error as Error).message);

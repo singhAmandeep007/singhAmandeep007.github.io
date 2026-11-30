@@ -30,7 +30,7 @@ function toYaml(shape: ShapeInput): string {
 type Preset = { name: string; source: string; files: Record<string, string> };
 
 const presets: Preset[] = Object.entries(shapes).map(([name, shape]) => ({ name, source: toYaml(shape), files: {} }));
-for (const collection of ["work", "projects"] as const)
+for (const collection of ["projects"] as const)
   for (const entry of await getCollection(collection)) {
     const shape = entry.data.shape;
     if (shape && typeof shape !== "string")
