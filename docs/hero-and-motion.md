@@ -40,7 +40,7 @@ The small cue under the scene (`.morph-cue` in `Hero.astro`) names the current s
 
 The headline under the name changes with each morph.
 All headlines are in the page, stacked in one grid cell, so the hero is as tall as the longest one and never jumps; the active one fades in as the morph starts (`onShape` in `Hero.astro`).
-Only the first is exposed to screen readers and search engines, and it is the one shown with Animations off or on narrow screens, where the scene does not morph.
+Only the first is exposed to screen readers and search engines, and it is the one shown with Animations off, where the scene does not morph.
 
 A page with a single shape (a project or case study) does not morph; a click there only sends the ripple.
 
@@ -89,13 +89,17 @@ The glyphs (`GLYPHS`: a hexagon, a ring and `* + < > #`) are drawn once into a t
 
 On the home page:
 
-| Width            | Position                                                                         | Morphing, ghosts, reflection |
-| ---------------- | -------------------------------------------------------------------------------- | ---------------------------- |
-| Wider than 900px | Right of the hero text                                                           | Yes                          |
-| 900px or less    | Behind the hero text, large and partly off the right edge, dimmed to 45% opacity | No, it stays on the mark     |
+| Width            | Position                                                     | Morphing | Ghosts | Reflection |
+| ---------------- | ------------------------------------------------------------ | -------- | ------ | ---------- |
+| Wider than 900px | Right of the hero text                                       | Yes      | Yes    | Yes        |
+| 900px or less    | On a stage under the headline, with the shape's name beneath | Yes      | No     | Yes        |
 
-The position and size come from `offset` and `scale` in `resize()`.
-The dimming is the `max-width: 900px` rule on `.signal-field` in `src/layouts/Base.astro`.
+On wide screens the position and size come from `offset` and `scale` in `resize()`.
+On narrow screens `Hero.astro` passes its `.stage` element as the `stage` option, and the shape is fitted to it: centred 40% of the way down (`STAGE_CENTER`) and filling 80% of its shorter side (`STAGE_FILL`), with the rest below for the reflection.
+So each headline sits right above its shape, and a tap on the stage morphs to the next one; taps on the text around it do not.
+The hero text does not drift with the parallax there, so it stays aligned with the stage.
+
+Morphs start on a `click`, not a `pointerdown`, because on touch screens a pointerdown also starts every scroll.
 
 On a project or case study page the scene is fitted to an element instead: `mountSignalField` takes an `anchor`, centres the shape on it and sizes it to the anchor's shorter side (`ANCHOR_FILL`).
 `src/components/SceneAnchor.astro` is that element.

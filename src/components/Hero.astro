@@ -1,7 +1,8 @@
 ---
 /**
  * Home hero, keeping v1's voice ("Hi there!", the waving hand, `<Amandeep Singh />`)
- * beside the 3D scene (behind the text on narrow screens). Text is plain HTML at first
+ * beside the 3D scene; on narrow screens the scene sits on a stage under the headline, so
+ * each headline stays next to its shape. Text is plain HTML at first
  * paint; the WebGL scene surfaces afterwards. Without WebGL2 or scripts there is no
  * scene, and the text stands on its own.
  * The small cue under the scene names the current shape; a click on the scene morphs it.
@@ -48,6 +49,9 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
         ))
       }
     </p>
+    <div class="stage no-print" aria-hidden="true" data-stage>
+      <p class="stage-label" data-morph-label>&lt;A /&gt;</p>
+    </div>
     <p class="intro">{profile.intro}</p>
     <div class="actions">
       {
@@ -84,16 +88,17 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
 
   // Start the 3D scene after first paint. With animations off it draws one still frame.
   const cue = document.querySelector<HTMLElement>("[data-morph-cue]");
-  const label = cue?.querySelector<HTMLElement>("[data-morph-label]");
+  // The cue under the scene (wide screens) and the label on the stage (narrow screens).
+  const labels = [...document.querySelectorAll<HTMLElement>("[data-morph-label]")];
   const lines = [...document.querySelectorAll<HTMLElement>("[data-headline] .line")];
 
   /** Shows the label and headline of the shape the scene is on, or heading to. */
   const onShape = (shape: { label: string }, index: number) => {
-    if (label) label.textContent = shape.label;
+    for (const label of labels) label.textContent = shape.label;
     lines.forEach((line, i) => line.classList.toggle("is-active", i === index));
   };
 
-  void startScene({ onShape }).then((field) => {
+  void startScene({ onShape, stage: document.querySelector("[data-stage]") }).then((field) => {
     if (!field || !cue) return;
     // The cue only makes sense while the scene can morph.
     const showCue = (on: boolean) => (cue.hidden = !(field.animates && on));
@@ -297,10 +302,45 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
   }
 
   /* Narrow screens: the mark moves behind the text (signal-field.ts matches the position). */
+  /* The stage only exists on narrow screens; wide ones show the scene beside the text. */
+  .stage {
+    display: none;
+  }
+
+  /* Narrow screens: the shape sits on a stage under the headline (signal-field.ts fits it
+     there), with its name below and room for the reflection. */
   @media (max-width: 900px) {
     .hero {
       min-height: calc(100svh - 4.25rem);
+      padding-block: 2rem 3rem;
       overflow: hidden;
+    }
+
+    /* The stage must stay where the scene is drawn, so the text does not drift on scroll here. */
+    .inner {
+      animation: none !important;
+    }
+
+    .stage {
+      position: relative;
+      display: block;
+      justify-self: stretch;
+      height: clamp(17rem, 62vw + 2rem, 28rem);
+      margin-block: -0.25rem 0.25rem;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .stage-label {
+      position: absolute;
+      inset: auto 0 0;
+      margin: 0;
+      color: var(--accent-text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+      pointer-events: none;
     }
 
     .scroll-cue,

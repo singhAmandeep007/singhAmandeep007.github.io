@@ -21,7 +21,7 @@ import type { SignalField, SignalFieldOptions } from "@/scripts/signal-field";
  * @example const field = await startScene({ onShape: (shape) => (label.textContent = shape.label) });
  */
 export async function startScene(
-  options: Pick<SignalFieldOptions, "anchor" | "onShape"> = {}
+  options: Pick<SignalFieldOptions, "anchor" | "stage" | "onShape"> = {}
 ): Promise<SignalField | null> {
   const canvas = document.querySelector<HTMLCanvasElement>("[data-signal-field]");
   const data = document.querySelector("[data-scene]")?.textContent;

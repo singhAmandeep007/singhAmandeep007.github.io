@@ -151,9 +151,10 @@ const schemes = Object.fromEntries(themes.map((theme) => [theme.id, theme.scheme
     position: absolute;
   }
 
-  /* Narrow screens draw the mark behind the hero text, so it steps back. */
+  /* Narrow screens draw a detail page's shape behind its title, so it steps back. The home
+     page has a stage for its shape instead (Hero.astro), so it stays at full strength. */
   @media (max-width: 900px) {
-    :global(html.field-ready) .signal-field {
+    :global(html.field-ready:not(:has([data-stage]))) .signal-field {
       opacity: 0.45;
     }
   }

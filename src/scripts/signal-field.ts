@@ -56,6 +56,13 @@ const TONE_SPLIT = [0.5, 0.86];
 
 /** Share of the viewport height a full-size shape (1.6 tall, like the mark) covers at scale 1. */
 const UNIT_HEIGHT = (1.6 * FOCAL) / CAMERA / 2;
+/**
+ * On narrow screens the home page fits the scene to a stage under the headline (`stage`
+ * option): the shape is centred this far down the stage and fills this share of its shorter
+ * side, leaving the rest below for its reflection.
+ */
+const STAGE_CENTER = 0.4;
+const STAGE_FILL = 0.8;
 /** Share of an anchor's shorter side that a full-size shape fills. */
 const ANCHOR_FILL = 0.9;
 /** Space between a shape's lowest point and the glass floor under it, in scene units. */
@@ -351,6 +358,11 @@ export type SignalFieldOptions = {
    * Without one the scene uses the home page layout, right of the hero text.
    */
   anchor?: Element | null;
+  /**
+   * On narrow screens (900px and less), an element to fit the scene into instead of the home
+   * layout, with room below the shape for its reflection. Taps on it morph the shape.
+   */
+  stage?: Element | null;
   /** Called with the shape a morph is heading to and its index, and once at start with the first one. */
   onShape?: (shape: SceneShape, index: number) => void;
 };
@@ -371,6 +383,7 @@ export async function mountSignalField(
   const gl: WebGL2RenderingContext = context;
 
   const anchor = options.anchor ?? null;
+  const stage = options.stage ?? null;
   const stay = settings.scroll.mode === "stay";
   const isSmall = window.matchMedia("(max-width: 720px)").matches;
   const narrow = window.matchMedia("(max-width: 900px)");
@@ -527,7 +540,8 @@ export async function mountSignalField(
     cell: 10,
     reach: 0, // how far the reflection reaches below the glass floor, in device pixels
     span: 1, // scroll distance after which the scene is out of view
-    wide: true,
+    reflect: true, // whether the glass floor shows a reflection
+    framed: false, // fitted to an element (detail page anchor, mobile stage) rather than the home layout
   };
   let colors = { tones: new Float32Array(9), ghost: [0.5, 0.5, 0.5] as Rgb, halo: [1, 1, 1] as Rgb, light: false };
 
@@ -643,10 +657,10 @@ export async function mountSignalField(
     gl.uniform2fv(u.uSplit, TONE_SPLIT);
     gl.uniform3fv(u.uGhost, colors.ghost);
     // The glass floor passes just under the shape's lowest point, projected to the screen. It
-    // only exists beside the text; behind it (narrow screens) it would be noise.
+    // only exists where the shape has room below it: beside the text, or on the mobile stage.
     const base = bases[morph.from] + (bases[morph.to] - bases[morph.from]) * (morph.from === morph.to ? 1 : morphed);
     const floorNdc = view.offset[1] + ((base - FLOOR_GAP) * view.scale * FOCAL) / CAMERA;
-    const reflection = view.wide ? Math.min(1.2, look.reflect * settings.glass.reflection) : 0;
+    const reflection = view.reflect ? Math.min(1.2, look.reflect * settings.glass.reflection) : 0;
     gl.uniform3f(u.uFloor, (floorNdc * 0.5 + 0.5) * view.height, reflection, view.reach);
     gl.uniform1f(u.uMotion, motion ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -688,27 +702,32 @@ export async function mountSignalField(
     // The shape pass runs at a third of the resolution (a quarter on phones); the glyph grid
     // hides the difference.
     // An anchored scene is smaller on screen, so it gets a finer buffer.
-    const divisor = isSmall ? 4 : anchor ? 2 : 3;
+    const staged = !anchor && narrow.matches && stage !== null;
+    const fitted = anchor ?? (staged ? stage : null);
+    const divisor = isSmall ? 4 : fitted ? 2 : 3;
     shapeSize = [Math.max(1, Math.round(canvas.width / divisor)), Math.max(1, Math.round(canvas.height / divisor))];
     gl.bindTexture(gl.TEXTURE_2D, shapeTexture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, shapeSize[0], shapeSize[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shapeTexture, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    // Wide screens: the shape sits right of the text. Narrow screens: it sits behind the text,
-    // large and partly off the right edge, dimmed by CSS (see Base.astro).
+    // Wide screens: the shape sits right of the text. Narrow screens: on the stage under the
+    // headline, or (with no stage) behind the text, large and dimmed by CSS (see Base.astro).
     const wide = w > 900;
     let offset = wide ? [0.53, -0.02] : [0.5, 0.06];
     let scale = (wide ? 0.86 : 0.92) * settings.size.home;
     // In "stay" mode the loop can stop once the whole canvas has scrolled off.
     let span = stay ? h : h * settings.scroll.distance;
-    if (anchor) {
-      // Fit the scene to the anchor: centred on it, a full-size shape filling most of its
-      // shorter side. The anchor's place at the top of the page counts, not where it is now.
-      const box = anchor.getBoundingClientRect();
+    if (fitted) {
+      // Fit the scene to the element: a full-size shape filling most of its shorter side.
+      // The element's place at the top of the page counts, not where it is now.
+      const box = fitted.getBoundingClientRect();
       const top = box.top + window.scrollY;
-      offset = [((box.left + box.width / 2) / w) * 2 - 1, 1 - ((top + box.height / 2) / h) * 2];
-      scale = (ANCHOR_FILL * settings.size.page * Math.min(box.width, box.height)) / (h * UNIT_HEIGHT);
+      const [center, fill, size] = staged
+        ? [STAGE_CENTER, STAGE_FILL, settings.size.home]
+        : [0.5, ANCHOR_FILL, settings.size.page];
+      offset = [((box.left + box.width / 2) / w) * 2 - 1, 1 - ((top + box.height * center) / h) * 2];
+      scale = (fill * size * Math.min(box.width, box.height)) / (h * UNIT_HEIGHT);
       if (!stay) span = Math.max(1, (top + box.height) * settings.scroll.distance);
     }
     view = {
@@ -717,16 +736,12 @@ export async function mountSignalField(
       aspect: w / h,
       offset,
       scale,
-      cell: (isSmall ? settings.cell.phone : anchor ? settings.cell.page : settings.cell.home) * dpr,
+      cell: (isSmall ? settings.cell.phone : fitted ? settings.cell.page : settings.cell.home) * dpr,
       reach: 0.48 * settings.glass.depth * scale * UNIT_HEIGHT * canvas.height,
       span,
-      wide,
+      reflect: wide || staged,
+      framed: fitted !== null,
     };
-    // Resized down to a narrow layout mid-cycle: go back to the first shape.
-    if (!wide && morph.to !== 0) {
-      morph.from = morph.to = 0;
-      options.onShape?.(scene.shapes[0], 0);
-    }
     if (!motion) draw(performance.now());
   };
 
@@ -736,8 +751,7 @@ export async function mountSignalField(
 
   /** Starts a morph to the next shape; `origin` (device pixels) also sends a ripple from there. */
   const advance = (now: number, origin?: { x: number; y: number }) => {
-    // Narrow screens keep the first shape: there the scene is a backdrop behind the text.
-    if (!motion || narrow.matches) return;
+    if (!motion) return;
     if (origin) Object.assign(ripple, origin, { start: now });
     morph.rested = now;
     if (scene.shapes.length < 2) return; // nothing to morph to; the click still ripples
@@ -764,7 +778,7 @@ export async function mountSignalField(
       }
     }
     pace.last = now;
-    const wantGhosts = look.ghosts && !lite && pace.smooth > 0 && !isSmall && !anchor;
+    const wantGhosts = look.ghosts && !lite && pace.smooth > 0 && !isSmall && !view.framed;
     extras.ghosts += ((wantGhosts ? 1 : 0) - extras.ghosts) * 0.035;
     extras.shadow += ((lite ? 0 : 1) - extras.shadow) * 0.035;
     progress += (targetProgress - progress) * 0.08;
@@ -795,7 +809,7 @@ export async function mountSignalField(
   const inPage = () => stay || !motion;
   const placeCanvas = () => canvas.classList.toggle("in-page", inPage());
   /** A pointer position in the canvas's device pixels, y up, wherever the canvas is. */
-  const toCanvas = (event: PointerEvent) => ({
+  const toCanvas = (event: MouseEvent) => ({
     x: event.clientX * dpr,
     y: canvas.height - (event.clientY + (inPage() ? window.scrollY : 0)) * dpr,
   });
@@ -814,11 +828,14 @@ export async function mountSignalField(
   const onPointerLeave = () => {
     mouse.x = mouse.y = -1e5;
   };
-  const onPointerDown = (event: PointerEvent) => {
+  // A click, not a pointerdown: on touch screens a pointerdown also starts every scroll.
+  const onClick = (event: MouseEvent) => {
     if (window.scrollY > view.span * 0.6) return;
+    const target = event.target as Element | null;
     // Links, buttons, form controls and the settings panel keep their own meaning.
-    if ((event.target as Element | null)?.closest?.("a, button, input, select, textarea, summary, label, [popover]"))
-      return;
+    if (target?.closest?.("a, button, input, select, textarea, summary, label, [popover]")) return;
+    // On the mobile stage only taps on the shape morph it, not taps on the text around it.
+    if (narrow.matches && stage && !anchor && !stage.contains(target)) return;
     advance(performance.now(), toCanvas(event));
   };
   const onVisibility = () => {
@@ -869,12 +886,13 @@ export async function mountSignalField(
   const themeObserver = new MutationObserver(applyTheme);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   // The anchor can change size without the window doing so (fonts loading, a layout breakpoint).
-  const anchorObserver = anchor ? new ResizeObserver(() => resize()) : null;
-  if (anchor) anchorObserver?.observe(anchor);
+  const fitTarget = anchor ?? stage;
+  const anchorObserver = fitTarget ? new ResizeObserver(() => resize()) : null;
+  if (fitTarget) anchorObserver?.observe(fitTarget);
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("pointermove", onPointer, { passive: true });
-  window.addEventListener("pointerdown", onPointerDown, { passive: true });
+  window.addEventListener("click", onClick);
   document.documentElement.addEventListener("pointerleave", onPointerLeave);
   document.addEventListener("visibilitychange", onVisibility);
 
@@ -899,7 +917,7 @@ export async function mountSignalField(
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("click", onClick);
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     },
