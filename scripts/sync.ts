@@ -1,8 +1,8 @@
 /**
  * Pulls portfolio data from GitHub, dev.to and Credly into `src/data/synced/*.json`.
  *
- * Runs on demand only (locally or from the "Sync content" GitHub Action), so builds never
- * depend on third-party APIs and every data change shows up as a reviewable diff.
+ * Runs locally or from the "Sync content" GitHub Action (weekly, or on demand), never during a
+ * build, so builds never depend on third-party APIs and every data change is a reviewable diff.
  * The GitHub token (see scripts/github.ts) never reaches the browser.
  *
  * @example

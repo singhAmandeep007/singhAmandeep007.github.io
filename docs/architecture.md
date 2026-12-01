@@ -11,7 +11,7 @@ How the site is put together: what renders where, how data flows into pages, and
   Content lives in `src/content/` and `src/data/`.
   Pages, `llms.txt`, JSON-LD, Open Graph images and the private resume all read from it.
 - **No third-party calls at build or run time.**
-  GitHub, dev.to and Credly data is synced on demand into `src/data/synced/` and committed.
+  GitHub, dev.to and Credly data is synced weekly (or on demand) into `src/data/synced/` and committed.
   No API tokens reach the browser, and there are no trackers.
 - **Fast first.**
   All CSS is inlined, images are sized and lazy, and decorative scripts start only after the page has painted.
@@ -87,7 +87,7 @@ public/
   logos/                 Tech logo SVGs
 .github/workflows/
   static.yml             Build and deploy to GitHub Pages
-  sync.yml               Manual sync, PDF, commit and deploy
+  sync.yml               Weekly or manual sync, commit and deploy
 docs/                    This documentation
 ```
 

@@ -1,5 +1,5 @@
 # Builds the Astro site and deploys it to GitHub Pages.
-# Runs on every push to master, on demand, and as the last step of "Sync content".
+# Runs on every push to master, on demand, and after "Sync content" commits new data.
 # No secrets: all third-party data is committed under src/data/synced by the sync step.
 name: Deploy to Pages
 

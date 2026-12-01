@@ -41,7 +41,7 @@ See [Shapes](shapes.md).
 | `devto`  | `devto.json`  | Published articles                                                                                                                 |
 | `credly` | `credly.json` | Badges and the profile link                                                                                                        |
 
-Sync is manual on purpose: nothing changes unless you ask, builds never depend on third-party APIs, and every change shows up as a reviewable diff.
+Sync runs weekly and on demand, never during a build: builds never depend on third-party APIs, and every change shows up as a commit you can review.
 A file is only rewritten when its data actually changed.
 
 ### Locally
@@ -57,11 +57,14 @@ dev.to and Credly need no token.
 
 ### From GitHub
 
-Actions, then **Sync content**, then **Run workflow** (`.github/workflows/sync.yml`).
-Optionally list sources, space-separated; blank syncs everything.
-The workflow syncs, commits whatever changed as `chore(content): sync portfolio data`, and then deploys.
+`.github/workflows/sync.yml` runs every Monday at 03:30 UTC (09:00 IST) on `master`.
+It syncs everything, commits whatever changed as `chore(content): sync portfolio data`, and deploys; a week with no changes commits and deploys nothing.
 
-Run it after you publish a post, earn a certification, or change a repository you feature.
+To get a change live sooner, for example right after you publish a post: Actions, then **Sync content**, then **Run workflow**.
+Optionally list sources, space-separated; blank syncs everything.
+A manual run always deploys.
+
+GitHub pauses scheduled workflows in a repository with no activity for 60 days; re-enable it from the Actions tab if that happens.
 
 ## Resume PDF
 
