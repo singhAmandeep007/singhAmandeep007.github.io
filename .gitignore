@@ -23,19 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 
-# testing
-/coverage
-
-# temp
-*vitest-temp*
-stories
-
 # reports
 /reports
 
-*storybook.log
-
-*.todo
 # astro
 .astro
 

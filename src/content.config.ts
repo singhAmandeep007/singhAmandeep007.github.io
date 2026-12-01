@@ -1,5 +1,5 @@
 /**
- * Content collections: one folder per project and per case study, with its media alongside.
+ * Content collections: one folder per project, with its media alongside, plus the hero moments.
  *
  *   src/content/projects/<slug>/index.md   (+ screenshots and videos in the same folder)
  *   src/content/hero.md                    (the home page's shapes and the headline for each)

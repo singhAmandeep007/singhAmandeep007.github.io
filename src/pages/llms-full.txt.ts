@@ -1,4 +1,4 @@
-/** Serves /llms-full.txt: /llms.txt plus the full text of every case study. */
+/** Serves /llms-full.txt: /llms.txt plus every project's highlights, numbers and stack. */
 import type { APIRoute } from "astro";
 
 import { buildLlmsText } from "@/lib/llms";

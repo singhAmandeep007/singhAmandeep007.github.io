@@ -1,6 +1,6 @@
 /**
  * Named shapes for the glyph scene. The home page uses them by name in src/content/hero.md;
- * a project or case study can too (`shape: stack`), or define its own in frontmatter.
+ * a project can too (`shape: stack`), or define its own in frontmatter.
  *
  * The format is described in src/lib/shapes/schema.ts and docs/shapes.md. Try changes live
  * at /dev/shapes while `npm run dev` is running.

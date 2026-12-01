@@ -223,7 +223,7 @@ function primitive(part: ShapePart, context: Context): string {
 }
 
 function readLocalSvg(path: string, context: Context): string {
-  if (!context.readSvg) throw new Error(`"svg: ${path}" names a file, which only works in a project or case study.`);
+  if (!context.readSvg) throw new Error(`"svg: ${path}" names a file, which only works in a project's frontmatter.`);
   return context.readSvg(path);
 }
 

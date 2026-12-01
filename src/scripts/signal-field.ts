@@ -1,7 +1,7 @@
 /**
  * The glyph scene: a lit 3D object drawn through a hex grid of glyphs, in three tones (shade,
  * mid, highlight). It draws whatever shapes it is given as a compiled scene (see
- * src/lib/shapes/compile.ts): the home page cycles through those in src/content/hero.md, a project or case study
+ * src/lib/shapes/compile.ts): the home page cycles through those in src/content/hero.md, a project
  * page shows its own. With several shapes, a click or a pause of a few seconds morphs to the
  * next one.
  *

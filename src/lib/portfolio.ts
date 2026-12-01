@@ -74,7 +74,7 @@ export type Badge = (typeof credly.badges)[number];
 
 const VIDEO_EXTENSION = /\.(mp4|webm|mov|m4v)(\?|$)/i;
 
-// Every image and video stored next to a project's or case study's index.md.
+// Every image and video stored next to a project's index.md.
 const localImages = import.meta.glob<{ default: ImageMetadata }>(
   "/src/content/projects/*/*.{png,jpg,jpeg,webp,avif,gif}",
   { eager: true }
@@ -136,7 +136,7 @@ export function resolveMedia(collection: "projects", slug: string, items: { src:
 // Shapes
 // ---------------------------------------------------------------------------
 
-// Every SVG stored next to a project's or case study's index.md, for `svg: ./icon.svg` parts.
+// Every SVG stored next to a project's index.md, for `svg: ./icon.svg` parts.
 const localSvgs = import.meta.glob<string>("/src/content/projects/*/*.svg", {
   eager: true,
   query: "?raw",
