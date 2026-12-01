@@ -1,7 +1,8 @@
 ---
 /**
- * Shell for project pages: headline metrics, an optional
- * 3D shape beside the title, an optional media slider, the Markdown body beside a sticky side panel, a "next" link and the contact band.
+ * Shell for project pages: headline metrics and an optional 3D shape beside the title, then a
+ * two-column grid with the media slider and the body on the left and a sticky facts panel on the
+ * right, a "next" link and the contact band. Each `<section>` in the aside slot is one fact cell.
  *
  * @example
  *   <DetailLayout title="…" lede="…" metrics={[…]} media={slides} next={{ href, title, label }}>
@@ -29,6 +30,8 @@ type Props = {
 };
 
 const { title, lede, kicker, ogImage, schema, metrics, media = [], scene, next } = Astro.props;
+// Rendered up front so an empty body (no highlights, no write-up) leaves no empty row.
+const body = (await Astro.slots.render("default")).trim();
 ---
 
 <Page title={title} lede={lede} kicker={kicker} ogImage={ogImage} schema={schema} scene={scene}>
@@ -45,21 +48,18 @@ const { title, lede, kicker, ogImage, schema, metrics, media = [], scene, next }
     )
   }
 
-  {
-    media.length > 0 && (
-      <div class="media">
-        <MediaSlider title={title} slides={media} priority />
-      </div>
-    )
-  }
-
-  <div class="layout">
-    <article class="prose">
-      <slot />
-    </article>
-    <aside class="aside">
+  <div class:list={["layout", { "has-media": media.length > 0, "facts-only": media.length === 0 && !body }]}>
+    {
+      media.length > 0 && (
+        <div class="media">
+          <MediaSlider title={title} slides={media} priority />
+        </div>
+      )
+    }
+    <aside class="facts">
       <slot name="aside" />
     </aside>
+    {body && <article class="prose" set:html={body} />}
   </div>
 
   <a class="next" href={next.href}>
@@ -93,46 +93,72 @@ const { title, lede, kicker, ogImage, schema, metrics, media = [], scene, next }
     font-size: var(--step--1);
   }
 
-  .media {
-    max-width: 60rem;
-    margin-bottom: 3rem;
-  }
-
+  /* Main column (media, then body) beside a facts panel that spans both rows. */
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 16rem;
-    gap: 4rem;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "body facts"
+      "body facts";
+    gap: 3rem 4rem;
+    align-items: start;
     padding-top: 2rem;
   }
 
-  .aside {
-    display: grid;
-    align-content: start;
-    gap: 0.75rem;
-    position: sticky;
-    top: 6rem;
+  .layout.has-media {
+    grid-template-areas:
+      "media facts"
+      "body facts";
   }
 
-  /* Aside content comes from each page's slot, so these selectors reach into it. */
-  .aside :global(h2) {
-    margin-top: 1rem;
+  .media {
+    grid-area: media;
+  }
+
+  .prose {
+    grid-area: body;
+  }
+
+  .prose > :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .facts {
+    grid-area: facts;
+    display: grid;
+    position: sticky;
+    top: 6rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--bg) 80%, transparent);
+  }
+
+  /* Each fact is one cell; aside content comes from each page's slot, so these reach into it. */
+  .facts :global(section) {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .facts :global(section + section) {
+    border-top: 1px solid var(--border);
+  }
+
+  .facts :global(h2) {
+    margin: 0;
     color: var(--muted);
     font-size: var(--step--1);
     font-weight: 500;
   }
 
-  .aside :global(ul) {
+  .facts :global(ul) {
     display: grid;
     gap: 0.4rem;
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  .aside :global(.note) {
-    margin-top: 1.5rem;
-    color: var(--muted);
-    font-size: var(--step--1);
   }
 
   .next {
@@ -155,13 +181,54 @@ const { title, lede, kicker, ogImage, schema, metrics, media = [], scene, next }
     color: var(--accent-text);
   }
 
+  /* With no media and no body the facts are the whole page, so they spread out as a row of cells. */
+  .layout.facts-only {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "facts";
+  }
+
+  /* Cells sit side by side, so every cell gets a top and left rule and the panel clips the outer ones. */
+  .facts-only .facts {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    overflow: hidden;
+  }
+
+  .facts-only .facts :global(section) {
+    margin: -1px 0 0 -1px;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+  }
+
+  /* One column: media, then the facts as a grid of cells, then the body. */
   @media (max-width: 900px) {
-    .layout {
-      grid-template-columns: 1fr;
+    .layout,
+    .layout.has-media {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas: "media" "facts" "body";
+      gap: 2rem;
     }
 
-    .aside {
+    .layout:not(.has-media) {
+      grid-template-areas: "facts" "body";
+    }
+
+    .layout.facts-only {
+      grid-template-areas: "facts";
+    }
+
+    .facts {
       position: static;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      overflow: hidden;
+    }
+
+    .facts :global(section) {
+      margin: -1px 0 0 -1px;
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
     }
   }
 </style>

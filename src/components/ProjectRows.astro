@@ -12,6 +12,7 @@ import MediaSlider from "@/components/MediaSlider.astro";
 import { site } from "@/data/site";
 import { logoFor } from "@/data/techLogos";
 import type { Project } from "@/lib/portfolio";
+import { richText } from "@/lib/richText";
 
 type Props = { projects: Project[]; priority?: boolean };
 const { projects, priority = false } = Astro.props;
@@ -49,7 +50,7 @@ const Title = site.projects.page ? "a" : "span";
             {project.highlights.length > 0 && (
               <ul class="highlights">
                 {project.highlights.map((item) => (
-                  <li>{item}</li>
+                  <li set:html={richText(item)} />
                 ))}
               </ul>
             )}

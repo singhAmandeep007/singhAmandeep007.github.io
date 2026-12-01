@@ -201,7 +201,7 @@ After changing anything that appears on the resume, run `npm run resume:pdf` and
 
 ## Rich text
 
-Content strings (the hero headlines in `src/content/hero.md`, and `intro` and `about` in `src/data/profile.ts`) take Markdown's inline syntax:
+Content strings (the hero headlines in `src/content/hero.md`, `intro` and `about` in `src/data/profile.ts`, and project `highlights`) take Markdown's inline syntax:
 
 | Write                                       | Get                                  |
 | ------------------------------------------- | ------------------------------------ |
@@ -254,7 +254,7 @@ Every other colour is derived from those, so a new theme only needs those three,
 
 ## Synced data
 
-GitHub, dev.to and Credly data is pulled on demand, never on a schedule and never at build time.
+GitHub, dev.to and Credly data is pulled once a week by a GitHub Action, or whenever you run the sync, never at build time.
 See [Operations: syncing data](operations.md#syncing-data).
 
 What each source drives:

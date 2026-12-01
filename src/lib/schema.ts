@@ -61,8 +61,12 @@ export function personGraph() {
   };
 }
 
-/** Extra node for a case study page, authored by the person above. */
-export function caseStudyNode(input: { title: string; summary: string; url: string; keywords: string[] }) {
+/**
+ * Extra node for a project page, authored by the person above.
+ *
+ * @example projectNode({ title: "scrapper", summary: "…", url: "https://…/projects/scrapper", keywords: ["Python"] })
+ */
+export function projectNode(input: { title: string; summary: string; url: string; keywords: string[] }) {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
