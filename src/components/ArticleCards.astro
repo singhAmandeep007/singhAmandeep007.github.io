@@ -1,0 +1,160 @@
+---
+/**
+ * dev.to articles as cover-image cards (v1's posts page style). Articles without a cover
+ * get a typographic card instead. Covers come from dev.to's image service in a few widths,
+ * so a phone fetches a small one. With `priority`, the first cover loads straight away at high
+ * priority (use it where the cards are on screen when the page opens); the rest stay lazy so they
+ * do not compete with it on a slow connection, and those already on screen still load at once.
+ *
+ * @example <ArticleCards articles={getArticles().slice(0, 3)} />
+ */
+import { formatDate, type Article } from "@/lib/portfolio";
+
+type Props = { articles: Article[]; priority?: boolean };
+const { articles, priority = false } = Astro.props;
+
+/** Cover widths offered; the height keeps dev.to's 1000 x 420 cover ratio. */
+const WIDTHS = [400, 640, 800, 1000];
+const DEVTO_SIZE = /width=1000,height=420/;
+/** The cover at another width, when it comes from dev.to's resizer; otherwise null. */
+const sized = (cover: string, width: number) =>
+  DEVTO_SIZE.test(cover) ? cover.replace(DEVTO_SIZE, `width=${width},height=${Math.round(width * 0.42)}`) : null;
+const srcset = (cover: string) =>
+  sized(cover, WIDTHS[0]) ? WIDTHS.map((width) => `${sized(cover, width)} ${width}w`).join(", ") : undefined;
+---
+
+<ul class="cards" role="list">
+  {
+    articles.map((article, index) => (
+      <li data-reveal>
+        <a class="card" href={article.url}>
+          <span class="cover">
+            {article.cover ? (
+              <img
+                src={sized(article.cover, 640) ?? article.cover}
+                srcset={srcset(article.cover)}
+                sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                alt=""
+                width="1000"
+                height="420"
+                {...(priority && index === 0
+                  ? { loading: "eager", fetchpriority: "high" }
+                  : { loading: "lazy", decoding: "async" })}
+              />
+            ) : (
+              <span class="cover-text" aria-hidden="true">
+                {article.tags
+                  .slice(0, 2)
+                  .map((tag) => `#${tag}`)
+                  .join("  ")}
+              </span>
+            )}
+          </span>
+          <span class="body">
+            <span class="meta">
+              <time datetime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+              <span>{article.readingMinutes} min read</span>
+            </span>
+            <span class="title">{article.title}</span>
+            <span class="tags">
+              {article.tags.slice(0, 4).map((tag) => (
+                <span>#{tag}</span>
+              ))}
+            </span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
+    text-decoration: none;
+    transition:
+      transform 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--signal);
+  }
+
+  .cover {
+    display: block;
+    aspect-ratio: 1000 / 420;
+    overflow: hidden;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--signal) 70%, var(--bg)), var(--bg-raised));
+  }
+
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 400ms ease;
+  }
+
+  .card:hover .cover img {
+    transform: scale(1.04);
+  }
+
+  .cover-text {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--on-signal);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    white-space: pre;
+  }
+
+  .body {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding: 1.1rem 1.25rem 1.3rem;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .title {
+    font-size: var(--step-1);
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .card:hover .title {
+    color: var(--accent-text);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+</style>

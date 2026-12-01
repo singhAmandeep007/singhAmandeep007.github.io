@@ -1,0 +1,90 @@
+---
+/**
+ * Two rows of oversized, condensed skill names running continuously in opposite
+ * directions. Each row holds its items twice, so sliding by half loops seamlessly.
+ * Decorative; the skills are also listed as text elsewhere.
+ *
+ * @example <Marquee items={["TypeScript", "Go"]} />
+ */
+type Props = { items: string[] };
+const { items } = Astro.props;
+const half = Math.ceil(items.length / 2);
+const rows = [items.slice(0, half), items.slice(half)];
+---
+
+<div class="marquee" aria-hidden="true">
+  {
+    rows.map((row, index) => (
+      <div class="marquee-track" data-direction={index % 2 ? "reverse" : "forward"}>
+        {[...row, ...row, ...row, ...row].map((item) => (
+          <span class="item">
+            {item}
+            <span class="sep" />
+          </span>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .marquee {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: clamp(2rem, 1rem + 4vw, 5rem);
+    overflow: hidden;
+    border-block: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+  }
+
+  :global(html[data-motion="on"]) .marquee-track {
+    animation: marquee 48s linear infinite;
+    will-change: transform;
+  }
+
+  :global(html[data-motion="on"]) .marquee-track[data-direction="reverse"] {
+    animation-direction: reverse;
+  }
+
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(1.25rem, 1rem + 1.5vw, 2.75rem);
+    padding-right: clamp(1.25rem, 1rem + 1.5vw, 2.75rem);
+    font-size: clamp(3rem, 1.5rem + 7vw, 9rem);
+    font-stretch: 62%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .marquee-track[data-direction="reverse"] .item {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--muted);
+  }
+
+  .sep {
+    width: 0.16em;
+    height: 0.16em;
+    background: var(--signal);
+  }
+</style>

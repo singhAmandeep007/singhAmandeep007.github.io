@@ -23,16 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
-# testing
-/coverage
-
-# temp
-*vitest-temp*
-stories
-
 # reports
 /reports
 
-*storybook.log
+# astro
+.astro
 
-*.todo
+# local-only material (resumes, notes)
+/.private

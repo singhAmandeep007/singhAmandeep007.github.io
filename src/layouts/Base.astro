@@ -1,0 +1,162 @@
+---
+/**
+ * Page shell: SEO head, JSON-LD, theme and motion bootstrap, particle background,
+ * navigation, footer and the floating theme panel. With a `scene` it also holds the canvas
+ * and data of the 3D glyph scene; the page starts it with `startScene` (src/scripts/scene.ts).
+ *
+ * @example
+ *   <Base title="Projects" description="Open-source work" ogImage="/og/projects.png">...</Base>
+ *   <Base scene={compileScene([shapes.stack])}>...</Base>
+ */
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/jetbrains-mono";
+import archivoUrl from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+
+import Background from "@/components/Background.astro";
+import ContactPanel from "@/components/ContactPanel.astro";
+import Footer from "@/components/Footer.astro";
+import Nav from "@/components/Nav.astro";
+import ThemePanel from "@/components/ThemePanel.astro";
+import { profile } from "@/data/profile";
+import { site } from "@/data/site";
+import { DEFAULT_THEME, STORAGE_KEYS, themes } from "@/data/themes";
+import type { CompiledScene } from "@/lib/shapes/compile";
+import { personGraph } from "@/lib/schema";
+import "@/styles/global.css";
+import { plainText } from "@/lib/richText";
+
+type Props = {
+  /** Page name; the site name is appended. Omit on the home page. */
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  /** Additional JSON-LD nodes for this page. */
+  schema?: object[];
+  /** Shapes for the 3D glyph scene, from `compileScene`. Without it the page has no scene. */
+  scene?: CompiledScene;
+};
+
+const { title, description = plainText(profile.intro), ogImage = "/og/home.png", schema = [], scene } = Astro.props;
+const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name}: ${profile.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogUrl = new URL(ogImage, Astro.site);
+const schemes = Object.fromEntries(themes.map((theme) => [theme.id, theme.scheme]));
+---
+
+<!doctype html>
+<html lang="en" data-theme={DEFAULT_THEME} data-scheme="dark" data-motion="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#15161a" />
+
+    <!-- Machine-readable versions of this profile, for search engines and AI tools. -->
+    {
+      site.writing.page && (
+        <link rel="alternate" type="application/rss+xml" title={`${profile.name}: writing`} href="/rss.xml" />
+      )
+    }
+    <link rel="alternate" type="text/markdown" title="Profile for language models" href="/llms.txt" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
+
+    <script type="application/ld+json" set:html={JSON.stringify(personGraph())} />
+    {schema.map((node) => <script type="application/ld+json" set:html={JSON.stringify(node)} />)}
+
+    <script is:inline define:vars={{ schemes, keys: STORAGE_KEYS }}>
+      // Apply the saved theme and motion preference before first paint, so nothing flashes.
+      // Motion follows the OS setting until the visitor flips the Animations switch.
+      const root = document.documentElement;
+      let theme = null;
+      let motion = null;
+      try {
+        theme = localStorage.getItem(keys.theme);
+        motion = localStorage.getItem(keys.motion);
+      } catch {}
+      if (theme && schemes[theme]) root.dataset.theme = theme;
+      root.dataset.scheme = schemes[root.dataset.theme] || "dark";
+      root.dataset.motion =
+        motion === "on" || motion === "off"
+          ? motion
+          : matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "off"
+            : "on";
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Background />
+    {
+      scene && (
+        <>
+          <canvas class="signal-field" aria-hidden="true" data-signal-field />
+          {/* "<" is escaped so SVG markup inside the scene cannot end the script element early. */}
+          <script type="application/json" data-scene set:html={JSON.stringify(scene).replaceAll("<", "\\u003c")} />
+        </>
+      )
+    }
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <ThemePanel />
+    <ContactPanel />
+  </body>
+</html>
+
+<style>
+  .signal-field {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100vh;
+    pointer-events: none;
+    /* Shown once the scene is ready; its glyphs then surface on their own (signal-field.ts). */
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  :global(html.field-ready) .signal-field {
+    opacity: 1;
+  }
+
+  /* The scene belongs to the top of the page and scrolls away with it (signal-field.ts, `scroll.mode`). */
+  .signal-field:global(.in-page) {
+    position: absolute;
+  }
+
+  /* Narrow screens draw a detail page's shape behind its title, so it steps back. The home
+     page has a stage for its shape instead (Hero.astro), so it stays at full strength. */
+  @media (max-width: 900px) {
+    :global(html.field-ready:not(:has([data-stage]))) .signal-field {
+      opacity: 0.45;
+    }
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+  }
+</style>

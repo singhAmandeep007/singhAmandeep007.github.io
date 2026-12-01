@@ -1,0 +1,278 @@
+---
+/**
+ * v1's project layout: alternating rows of media slider and story, with the stack shown
+ * as logo badges and links as icon buttons. Rows without media fall back to a text card.
+ * Each title links to the project's own page; `data-tags` feeds the tag filter on /projects.
+ *
+ * `priority` marks the first row's slider as on screen when the page opens (see MediaSlider).
+ *
+ * @example <ProjectRows projects={(await getProjects()).filter((p) => p.featured)} />
+ */
+import MediaSlider from "@/components/MediaSlider.astro";
+import { site } from "@/data/site";
+import { logoFor } from "@/data/techLogos";
+import type { Project } from "@/lib/portfolio";
+import { richText } from "@/lib/richText";
+
+type Props = { projects: Project[]; priority?: boolean };
+const { projects, priority = false } = Astro.props;
+// Titles link to the project's page, unless those pages are off (`site.projects.page`).
+const Title = site.projects.page ? "a" : "span";
+---
+
+<ol class="rows" role="list">
+  {
+    projects.map((project, index) => {
+      const logos = project.stack.map((name) => ({ name, logo: logoFor(name) }));
+      return (
+        <li
+          class:list={["row", { flip: index % 2 === 1, "no-media": project.media.length === 0 }]}
+          data-tags={project.tags.join(" ")}
+        >
+          {project.media.length > 0 && (
+            <div class="media" data-parallax style="--parallax: 34px">
+              <MediaSlider title={project.title} slides={project.media} priority={priority && index === 0} />
+            </div>
+          )}
+          <div class="body" data-reveal>
+            <h3 class="title">
+              <Title href={site.projects.page ? `/projects/${project.slug}` : undefined}>
+                <span class="bracket" aria-hidden="true">
+                  &lt;
+                </span>
+                {project.title}
+                <span class="bracket" aria-hidden="true">
+                  /&gt;
+                </span>
+              </Title>
+            </h3>
+            <p class="summary">{project.summary}</p>
+            {project.highlights.length > 0 && (
+              <ul class="highlights">
+                {project.highlights.map((item) => (
+                  <li set:html={richText(item)} />
+                ))}
+              </ul>
+            )}
+            <ul class="logos" aria-label="Built with">
+              {logos.map(({ name, logo }) =>
+                logo ? (
+                  <li class="logo" title={logo.label}>
+                    <img src={logo.file} alt={logo.label} width="20" height="20" loading="lazy" />
+                  </li>
+                ) : (
+                  <li class="chip">{name}</li>
+                )
+              )}
+            </ul>
+            {project.tags.length > 0 && (
+              <ul class="tags" aria-label="Tags">
+                {project.tags.map((tag) => (
+                  <li>#{tag}</li>
+                ))}
+              </ul>
+            )}
+            <p class="links">
+              {site.projects.page && <a href={`/projects/${project.slug}`}>Details</a>}
+              {project.url ? (
+                <a href={project.url}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.1-1.47-1.1-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"
+                    />
+                  </svg>
+                  Code
+                </a>
+              ) : (
+                <span class="private">Private repository</span>
+              )}
+              {project.demo && (
+                <a href={project.demo}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M14 3v2h3.6l-9.8 9.8 1.4 1.4L19 6.4V10h2V3zM19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z"
+                    />
+                  </svg>
+                  Live demo
+                </a>
+              )}
+              {project.article && (
+                <a href={project.article}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"
+                    />
+                  </svg>
+                  Write-up
+                </a>
+              )}
+              {project.stars > 0 && <span class="stars">★ {project.stars}</span>}
+            </p>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .rows {
+    display: grid;
+    gap: clamp(4rem, 3rem + 5vw, 8rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 3vw, 4.5rem);
+    align-items: center;
+  }
+
+  .row.flip .media {
+    order: 2;
+  }
+
+  .row.no-media {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 46rem;
+  }
+
+  .row.no-media .body {
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg-raised) 80%, transparent);
+  }
+
+  .body {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .title {
+    font-size: var(--step-3);
+    font-stretch: 80%;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .title a {
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    color: var(--accent-text);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .private {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .bracket {
+    color: var(--signal);
+    font-weight: 500;
+  }
+
+  .summary {
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .highlights {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+
+  .highlights li::marker {
+    color: var(--signal);
+  }
+
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  .logo img {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .chip {
+    display: grid;
+    place-items: center;
+    min-height: 2.4rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: 0.25rem;
+    font-weight: 600;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .links svg {
+    color: var(--signal);
+  }
+
+  .stars {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  @media (max-width: 900px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+
+    .row.flip .media {
+      order: 0;
+    }
+  }
+</style>

@@ -1,0 +1,367 @@
+{
+  "articles": [
+    {
+      "id": 5152821,
+      "title": "I Built a Jury for Pull Requests: What Fly.io Sprites Taught Me About \"Tests Pass\"",
+      "url": "https://dev.to/singhamandeep007/i-built-a-jury-for-pull-requests-what-flyio-sprites-taught-me-about-tests-pass-103p",
+      "description": "\"Fixed weak password hashing. Unit and API tests pass. There is no performance impact.\"  Would you...",
+      "publishedAt": "2026-11-30T15:18:37Z",
+      "tags": [
+        "ai",
+        "github",
+        "devops",
+        "typescript"
+      ],
+      "readingMinutes": 4,
+      "reactions": 9,
+      "comments": 2,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fdtrwozkgv5f0b29ozjro.png"
+    },
+    {
+      "id": 5061248,
+      "title": "Keep every Claude Code chat forever, at zero token cost",
+      "url": "https://dev.to/singhamandeep007/keep-every-claude-code-chat-forever-at-zero-token-cost-4n6g",
+      "description": "Claude Code deletes CLI and VS Code transcripts after 30 days by default (cleanupPeriodDays). It also...",
+      "publishedAt": "2026-11-18T03:39:57Z",
+      "tags": [
+        "claude",
+        "ai",
+        "opensource",
+        "productivity"
+      ],
+      "readingMinutes": 3,
+      "reactions": 6,
+      "comments": 0,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fo5jwmtop8qzf0ste7qgi.jpg"
+    },
+    {
+      "id": 4414165,
+      "title": "Making a dog talk with zero backend. 🐶✨\n\nBuilt an entirely client-side pipeline to animate talking pets:\n - ✂️ In-browser image segmentation\n - 👄 Real-time WebGL lip-syncing\n - 🎬 Native MP4 export (all in the browser)\n\nNo servers, no GPU compute bills",
+      "url": "https://dev.to/singhamandeep007/making-a-dog-talk-with-zero-backend-built-an-entirely-client-side-pipeline-to-animate-3mkd",
+      "description": "Making a dog talk with zero backend: in-browser segmentation, WebGL lip sync and real MP4...",
+      "publishedAt": "2026-08-17T04:47:46Z",
+      "tags": [
+        "animation",
+        "browser",
+        "frontend",
+        "javascript"
+      ],
+      "readingMinutes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "cover": null
+    },
+    {
+      "id": 4410624,
+      "title": "Making a dog talk with zero backend: in-browser segmentation, WebGL lip sync and real MP4 export",
+      "url": "https://dev.to/singhamandeep007/making-a-dog-talk-with-zero-backend-in-browser-segmentation-webgl-lip-sync-and-real-mp4-export-1i4o",
+      "description": "This is a submission for Weekend Challenge: Dog Days Edition           What I Built   My dog has...",
+      "publishedAt": "2026-08-16T14:55:43Z",
+      "tags": [
+        "devchallenge",
+        "weekendchallenge",
+        "ai"
+      ],
+      "readingMinutes": 6,
+      "reactions": 8,
+      "comments": 0,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fhxne6oypd9fi3987bb7r.png"
+    },
+    {
+      "id": 4351568,
+      "title": "Hey everyone! I recently wrapped up a project migrating 6 separate Go microservice repositories into a unified monorepo setup.\r\n\r\nI documented the architecture decisions, pipeline setup, and lessons learned here.",
+      "url": "https://dev.to/singhamandeep007/hey-everyone-i-recently-wrapped-up-a-project-migrating-6-separate-go-microservice-repositories-5d1d",
+      "description": "Multi-Repo to Monorepo: How I Automated 6 Go Microservice Releases and Then Made It 15x...",
+      "publishedAt": "2026-08-09T03:22:07Z",
+      "tags": [
+        "architecture",
+        "devops",
+        "go",
+        "microservices"
+      ],
+      "readingMinutes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "cover": null
+    },
+    {
+      "id": 4314700,
+      "title": "Multi-Repo to Monorepo: How I Automated 6 Go Microservice Releases and Then Made It 15x Faster",
+      "url": "https://dev.to/singhamandeep007/multi-repo-to-monorepo-how-i-automated-6-go-microservice-releases-and-then-made-it-15x-faster-4e88",
+      "description": "Last month I spent more than an hour cutting a release across six Go microservice repos. Tag log,...",
+      "publishedAt": "2026-08-07T17:47:23Z",
+      "tags": [
+        "go",
+        "devops",
+        "automation",
+        "monorepo"
+      ],
+      "readingMinutes": 10,
+      "reactions": 7,
+      "comments": 1,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fa1exzhupx4z41t95hb1x.png"
+    },
+    {
+      "id": 4232379,
+      "title": "Wanted Claude to read my OneNote notebooks. Grabbed an MCP server, hit a silent 401 on every call.\r\n\r\nWrote up the full debugging. Check it out",
+      "url": "https://dev.to/singhamandeep007/wanted-claude-to-read-my-onenote-notebooks-grabbed-an-mcp-server-hit-a-silent-401-on-every-301n",
+      "description": "I Rewrote a OneNote MCP Server in TypeScript — Here's What I Learned About Microsoft Graph...",
+      "publishedAt": "2026-07-25T17:45:15Z",
+      "tags": [
+        "debugging",
+        "mcp",
+        "microsoft",
+        "typescript"
+      ],
+      "readingMinutes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "cover": null
+    },
+    {
+      "id": 4179513,
+      "title": "Onenote MCP server rewritten - awesome",
+      "url": "https://dev.to/singhamandeep007/onenote-mcp-server-rewritten-awesome-2ph9",
+      "description": "I Rewrote a OneNote MCP Server in TypeScript — Here's What I Learned About Microsoft Graph...",
+      "publishedAt": "2026-07-19T11:59:01Z",
+      "tags": [
+        "ai",
+        "mcp",
+        "microsoft",
+        "typescript"
+      ],
+      "readingMinutes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "cover": null
+    },
+    {
+      "id": 4179498,
+      "title": "I Rewrote a OneNote MCP Server in TypeScript - Here's What I Learned About Microsoft Graph Auth",
+      "url": "https://dev.to/singhamandeep007/i-rewrote-a-onenote-mcp-server-in-typescript-heres-what-i-learned-about-microsoft-graph-auth-5933",
+      "description": "If you use Claude, Cursor, or any MCP-compatible AI assistant, you've probably noticed how useful it...",
+      "publishedAt": "2026-07-19T11:57:24Z",
+      "tags": [
+        "mcp",
+        "typescript",
+        "tutorial",
+        "ai"
+      ],
+      "readingMinutes": 6,
+      "reactions": 13,
+      "comments": 10,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fs9221hcrq7bxpfyfvall.jpg"
+    },
+    {
+      "id": 3508318,
+      "title": "Stop wasting hours on React setup. 🛑\r\n\r\nI just launched Version 2 of my production-ready React-Vite-TS boilerplate. It’s now a single-command scaffold to get you from zero to production.",
+      "url": "https://dev.to/singhamandeep007/stop-wasting-hours-on-react-setup-i-just-launched-version-2-of-my-production-ready-4kak",
+      "description": "Building a Production-Ready React + Vite + TypeScript Boilerplate: Architecture, Choices &amp;...",
+      "publishedAt": "2026-04-16T05:41:01Z",
+      "tags": [],
+      "readingMinutes": 1,
+      "reactions": 0,
+      "comments": 0,
+      "cover": null
+    },
+    {
+      "id": 3508264,
+      "title": "From college assignment to portfolio centerpiece. 📂",
+      "url": "https://dev.to/singhamandeep007/from-college-assignment-to-portfolio-centerpiece-12ei",
+      "description": "Building an Interactive N-Queens Visualizer with React + TypeScript                            ...",
+      "publishedAt": "2026-04-16T05:28:54Z",
+      "tags": [
+        "algorithms",
+        "react",
+        "showdev",
+        "typescript"
+      ],
+      "readingMinutes": 1,
+      "reactions": 1,
+      "comments": 0,
+      "cover": null
+    },
+    {
+      "id": 3508254,
+      "title": "How would you rate my portfolio out of 10 from a UX/UI and performance perspective? The good, the bad, and the ugly - tell me in the comments.",
+      "url": "https://dev.to/singhamandeep007/how-would-you-rate-my-portfolio-out-of-10-from-a-uxui-and-performance-perspective-the-good-the-1gc8",
+      "description": "How I Built My Portfolio Website with React + Vite: Themes, Particles, GitHub Visualizations,...",
+      "publishedAt": "2026-04-16T05:26:05Z",
+      "tags": [
+        "performance",
+        "showdev",
+        "ui",
+        "ux"
+      ],
+      "readingMinutes": 1,
+      "reactions": 1,
+      "comments": 0,
+      "cover": null
+    },
+    {
+      "id": 3455715,
+      "title": "Building an Interactive N-Queens Visualizer with React + TypeScript",
+      "url": "https://dev.to/singhamandeep007/how-i-built-an-interactive-n-queens-visualizer-with-react-typescript-and-backtracking-4mpd",
+      "description": "Building an Interactive N-Queens Visualizer with React + TypeScript   I rebuilt this...",
+      "publishedAt": "2026-04-05T06:21:54Z",
+      "tags": [
+        "react",
+        "typescript",
+        "algorithms",
+        "visualization"
+      ],
+      "readingMinutes": 5,
+      "reactions": 5,
+      "comments": 0,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fa485g6vmsqahlepcsts0.jpg"
+    },
+    {
+      "id": 3455657,
+      "title": "How I Built My Portfolio Website with React + Vite: Themes, Particles, GitHub Visualizations, and a Dev.to-Powered Posts Page",
+      "url": "https://dev.to/singhamandeep007/how-i-built-my-portfolio-website-with-react-vite-themes-particles-github-visualizations-and-a-37ba",
+      "description": "How I Built My Portfolio Website with React + Vite: Themes, Particles, GitHub...",
+      "publishedAt": "2026-04-05T06:00:06Z",
+      "tags": [
+        "react",
+        "typescript",
+        "portfolio",
+        "webdev"
+      ],
+      "readingMinutes": 5,
+      "reactions": 6,
+      "comments": 0,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fsuyei2z0ap8bmuqxcomj.jpg"
+    },
+    {
+      "id": 3445234,
+      "title": "Building a Production-Ready React + Vite + TypeScript Boilerplate: Architecture, Choices & DX Deep-Dive",
+      "url": "https://dev.to/singhamandeep007/building-a-production-ready-react-vite-typescript-boilerplate-architecture-choices-dx-2i7l",
+      "description": "Table of Contents    Table of Contents 🎯 Why Another Boilerplate? 🏗️ High-Level...",
+      "publishedAt": "2026-04-04T11:47:37Z",
+      "tags": [
+        "react",
+        "typescript",
+        "vite",
+        "webdev"
+      ],
+      "readingMinutes": 12,
+      "reactions": 14,
+      "comments": 1,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fwzf96i83zhrf2m6t6fui.png"
+    },
+    {
+      "id": 2839298,
+      "title": "Hey devs, checkout my article on building a production ready react + vite application using an awesome boilerplate. 🚀",
+      "url": "https://dev.to/singhamandeep007/hey-devs-checkout-my-article-on-building-a-production-ready-react-vite-application-using-an-2n6k",
+      "description": "Building a Production Ready React Vite TypeScript Boilerplate  ...",
+      "publishedAt": "2025-09-11T14:51:52Z",
+      "tags": [
+        "react",
+        "vite",
+        "typescript"
+      ],
+      "readingMinutes": 1,
+      "reactions": 1,
+      "comments": 0,
+      "cover": null
+    },
+    {
+      "id": 2839285,
+      "title": "Hey devs, checkout my new article on hosting your own n8n server for free, this can save you a lot of $$$. Try it out. 🙂",
+      "url": "https://dev.to/singhamandeep007/hey-devs-checkout-my-new-article-on-hosting-your-own-n8n-server-for-free-this-can-save-you-a-lot-38d1",
+      "description": "The Ultimate Guide to Self-Hosting n8n for Free using Render...",
+      "publishedAt": "2025-09-11T14:44:49Z",
+      "tags": [
+        "automation",
+        "tutorial",
+        "hosting",
+        "n8n"
+      ],
+      "readingMinutes": 1,
+      "reactions": 1,
+      "comments": 0,
+      "cover": null
+    },
+    {
+      "id": 2837422,
+      "title": "The Ultimate Guide to Self-Hosting n8n for Free using Render and Nhost",
+      "url": "https://dev.to/singhamandeep007/the-ultimate-guide-to-self-hosting-n8n-for-free-using-render-and-nhost-2d69",
+      "description": "Are you tired of manual, repetitive tasks? Do you wish you had a powerful, open-source automation...",
+      "publishedAt": "2025-09-10T18:03:38Z",
+      "tags": [
+        "automation",
+        "tutorial",
+        "hosting",
+        "n8n"
+      ],
+      "readingMinutes": 7,
+      "reactions": 10,
+      "comments": 1,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fd07i240l9e6dxvd8fdai.jpg"
+    },
+    {
+      "id": 2120210,
+      "title": "Building a Production Ready React Vite TypeScript Boilerplate",
+      "url": "https://dev.to/singhamandeep007/building-a-production-ready-react-vite-typescript-boilerplate-4ifh",
+      "description": "Overview   As developers, we often find ourselves setting up the same tools and...",
+      "publishedAt": "2024-11-25T12:19:49Z",
+      "tags": [
+        "react",
+        "vite",
+        "typescript"
+      ],
+      "readingMinutes": 5,
+      "reactions": 29,
+      "comments": 0,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2F9s4ftgqa4tnmthml77v5.png"
+    },
+    {
+      "id": 2081466,
+      "title": "Unit testing",
+      "url": "https://dev.to/singhamandeep007/unit-testing-4nen",
+      "description": "Testing at the unit level reduces the risk of unexpected behaviors, giving developers confidence that...",
+      "publishedAt": "2024-11-06T15:37:20Z",
+      "tags": [
+        "unittest",
+        "testing",
+        "programming"
+      ],
+      "readingMinutes": 3,
+      "reactions": 5,
+      "comments": 0,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Ft7d0yakxivir4xzhnxci.jpeg"
+    },
+    {
+      "id": 2080723,
+      "title": "Basics of Testing",
+      "url": "https://dev.to/singhamandeep007/basics-of-testing-3g6h",
+      "description": "Why test?       Improved Code Quality   Early Bug Detection: Catching bugs during...",
+      "publishedAt": "2024-11-06T15:36:09Z",
+      "tags": [
+        "testing",
+        "programming"
+      ],
+      "readingMinutes": 6,
+      "reactions": 5,
+      "comments": 0,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fehqvrulm9y4az40x0at5.jpeg"
+    },
+    {
+      "id": 2076210,
+      "title": "Introduction to series on Testing",
+      "url": "https://dev.to/singhamandeep007/introduction-to-series-on-testing-2bch",
+      "description": "In the fast-paced world of web development, ensuring the quality and reliability of your applications...",
+      "publishedAt": "2024-11-06T15:06:20Z",
+      "tags": [
+        "testing",
+        "programming",
+        "beginners",
+        "softwareengineering"
+      ],
+      "readingMinutes": 3,
+      "reactions": 5,
+      "comments": 0,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fzo52jyc8kvfqkzpivxlt.png"
+    }
+  ]
+}

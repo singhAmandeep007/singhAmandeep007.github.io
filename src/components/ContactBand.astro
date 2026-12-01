@@ -1,0 +1,100 @@
+---
+/**
+ * Closing "Let's connect" band (v1's call to action). Deliberately neutral: it reads the
+ * same to a colleague, a friend or a recruiter.
+ *
+ * @example <ContactBand />
+ */
+import Email from "@/components/Email.astro";
+import { profile } from "@/data/profile";
+---
+
+<section id="contact" class="band" aria-labelledby="contact-title">
+  <div class="wrap inner">
+    <h2 id="contact-title" class="title" data-reveal>Let's connect</h2>
+    <div class="body" data-reveal>
+      <p>
+        Questions about something I built, an idea about AI tooling or performance, or just want to say hello? My inbox
+        is open.
+      </p>
+      <div class="actions">
+        <a class="button dark" href={`mailto:${profile.email}`}><Email address={profile.email} /></a>
+        <a class="button outline" href={profile.links.linkedin.url}>LinkedIn</a>
+        <a class="button outline" href={profile.links.github.url}>GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band {
+    position: relative;
+    z-index: 1;
+    background: var(--signal);
+    color: var(--on-signal);
+    padding-block: clamp(3.5rem, 2.5rem + 5vw, 7rem);
+    scroll-margin-top: 4rem;
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 4rem;
+    align-items: end;
+  }
+
+  .title {
+    font-size: var(--step-5);
+    font-stretch: 66%;
+    font-weight: 800;
+    line-height: 0.88;
+    letter-spacing: -0.025em;
+  }
+
+  .body {
+    display: grid;
+    gap: 1.5rem;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .button {
+    color: var(--on-signal);
+    overflow-wrap: anywhere;
+  }
+
+  .dark {
+    background: var(--on-signal);
+    border-color: var(--on-signal);
+    color: var(--signal);
+  }
+
+  .dark:hover {
+    background: transparent;
+    color: var(--on-signal);
+  }
+
+  .outline {
+    border-color: color-mix(in srgb, var(--on-signal) 45%, transparent);
+  }
+
+  .outline:hover {
+    border-color: var(--on-signal);
+  }
+
+  .band :focus-visible {
+    outline-color: var(--on-signal);
+  }
+
+  @media (max-width: 860px) {
+    .inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

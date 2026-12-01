@@ -1,0 +1,32 @@
+---
+/**
+ * Every long-form article from dev.to, newest first. Synced; nothing to edit here.
+ */
+import ArticleCards from "@/components/ArticleCards.astro";
+import { profile } from "@/data/profile";
+import Page from "@/layouts/Page.astro";
+import { getArticles } from "@/lib/portfolio";
+
+const articles = getArticles();
+---
+
+<Page
+  title="Writing"
+  lede="Notes from building things: MCP servers, release automation, React tooling and browser graphics."
+  ogImage="/og/writing.png"
+>
+  <ArticleCards articles={articles} priority />
+  <p class="more">
+    <a class="button" href={profile.links.devto.url}>Follow on dev.to</a>
+    <a class="button" href="/rss.xml">RSS feed</a>
+  </p>
+</Page>
+
+<style>
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+  }
+</style>

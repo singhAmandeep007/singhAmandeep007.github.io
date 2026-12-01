@@ -1,0 +1,199 @@
+---
+/**
+ * "Get in touch" panel: opens in place, over the page, instead of scrolling all the way down
+ * to the contact band. A native popover, so it opens and closes without JavaScript (Escape or
+ * a click outside closes it); a small script only adds "Copy" for the email address.
+ *
+ * Open it from any link marked `data-contact`. The link points at the contact band, so in a
+ * browser without popovers (or without JavaScript) it still gets there.
+ *
+ * @example <a class="button" href="/#contact" data-contact>Get in touch</a>
+ */
+import Email from "@/components/Email.astro";
+import { profile } from "@/data/profile";
+---
+
+<div id="contact-panel" class="panel no-print" popover role="dialog" aria-labelledby="contact-panel-title">
+  <div class="head">
+    <h2 id="contact-panel-title" class="title">Let's connect</h2>
+    <button class="close" type="button" popovertarget="contact-panel" popovertargetaction="hide" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7l-1.4-1.4L9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z"
+        ></path>
+      </svg>
+    </button>
+  </div>
+  <p class="muted">
+    Questions about something I built, an idea about AI tooling or performance, or just hello. My inbox is open.
+  </p>
+
+  <div class="email">
+    <a href={`mailto:${profile.email}`}><Email address={profile.email} /></a>
+    <button class="copy" type="button" data-copy={profile.email} hidden>Copy</button>
+  </div>
+
+  <div class="actions">
+    <a class="button button-primary" href={`mailto:${profile.email}`}>Email me</a>
+    <a class="button" href={profile.links.linkedin.url}>LinkedIn</a>
+    <a class="button" href={profile.links.github.url}>GitHub</a>
+  </div>
+</div>
+
+<script>
+  const panel = document.querySelector<HTMLElement>("#contact-panel");
+
+  // "Get in touch" links open the panel in place where popovers are supported; elsewhere they
+  // keep their href and scroll to the contact band.
+  if (panel && "showPopover" in HTMLElement.prototype) {
+    document.addEventListener("click", (event) => {
+      const link = (event.target as Element | null)?.closest?.("[data-contact]");
+      if (!link || event.defaultPrevented) return;
+      event.preventDefault();
+      panel.showPopover();
+      // Opened from script, the panel is not tied to the link, so move focus into it for
+      // keyboard users; Escape closes it.
+      panel.querySelector<HTMLElement>("a, button")?.focus();
+    });
+  }
+
+  // "Copy" needs the clipboard API, so it only appears where that is available.
+  const copy = document.querySelector<HTMLButtonElement>("#contact-panel [data-copy]");
+  if (copy && navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.copy!);
+        copy.textContent = "Copied";
+      } catch {
+        copy.textContent = "Press Ctrl+C";
+      }
+      setTimeout(() => (copy.textContent = "Copy"), 1800);
+    });
+  }
+</script>
+
+<style>
+  .panel {
+    position: fixed;
+    inset: 0;
+    width: min(27rem, calc(100vw - 2rem));
+    height: fit-content;
+    margin: auto;
+    padding: 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--bg-raised) 94%, transparent);
+    color: var(--text);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 30px 80px -24px rgb(0 0 0 / 0.55);
+  }
+
+  .panel:popover-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .panel::backdrop {
+    background: rgb(0 0 0 / 0.35);
+  }
+
+  /* A short rise and fade in, only with animations on. */
+  :global(html[data-motion="on"]) .panel {
+    transition:
+      opacity 180ms ease,
+      translate 220ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  :global(html[data-motion="on"]) .panel:popover-open {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    :global(html[data-motion="on"]) .panel:popover-open {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .title {
+    font-size: var(--step-2);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .close {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .close:hover,
+  .close:focus-visible {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  .email {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 0.6rem 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+  }
+
+  /* A long address wraps after its "@" rather than being cut off. */
+  .email a {
+    min-width: 0;
+  }
+
+  .copy {
+    flex: none;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    border-color: var(--text);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+</style>

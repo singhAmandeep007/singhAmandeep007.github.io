@@ -1,0 +1,306 @@
+---
+/**
+ * Floating palette button (from v1) that opens a panel with the colour themes, the look of
+ * the 3D shape (on pages that have one) and an Animations switch. Uses the native popover
+ * API, so opening and closing need no script.
+ *
+ * @example <ThemePanel />
+ */
+import { themes } from "@/data/themes";
+import { HERO_STYLES } from "@/lib/heroStyle";
+---
+
+<div class="theme-panel no-print">
+  <button class="fab" type="button" popovertarget="theme-popover" aria-label="Theme and animation settings">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2Zm-5.5 10a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"
+      ></path>
+    </svg>
+  </button>
+
+  <div id="theme-popover" class="popover" popover>
+    <p class="heading">Theme</p>
+    <div class="swatches" role="radiogroup" aria-label="Colour theme">
+      {
+        themes.map((theme) => (
+          <button
+            type="button"
+            class="swatch"
+            role="radio"
+            aria-checked="false"
+            aria-label={theme.label}
+            title={theme.label}
+            data-theme-id={theme.id}
+            data-scheme={theme.scheme}
+            style={`--swatch-bg:${theme.background};--swatch-fg:${theme.primary}`}
+          />
+        ))
+      }
+    </div>
+
+    <div class="hero-style" hidden data-hero-style>
+      <p class="heading" id="hero-style-label">3D shape</p>
+      <div class="segments" role="radiogroup" aria-labelledby="hero-style-label">
+        {
+          HERO_STYLES.map((style) => (
+            <button type="button" role="radio" aria-checked="false" title={style.hint} data-hero-style-id={style.id}>
+              {style.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <label class="motion">
+      <span>
+        Animations
+        <small data-motion-hint>Follows your system setting</small>
+      </span>
+      <input type="checkbox" role="switch" data-motion-switch />
+    </label>
+  </div>
+</div>
+
+<script>
+  import { getHeroStyle, setHeroStyle, type HeroStyleId } from "@/lib/heroStyle";
+  import { isMotionOn, setMotion } from "@/lib/motion";
+
+  const root = document.documentElement;
+  const swatches = [...document.querySelectorAll<HTMLButtonElement>("[data-theme-id]")];
+  const motionSwitch = document.querySelector<HTMLInputElement>("[data-motion-switch]");
+  const hint = document.querySelector<HTMLElement>("[data-motion-hint]");
+
+  const syncThemes = () => {
+    for (const swatch of swatches) {
+      swatch.setAttribute("aria-checked", String(swatch.dataset.themeId === root.dataset.theme));
+    }
+    const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+  };
+
+  for (const swatch of swatches) {
+    swatch.addEventListener("click", () => {
+      root.dataset.theme = swatch.dataset.themeId;
+      root.dataset.scheme = swatch.dataset.scheme;
+      try {
+        localStorage.setItem("theme", swatch.dataset.themeId ?? "");
+      } catch {}
+      syncThemes();
+    });
+  }
+
+  const syncMotion = () => {
+    if (!motionSwitch) return;
+    motionSwitch.checked = isMotionOn();
+    let saved = null;
+    try {
+      saved = localStorage.getItem("motion");
+    } catch {}
+    if (hint) hint.textContent = saved ? "Saved for this browser" : "Follows your system setting";
+  };
+  motionSwitch?.addEventListener("change", () => {
+    setMotion(motionSwitch.checked);
+    syncMotion();
+  });
+
+  // Look of the 3D shape: only offered on pages that have one.
+  const heroGroup = document.querySelector<HTMLElement>("[data-hero-style]");
+  const heroOptions = [...document.querySelectorAll<HTMLButtonElement>("[data-hero-style-id]")];
+  const syncHeroStyle = () => {
+    const current = getHeroStyle();
+    for (const option of heroOptions) {
+      option.setAttribute("aria-checked", String(option.dataset.heroStyleId === current));
+    }
+  };
+  if (heroGroup && document.querySelector("[data-signal-field]")) {
+    heroGroup.hidden = false;
+    for (const option of heroOptions) {
+      option.addEventListener("click", () => {
+        setHeroStyle(option.dataset.heroStyleId as HeroStyleId);
+        syncHeroStyle();
+      });
+    }
+    syncHeroStyle();
+  }
+
+  syncThemes();
+  syncMotion();
+</script>
+
+<style>
+  .theme-panel {
+    position: fixed;
+    right: clamp(0.75rem, 2vw, 1.5rem);
+    bottom: clamp(0.75rem, 2vw, 1.5rem);
+    z-index: 60;
+  }
+
+  .fab {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--signal);
+    color: var(--on-signal);
+    cursor: pointer;
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--bg) 70%, transparent),
+      0 0 32px -4px color-mix(in srgb, var(--signal) 60%, transparent);
+    transition: transform 200ms ease;
+    anchor-name: --theme-fab;
+  }
+
+  .fab:hover {
+    transform: rotate(-18deg) scale(1.05);
+  }
+
+  .popover {
+    position: fixed;
+    inset: auto clamp(0.75rem, 2vw, 1.5rem) calc(clamp(0.75rem, 2vw, 1.5rem) + 4.25rem) auto;
+    width: min(18rem, calc(100vw - 1.5rem));
+    margin: 0;
+    padding: 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    color: var(--text);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5);
+  }
+
+  .heading {
+    margin-bottom: 0.75rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .swatches {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .swatch {
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--swatch-bg) 0 50%, var(--swatch-fg) 50% 100%);
+    cursor: pointer;
+    transition:
+      transform 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .swatch:hover {
+    transform: scale(1.08);
+  }
+
+  .swatch[aria-checked="true"] {
+    border-color: var(--text);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 45%, transparent);
+  }
+
+  .hero-style {
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-style[hidden] {
+    display: none;
+  }
+
+  .segments {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  .segments button {
+    min-height: 2rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .segments button:hover {
+    color: var(--text);
+  }
+
+  .segments button[aria-checked="true"] {
+    background: var(--signal);
+    color: var(--on-signal);
+  }
+
+  .motion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .motion small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+  }
+
+  /* Native checkbox restyled as a switch. */
+  .motion input {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 2.75rem;
+    height: 1.6rem;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--border);
+    cursor: pointer;
+    transition: background-color 180ms ease;
+  }
+
+  .motion input::after {
+    content: "";
+    position: absolute;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: var(--text);
+    transition: transform 180ms ease;
+  }
+
+  .motion input:checked {
+    background: var(--signal);
+  }
+
+  .motion input:checked::after {
+    background: var(--on-signal);
+    transform: translateX(1.15rem);
+  }
+</style>

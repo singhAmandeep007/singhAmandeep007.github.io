@@ -1,0 +1,186 @@
+---
+/**
+ * About: story, quick facts, certifications (`site.about.certifications`) and the envelope
+ * resume (`site.resume.envelope`).
+ * On the home page it is a section with its own heading; on /about (`standalone`) the page
+ * header is the heading.
+ *
+ * @example <About />            // home page section
+ * @example <About standalone /> // body of /about
+ */
+import Credentials from "@/components/Credentials.astro";
+import Envelope from "@/components/Envelope.astro";
+import RevealText from "@/components/RevealText.astro";
+import { experience, formatMonth, profile } from "@/data/profile";
+import { richText } from "@/lib/richText";
+import { site } from "@/data/site";
+
+type Props = { standalone?: boolean };
+const { standalone = false } = Astro.props;
+// Sub-headings sit one level under whatever heads the About content: h2 on /about, h3 at home.
+const Sub = standalone ? "h2" : "h3";
+const current = experience[0];
+const first = experience.at(-1)!;
+---
+
+<section
+  id={standalone ? undefined : "about"}
+  class:list={["about", { "section wrap": !standalone }]}
+  aria-labelledby={standalone ? undefined : "about-title"}
+>
+  {
+    !standalone && (
+      <h2 id="about-title" class="section-title" data-reveal>
+        About me
+      </h2>
+    )
+  }
+
+  <div class="story">
+    <RevealText text={profile.statement} />
+    <div class="paragraphs" data-reveal>
+      {profile.about.map((paragraph) => <p set:html={richText(paragraph)} />)}
+    </div>
+    <dl class="facts" data-reveal>
+      <div>
+        <dt>Now</dt>
+        <dd>{current.title}</dd>
+      </div>
+      <div>
+        <dt>Building since</dt>
+        <dd>{formatMonth(first.start)}</dd>
+      </div>
+      <div>
+        <dt>Based in</dt>
+        <dd>{profile.location.city}, India</dd>
+      </div>
+    </dl>
+  </div>
+
+  {
+    site.about.certifications && (
+      <div class="certifications">
+        <Sub id="certifications" class="block-title" data-reveal>
+          Certifications
+        </Sub>
+        <Credentials />
+      </div>
+    )
+  }
+
+  {
+    site.resume.envelope && (
+      <div id="resume" class="resume-block">
+        <div class="resume-text" data-reveal>
+          <Sub class="block-title">My resume, in an envelope</Sub>
+          <p class="resume-links">
+            {site.resume.url ? (
+              <a class="button button-primary" href={site.resume.url}>
+                Download PDF
+              </a>
+            ) : (
+              <span class="button button-primary soon" aria-disabled="true" title="Coming soon">
+                Download PDF
+              </span>
+            )}
+          </p>
+        </div>
+        <div class="resume-envelope">
+          <Envelope />
+        </div>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .about {
+    display: grid;
+    gap: clamp(3rem, 2rem + 4vw, 6rem);
+  }
+
+  .certifications {
+    display: grid;
+    gap: 1.5rem;
+    scroll-margin-top: 6rem;
+  }
+
+  .story {
+    display: grid;
+    gap: 2rem;
+    max-width: 62rem;
+  }
+
+  .paragraphs {
+    display: grid;
+    gap: 1rem;
+    max-width: 44rem;
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 2rem;
+    margin: 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .facts dt {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .facts dd {
+    margin: 0.25rem 0 0;
+    font-weight: 600;
+  }
+
+  .resume-block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem;
+    align-items: center;
+    padding: clamp(1.5rem, 1rem + 3vw, 3.5rem) clamp(1.5rem, 1rem + 3vw, 3.5rem) clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--bg-raised) 85%, transparent);
+    scroll-margin-top: 6rem;
+  }
+
+  .resume-text {
+    display: grid;
+    gap: 1rem;
+    max-width: 30rem;
+  }
+
+  .block-title {
+    font-size: var(--step-2);
+    font-stretch: 85%;
+  }
+
+  .resume-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* No resume link yet (site.resume.url): the button shows, faded, and does nothing. */
+  .soon {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 900px) {
+    .resume-block {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .resume-envelope {
+      justify-self: center;
+    }
+  }
+</style>

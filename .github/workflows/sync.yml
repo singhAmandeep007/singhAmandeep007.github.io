@@ -1,0 +1,70 @@
+# Content sync: pulls GitHub, dev.to and Credly data, commits whatever changed, and redeploys.
+# Runs every Monday, and from the Actions tab whenever you want a change live sooner.
+# A run that changes nothing commits and deploys nothing.
+name: Sync content
+
+on:
+  schedule:
+    # Mondays 03:30 UTC (09:00 IST). Scheduled runs use the default branch.
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "Sources to sync, space-separated (blank = all): github devto credly"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "sync"
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Sync data
+        run: npm run sync -- ${{ inputs.sources }}
+        env:
+          # The built-in token can read public repositories and contribution data.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit changes
+        id: commit
+        run: |
+          git add src/data/synced
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(content): sync portfolio data"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # Pushes made with GITHUB_TOKEN do not trigger other workflows, so deploy explicitly.
+  # A manual run always deploys; a scheduled one only when the data changed.
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/static.yml
+    with:
+      ref: ${{ needs.sync.outputs.sha }}

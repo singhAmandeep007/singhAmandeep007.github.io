@@ -1,0 +1,459 @@
+/*
+ * Global design system: tokens, base typography, layout primitives and the two
+ * scroll-driven effects (word reveal, marquee). Component-specific styles live
+ * in each component's <style> block.
+ */
+
+/* ---------------------------------------------------------------------------
+ * Tokens
+ * ------------------------------------------------------------------------- */
+
+:root {
+  /* Base palette (the "signal" theme); other themes override the three inputs below. */
+  --signal: #f7e018;
+  --bg: #15161a;
+  --text: #eceae3;
+
+  /* Everything else derives from those three, so every theme stays consistent. */
+  --bg-raised: color-mix(in srgb, var(--text) 6%, var(--bg));
+  --border: color-mix(in srgb, var(--text) 15%, var(--bg));
+  --muted: color-mix(in srgb, var(--text) 64%, var(--bg));
+  --accent-text: var(--signal);
+  --on-signal: #121212;
+  --selection: color-mix(in srgb, var(--signal) 32%, transparent);
+
+  /* v1 variable names, still used by the GitHub contributions calendar. */
+  --color-primary: var(--signal);
+  --color-font: var(--text);
+  --color-background: var(--bg);
+  --color-primary-light-1: color-mix(in srgb, var(--signal) 62%, white);
+  --color-primary-light-2: color-mix(in srgb, var(--signal) 32%, white);
+  --color-primary-background: color-mix(in srgb, var(--signal) 55%, var(--bg));
+  --color-github-calendar-cell-outline: #69696948;
+  --color-github-calendar-day-bg: color-mix(in srgb, var(--text) 9%, var(--bg));
+  --color-github-calendar-day-bg-l1: color-mix(in srgb, var(--signal) 22%, var(--bg));
+  --color-github-calendar-day-bg-l2: color-mix(in srgb, var(--signal) 45%, var(--bg));
+  --color-github-calendar-day-bg-l3: color-mix(in srgb, var(--signal) 75%, var(--bg));
+  --color-github-calendar-day-bg-l4: var(--signal);
+  --color-slider-window: color-mix(in srgb, var(--text) 12%, var(--bg));
+
+  /* Type */
+  --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.09rem);
+  --step-1: clamp(1.2rem, 1.13rem + 0.35vw, 1.4rem);
+  --step-2: clamp(1.5rem, 1.35rem + 0.75vw, 1.95rem);
+  --step-3: clamp(2rem, 1.7rem + 1.5vw, 2.9rem);
+  --step-4: clamp(2.6rem, 1.9rem + 3.4vw, 4.8rem);
+  --step-5: clamp(3.1rem, 1.6rem + 7vw, 8.4rem);
+
+  /* Space and layout */
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --section: clamp(4rem, 2.5rem + 5vw, 7rem);
+  --max: 76rem;
+  --measure: 68ch;
+  --radius: 6px;
+
+  color-scheme: dark;
+}
+
+/* Themes from v1's palette switcher (ids match src/data/themes.ts). */
+:root[data-theme="lime"] {
+  --signal: #a6e22e;
+  --bg: #0e110f;
+  --text: #eceeea;
+}
+
+:root[data-theme="rose"] {
+  --signal: #ff0080;
+  --bg: #121014;
+  --text: #efe9ee;
+}
+
+:root[data-theme="paper"] {
+  --signal: #ff3b1f;
+  --bg: #ecebe5;
+  --text: #161412;
+}
+
+:root[data-theme="lagoon"] {
+  --signal: #1f9a9c;
+  --bg: #f6f8f7;
+  --text: #101617;
+}
+
+/* Light themes: accent text needs more contrast than the raw accent gives on a pale page. */
+:root[data-scheme="light"] {
+  --accent-text: color-mix(in srgb, var(--signal) 62%, black);
+  --color-primary-light-1: color-mix(in srgb, var(--signal) 70%, black);
+  --color-primary-light-2: color-mix(in srgb, var(--signal) 45%, black);
+  color-scheme: light;
+}
+
+/* ---------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--text);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+img,
+video,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 160ms ease;
+}
+
+a:hover {
+  text-decoration-color: var(--signal);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* ---------------------------------------------------------------------------
+ * Layout primitives
+ * ------------------------------------------------------------------------- */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+.section-head {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+}
+
+/* v1's section titles: the heading followed by a rule that runs to the edge. */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 0.5rem + 2vw, 2rem);
+  font-size: var(--step-4);
+  font-stretch: 78%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.section-title::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--signal), color-mix(in srgb, var(--text) 20%, transparent) 40%, transparent);
+}
+
+.section-lede {
+  max-width: 44rem;
+  color: var(--muted);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--signal);
+  color: var(--on-signal);
+  font-weight: 700;
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Tag list used for stacks. Plain text, separated by spacing, not chips. */
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* ---------------------------------------------------------------------------
+ * Buttons
+ * ------------------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.button:hover {
+  border-color: var(--text);
+}
+
+.button-primary {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--on-signal);
+}
+
+.button-primary:hover {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+/* ---------------------------------------------------------------------------
+ * Prose (project pages)
+ * ------------------------------------------------------------------------- */
+
+.prose {
+  max-width: var(--measure);
+  font-size: var(--step-1);
+  line-height: 1.65;
+}
+
+.prose > * + * {
+  margin-top: 1.1em;
+}
+
+.prose h2 {
+  margin-top: 2.4em;
+  font-size: var(--step-2);
+  font-stretch: 85%;
+}
+
+.prose ul {
+  padding-left: 1.2em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--signal);
+}
+
+.prose a {
+  color: var(--accent-text);
+}
+
+.prose strong {
+  color: var(--text);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step-0);
+}
+
+.prose th,
+.prose td {
+  padding: 0.7rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.prose th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion
+ * Motion runs when <html data-motion="on">. It starts from the OS reduced-motion
+ * setting and the Animations switch in the theme panel can override it.
+ * Scroll-driven effects are pure CSS; browsers without support show static content.
+ * ------------------------------------------------------------------------- */
+
+:root[data-motion="on"] {
+  scroll-behavior: smooth;
+}
+
+@supports (animation-timeline: view()) {
+  /* Word-by-word statement reveal. */
+  :root[data-motion="on"] .reveal-words .w {
+    opacity: 0.42;
+    animation: word-in linear both;
+    animation-timeline: view();
+    animation-range: cover 5% cover 40%;
+  }
+
+  /* Sections and cards rise into place once, as they enter. */
+  :root[data-motion="on"] [data-reveal] {
+    animation: rise-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+
+  /* Parallax: elements drift against the scroll by --parallax (px at the ends of the range). */
+  :root[data-motion="on"] [data-parallax] {
+    animation: parallax linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+@keyframes word-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes parallax {
+  from {
+    transform: translate3d(0, var(--parallax, 60px), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--parallax, 60px) * -1), 0);
+  }
+}
+
+/* Cross-document view transitions: a soft cross-fade between pages, no router needed. */
+@view-transition {
+  navigation: auto;
+}
+
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Print (the /resume page prints to a clean A4 PDF)
+ * ------------------------------------------------------------------------- */
+
+@media print {
+  :root,
+  :root[data-theme] {
+    --bg: #fff;
+    --text: #111;
+    --muted: #444;
+    --border: #ccc;
+    --accent-text: #111;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}

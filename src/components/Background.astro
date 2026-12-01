@@ -1,0 +1,35 @@
+---
+/**
+ * v1's background: a field of small stars and faint tech logos drifting right across
+ * every page. Loaded once the page has settled; freezes in place when animations are off.
+ *
+ * @example <Background />
+ */
+---
+
+<div class="background no-print" aria-hidden="true" data-particles></div>
+
+<script>
+  import { onMotionChange } from "@/lib/motion";
+  import { whenSettled } from "@/lib/settled";
+
+  const host = document.querySelector<HTMLElement>("[data-particles]");
+
+  const start = async () => {
+    if (!host) return;
+    await whenSettled();
+    const { mountParticles } = await import("@/scripts/particles");
+    const instance = await mountParticles(host);
+    onMotionChange((on) => instance?.setMotion(on));
+  };
+  void start();
+</script>
+
+<style>
+  .background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+</style>

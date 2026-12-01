@@ -1,0 +1,105 @@
+---
+/**
+ * Everything from GitHub, in one block: the contributions calendar, the showcase (profile,
+ * numbers, languages, pinned repositories) and the pull requests merged upstream. Each part
+ * shows only when it is on in `site.github` (src/data/site.ts). Used by /github, and by the
+ * home page section when that is on.
+ *
+ * @example <GithubActivity standalone /> // on /github, under the page's h1
+ */
+import ContributionCalendar from "@/components/github/ContributionCalendar";
+import GithubShowcase from "@/components/github/GithubShowcase.astro";
+import { site } from "@/data/site";
+import { formatDate, getContributionCalendars, getOpenSourceContributions } from "@/lib/portfolio";
+
+type Props = {
+  /** True on /github, where the page title is the h1; false inside a home page section. */
+  standalone?: boolean;
+};
+const { standalone = false } = Astro.props;
+const Sub = standalone ? "h2" : "h3";
+const contributions = getOpenSourceContributions();
+---
+
+<div class="activity">
+  {
+    site.github.calendar && (
+      <div data-reveal>
+        <ContributionCalendar client:visible calendars={getContributionCalendars()} />
+      </div>
+    )
+  }
+
+  <GithubShowcase />
+
+  {
+    site.github.upstream && contributions.length > 0 && (
+      <div class="upstream" data-reveal>
+        <Sub class="upstream-title">Merged upstream</Sub>
+        <p class="muted">Pull requests merged into popular open-source projects.</p>
+        <ul role="list">
+          {contributions.flatMap((row) =>
+            row.prs.map((pr) => (
+              <li>
+                <a href={pr.url}>{pr.title}</a>
+                <span class="muted">
+                  <a href={row.repoUrl}>{row.repo}</a>, {(row.stars / 1000).toFixed(1)}k stars, merged{" "}
+                  {formatDate(pr.mergedAt)}
+                </span>
+              </li>
+            ))
+          )}
+        </ul>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  /* minmax(0, 1fr): the calendar scrolls inside its own box instead of widening the page. */
+  .activity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .upstream {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .upstream-title {
+    font-size: var(--step-1);
+  }
+
+  .upstream ul {
+    display: grid;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .upstream li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.25rem 2rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .upstream li > a {
+    font-weight: 600;
+  }
+
+  .upstream .muted a {
+    color: inherit;
+  }
+
+  @media (max-width: 700px) {
+    .upstream li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

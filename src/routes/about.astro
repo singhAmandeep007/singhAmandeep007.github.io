@@ -1,0 +1,25 @@
+---
+/**
+ * About page: story, quick facts, the envelope resume and the skills marquee.
+ * Built only when `site.about.page` is on (src/data/site.ts).
+ */
+import About from "@/components/About.astro";
+import Marquee from "@/components/Marquee.astro";
+import { marqueeSkills, profile } from "@/data/profile";
+import Page from "@/layouts/Page.astro";
+---
+
+<Page title="About me" ogImage="/og/about.png" description={profile.tagline}>
+  <About standalone />
+  <div class="marquee">
+    <Marquee items={marqueeSkills} />
+  </div>
+</Page>
+
+<style>
+  /* The marquee runs edge to edge, out of the page's text column. */
+  .marquee {
+    margin-top: var(--section);
+    margin-inline: calc(50% - 50vw);
+  }
+</style>
