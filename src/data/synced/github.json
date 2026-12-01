@@ -6,14 +6,14 @@
     "location": "India",
     "website": "https://singhamandeep007.github.io/",
     "avatarUrl": "https://avatars.githubusercontent.com/u/55043082?u=d22f0e9aad8a728baa38e2f1182be1a79655106d&v=4",
-    "followers": 27,
+    "followers": 25,
     "following": 51
   },
   "stats": {
-    "publicRepos": 64,
-    "totalStars": 57,
-    "pullRequests": 41,
-    "commitsLastYear": 255,
+    "publicRepos": 69,
+    "totalStars": 59,
+    "pullRequests": 49,
+    "commitsLastYear": 272,
     "languages": 17
   },
   "pinned": [
@@ -28,37 +28,42 @@
     {
       "name": "TypeScript",
       "color": "#3178c6",
-      "share": 35.8
+      "share": 33.6
     },
     {
       "name": "JavaScript",
       "color": "#f1e05a",
-      "share": 21
+      "share": 19.3
     },
     {
       "name": "HTML",
       "color": "#e34c26",
-      "share": 13.3
+      "share": 12.2
     },
     {
       "name": "Go",
       "color": "#00ADD8",
-      "share": 10.6
+      "share": 9.8
+    },
+    {
+      "name": "Python",
+      "color": "#3572A5",
+      "share": 8
     },
     {
       "name": "SCSS",
       "color": "#c6538c",
-      "share": 6.3
+      "share": 5.8
     },
     {
       "name": "CSS",
       "color": "#663399",
-      "share": 4.9
+      "share": 4.4
     },
     {
       "name": "Less",
       "color": "#1d365d",
-      "share": 4.6
+      "share": 4.2
     },
     {
       "name": "Shell",
@@ -76,14 +81,14 @@
       "share": 0.6
     },
     {
-      "name": "Python",
-      "color": "#3572A5",
-      "share": 0.6
-    },
-    {
       "name": "EJS",
       "color": "#a91e50",
-      "share": 0.3
+      "share": 0.2
+    },
+    {
+      "name": "Dockerfile",
+      "color": "#384d54",
+      "share": 0.1
     },
     {
       "name": "Markdown",
@@ -93,11 +98,6 @@
     {
       "name": "MDX",
       "color": "#fcb32c",
-      "share": 0.1
-    },
-    {
-      "name": "Dockerfile",
-      "color": "#384d54",
       "share": 0.1
     },
     {
@@ -124,8 +124,7 @@
       "topics": [],
       "forkOf": "AdventOfJavaScript/2023-12-00__starter",
       "createdAt": "2023-12-05T20:14:28Z",
-      "pushedAt": "2023-12-04T00:37:56Z",
-      "portfolio": null
+      "pushedAt": "2023-12-04T00:37:56Z"
     },
     {
       "name": "algorithms-and-data-structures",
@@ -143,8 +142,7 @@
       ],
       "forkOf": null,
       "createdAt": "2020-10-29T13:43:30Z",
-      "pushedAt": "2026-02-23T15:33:36Z",
-      "portfolio": null
+      "pushedAt": "2026-02-23T15:33:36Z"
     },
     {
       "name": "angular-phonecat",
@@ -158,8 +156,7 @@
       "topics": [],
       "forkOf": "angular/angular-phonecat",
       "createdAt": "2024-05-16T13:44:27Z",
-      "pushedAt": "2024-05-25T09:04:26Z",
-      "portfolio": null
+      "pushedAt": "2024-05-25T09:04:26Z"
     },
     {
       "name": "barkreels",
@@ -180,8 +177,7 @@
       ],
       "forkOf": null,
       "createdAt": "2026-08-16T06:02:29Z",
-      "pushedAt": "2026-08-16T06:56:25Z",
-      "portfolio": null
+      "pushedAt": "2026-08-16T06:56:25Z"
     },
     {
       "name": "beaconlog",
@@ -195,8 +191,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-08-09T06:06:53Z",
-      "pushedAt": "2026-08-09T06:22:09Z",
-      "portfolio": null
+      "pushedAt": "2026-08-09T06:22:09Z"
     },
     {
       "name": "chain-calculator-app",
@@ -210,8 +205,21 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2024-12-26T03:42:33Z",
-      "pushedAt": "2024-12-26T05:29:57Z",
-      "portfolio": null
+      "pushedAt": "2024-12-26T05:29:57Z"
+    },
+    {
+      "name": "claude-session-archive",
+      "url": "https://github.com/singhAmandeep007/claude-session-archive",
+      "description": "Claude Code plugin: permanent, readable archive of every session with file versions and artifacts",
+      "homepage": null,
+      "stars": 1,
+      "forks": 0,
+      "language": "Python",
+      "languageColor": "#3572A5",
+      "topics": [],
+      "forkOf": null,
+      "createdAt": "2026-09-24T17:16:17Z",
+      "pushedAt": "2026-11-17T14:59:28Z"
     },
     {
       "name": "cli-organize",
@@ -225,8 +233,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-02-15T14:39:27Z",
-      "pushedAt": "2026-02-15T14:43:43Z",
-      "portfolio": null
+      "pushedAt": "2026-02-15T14:43:43Z"
     },
     {
       "name": "cli-organize-go",
@@ -240,8 +247,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-02-15T14:39:42Z",
-      "pushedAt": "2026-02-15T14:42:11Z",
-      "portfolio": null
+      "pushedAt": "2026-02-15T14:42:11Z"
     },
     {
       "name": "cli-organize-py",
@@ -255,8 +261,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-02-15T14:39:50Z",
-      "pushedAt": "2026-02-15T14:42:25Z",
-      "portfolio": null
+      "pushedAt": "2026-02-15T14:42:25Z"
     },
     {
       "name": "cloned-ecomm",
@@ -270,8 +275,7 @@
       "topics": [],
       "forkOf": "dhij/ecomm",
       "createdAt": "2025-05-01T19:30:17Z",
-      "pushedAt": "2025-03-30T04:33:15Z",
-      "portfolio": null
+      "pushedAt": "2025-03-30T04:33:15Z"
     },
     {
       "name": "codecrafters",
@@ -285,8 +289,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2024-12-07T04:36:02Z",
-      "pushedAt": "2026-02-22T14:36:45Z",
-      "portfolio": null
+      "pushedAt": "2026-02-22T14:36:45Z"
     },
     {
       "name": "codecrafters-claude-code-typescript",
@@ -300,8 +303,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-02-22T14:32:30Z",
-      "pushedAt": "2026-02-22T14:33:34Z",
-      "portfolio": null
+      "pushedAt": "2026-02-22T14:33:34Z"
     },
     {
       "name": "codecrafters-http-server-typescript",
@@ -315,8 +317,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2024-12-07T16:16:28Z",
-      "pushedAt": "2024-12-07T18:12:39Z",
-      "portfolio": null
+      "pushedAt": "2024-12-07T18:12:39Z"
     },
     {
       "name": "codecrafters-shell-go",
@@ -330,8 +331,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2024-12-07T04:43:28Z",
-      "pushedAt": "2026-02-22T17:18:55Z",
-      "portfolio": null
+      "pushedAt": "2026-02-22T17:18:55Z"
     },
     {
       "name": "coders-league",
@@ -350,8 +350,7 @@
       ],
       "forkOf": null,
       "createdAt": "2021-02-10T15:14:36Z",
-      "pushedAt": "2025-04-06T18:15:26Z",
-      "portfolio": null
+      "pushedAt": "2025-04-06T18:15:26Z"
     },
     {
       "name": "covid-tracker-india",
@@ -370,8 +369,7 @@
       ],
       "forkOf": null,
       "createdAt": "2020-09-05T19:05:09Z",
-      "pushedAt": "2024-05-22T18:36:48Z",
-      "portfolio": null
+      "pushedAt": "2024-05-22T18:36:48Z"
     },
     {
       "name": "covid-tracker-world",
@@ -391,8 +389,7 @@
       ],
       "forkOf": null,
       "createdAt": "2020-07-28T06:40:42Z",
-      "pushedAt": "2026-09-14T08:43:06Z",
-      "portfolio": null
+      "pushedAt": "2026-09-14T08:43:06Z"
     },
     {
       "name": "csv-uploader-nodejs",
@@ -406,8 +403,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-09-14T04:13:57Z",
-      "pushedAt": "2026-09-14T04:16:22Z",
-      "portfolio": null
+      "pushedAt": "2026-09-14T04:16:22Z"
     },
     {
       "name": "dev-squad",
@@ -421,8 +417,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2020-01-24T11:44:26Z",
-      "pushedAt": "2024-07-13T05:20:20Z",
-      "portfolio": null
+      "pushedAt": "2024-07-13T05:20:20Z"
     },
     {
       "name": "devops-directive-kubernetes-course",
@@ -436,8 +431,7 @@
       "topics": [],
       "forkOf": "sidpalas/devops-directive-kubernetes-course",
       "createdAt": "2025-06-29T09:45:30Z",
-      "pushedAt": "2025-06-12T14:19:54Z",
-      "portfolio": null
+      "pushedAt": "2025-06-12T14:19:54Z"
     },
     {
       "name": "eden-cutshort-assignment",
@@ -455,8 +449,7 @@
       ],
       "forkOf": null,
       "createdAt": "2022-06-12T11:39:56Z",
-      "pushedAt": "2026-09-14T08:47:16Z",
-      "portfolio": null
+      "pushedAt": "2026-09-14T08:47:16Z"
     },
     {
       "name": "eight-queens-problem-visualizer",
@@ -474,8 +467,7 @@
       ],
       "forkOf": null,
       "createdAt": "2022-04-26T15:15:39Z",
-      "pushedAt": "2026-01-24T14:22:53Z",
-      "portfolio": null
+      "pushedAt": "2026-01-24T14:22:53Z"
     },
     {
       "name": "fcc-learn-http-assets",
@@ -489,8 +481,7 @@
       "topics": [],
       "forkOf": "bootdotdev/fcc-learn-http-assets",
       "createdAt": "2023-12-11T17:26:03Z",
-      "pushedAt": "2023-08-13T16:59:41Z",
-      "portfolio": null
+      "pushedAt": "2023-08-13T16:59:41Z"
     },
     {
       "name": "gcp-pet-theory",
@@ -504,8 +495,7 @@
       "topics": [],
       "forkOf": "rosera/pet-theory",
       "createdAt": "2025-05-01T17:14:05Z",
-      "pushedAt": "2024-10-31T10:29:35Z",
-      "portfolio": null
+      "pushedAt": "2024-10-31T10:29:35Z"
     },
     {
       "name": "go-boilerplate",
@@ -519,8 +509,7 @@
       "topics": [],
       "forkOf": "sriniously/go-boilerplate",
       "createdAt": "2026-04-12T15:36:01Z",
-      "pushedAt": "2025-08-06T05:13:57Z",
-      "portfolio": null
+      "pushedAt": "2025-08-06T05:13:57Z"
     },
     {
       "name": "go-resources",
@@ -534,8 +523,7 @@
       "topics": [],
       "forkOf": "matt4biz/go-resources",
       "createdAt": "2024-12-19T03:06:29Z",
-      "pushedAt": "2024-10-25T21:39:36Z",
-      "portfolio": null
+      "pushedAt": "2024-10-25T21:39:36Z"
     },
     {
       "name": "hister",
@@ -547,10 +535,9 @@
       "language": "Go",
       "languageColor": "#00ADD8",
       "topics": [],
-      "forkOf": "asciimoo/hister",
+      "forkOf": "asciimoo/nogon",
       "createdAt": "2026-03-01T07:29:23Z",
-      "pushedAt": "2026-03-01T13:52:17Z",
-      "portfolio": null
+      "pushedAt": "2026-03-01T13:52:17Z"
     },
     {
       "name": "immersive-language-learning-with-live-api",
@@ -564,8 +551,7 @@
       "topics": [],
       "forkOf": "ZackAkil/immersive-language-learning-with-live-api",
       "createdAt": "2026-01-18T16:37:46Z",
-      "pushedAt": "2026-01-15T19:49:19Z",
-      "portfolio": null
+      "pushedAt": "2026-01-15T19:49:19Z"
     },
     {
       "name": "india-geoJSON",
@@ -579,8 +565,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2022-01-18T05:53:01Z",
-      "pushedAt": "2024-05-22T13:28:13Z",
-      "portfolio": null
+      "pushedAt": "2024-05-22T13:28:13Z"
     },
     {
       "name": "kana-dojo",
@@ -594,8 +579,7 @@
       "topics": [],
       "forkOf": "lingdojo/kana-dojo",
       "createdAt": "2026-03-01T06:28:31Z",
-      "pushedAt": "2026-03-01T07:15:56Z",
-      "portfolio": null
+      "pushedAt": "2026-03-01T07:15:56Z"
     },
     {
       "name": "learn-cicd-starter",
@@ -609,8 +593,7 @@
       "topics": [],
       "forkOf": "bootdotdev/learn-cicd-starter",
       "createdAt": "2024-09-17T17:23:01Z",
-      "pushedAt": "2024-09-30T04:31:18Z",
-      "portfolio": null
+      "pushedAt": "2024-09-30T04:31:18Z"
     },
     {
       "name": "learning-hub",
@@ -628,8 +611,7 @@
       ],
       "forkOf": null,
       "createdAt": "2025-05-27T18:39:58Z",
-      "pushedAt": "2026-04-05T02:18:48Z",
-      "portfolio": null
+      "pushedAt": "2026-04-05T02:18:48Z"
     },
     {
       "name": "livecell",
@@ -643,8 +625,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-09-14T14:33:05Z",
-      "pushedAt": "2026-09-14T14:41:22Z",
-      "portfolio": null
+      "pushedAt": "2026-09-14T14:41:22Z"
     },
     {
       "name": "manga-reader-assignment",
@@ -661,8 +642,7 @@
       ],
       "forkOf": null,
       "createdAt": "2021-04-04T10:34:15Z",
-      "pushedAt": "2021-12-23T08:26:34Z",
-      "portfolio": null
+      "pushedAt": "2021-12-23T08:26:34Z"
     },
     {
       "name": "movie-vs-movie",
@@ -676,8 +656,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2020-07-09T13:25:29Z",
-      "pushedAt": "2024-05-21T07:01:28Z",
-      "portfolio": null
+      "pushedAt": "2024-05-21T07:01:28Z"
     },
     {
       "name": "n8n",
@@ -691,8 +670,7 @@
       "topics": [],
       "forkOf": "n8n-io/n8n",
       "createdAt": "2025-09-01T13:49:45Z",
-      "pushedAt": "2025-10-27T09:50:57Z",
-      "portfolio": null
+      "pushedAt": "2025-10-27T09:50:57Z"
     },
     {
       "name": "onenote-mcp",
@@ -706,8 +684,49 @@
       "topics": [],
       "forkOf": "danosb/onenote-mcp",
       "createdAt": "2026-07-18T14:16:36Z",
-      "pushedAt": "2026-08-04T17:39:37Z",
-      "portfolio": null
+      "pushedAt": "2026-08-04T17:39:37Z"
+    },
+    {
+      "name": "perjury",
+      "url": "https://github.com/singhAmandeep007/perjury",
+      "description": "A jury for pull requests: comment /perjury and every claim in the description is checked. Built on Fly.io Sprites.",
+      "homepage": null,
+      "stars": 1,
+      "forks": 0,
+      "language": "TypeScript",
+      "languageColor": "#3178c6",
+      "topics": [],
+      "forkOf": null,
+      "createdAt": "2026-11-28T10:39:14Z",
+      "pushedAt": "2026-11-30T15:19:51Z"
+    },
+    {
+      "name": "perjury-demo-shop",
+      "url": "https://github.com/singhAmandeep007/perjury-demo-shop",
+      "description": "Sample repo for Perjury, a court for coding agents",
+      "homepage": null,
+      "stars": 0,
+      "forks": 0,
+      "language": "JavaScript",
+      "languageColor": "#f1e05a",
+      "topics": [],
+      "forkOf": null,
+      "createdAt": "2026-11-28T10:33:34Z",
+      "pushedAt": "2026-11-28T10:35:47Z"
+    },
+    {
+      "name": "perjury-eshop",
+      "url": "https://github.com/singhAmandeep007/perjury-eshop",
+      "description": "Sample eshop monorepo that Perjury puts on trial",
+      "homepage": null,
+      "stars": 0,
+      "forks": 0,
+      "language": "Go",
+      "languageColor": "#00ADD8",
+      "topics": [],
+      "forkOf": null,
+      "createdAt": "2026-11-28T11:25:08Z",
+      "pushedAt": "2026-11-28T11:25:31Z"
     },
     {
       "name": "programming-with-go-modules-3270040",
@@ -721,8 +740,7 @@
       "topics": [],
       "forkOf": "LinkedInLearning/programming-with-go-modules-3270040",
       "createdAt": "2025-04-05T17:15:31Z",
-      "pushedAt": "2025-04-05T17:17:06Z",
-      "portfolio": null
+      "pushedAt": "2025-04-05T17:17:06Z"
     },
     {
       "name": "rate-limited-fuzzy-search",
@@ -739,8 +757,7 @@
       ],
       "forkOf": null,
       "createdAt": "2022-04-18T18:02:27Z",
-      "pushedAt": "2024-05-22T12:49:35Z",
-      "portfolio": null
+      "pushedAt": "2024-05-22T12:49:35Z"
     },
     {
       "name": "react-vite-boilerplate",
@@ -764,8 +781,7 @@
       ],
       "forkOf": null,
       "createdAt": "2024-11-17T12:40:34Z",
-      "pushedAt": "2026-04-04T11:59:47Z",
-      "portfolio": null
+      "pushedAt": "2026-04-04T11:59:47Z"
     },
     {
       "name": "ReMinder",
@@ -796,8 +812,7 @@
       ],
       "forkOf": null,
       "createdAt": "2024-04-13T04:08:31Z",
-      "pushedAt": "2026-08-08T15:10:25Z",
-      "portfolio": null
+      "pushedAt": "2026-08-08T15:10:25Z"
     },
     {
       "name": "rgb-color-guess-game",
@@ -811,8 +826,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2020-01-03T16:49:34Z",
-      "pushedAt": "2020-10-10T07:54:14Z",
-      "portfolio": null
+      "pushedAt": "2020-10-10T07:54:14Z"
     },
     {
       "name": "saas-boilerplate",
@@ -826,8 +840,7 @@
       "topics": [],
       "forkOf": "apptension/saas-boilerplate",
       "createdAt": "2024-12-29T06:11:06Z",
-      "pushedAt": "2024-12-11T19:20:55Z",
-      "portfolio": null
+      "pushedAt": "2024-12-11T19:20:55Z"
     },
     {
       "name": "sasslabsco-frontend-assignment",
@@ -841,8 +854,21 @@
       "topics": [],
       "forkOf": "saaslabsco/frontend-assignment",
       "createdAt": "2025-01-17T16:32:07Z",
-      "pushedAt": "2025-01-19T11:22:03Z",
-      "portfolio": null
+      "pushedAt": "2025-01-19T11:22:03Z"
+    },
+    {
+      "name": "scrapper",
+      "url": "https://github.com/singhAmandeep007/scrapper",
+      "description": "Modular web-harvesting framework on Crawl4AI, runnable as a local REST + MCP service",
+      "homepage": null,
+      "stars": 0,
+      "forks": 0,
+      "language": "Python",
+      "languageColor": "#3572A5",
+      "topics": [],
+      "forkOf": null,
+      "createdAt": "2026-10-10T08:50:50Z",
+      "pushedAt": "2026-11-30T17:23:58Z"
     },
     {
       "name": "scrollable-table-visible-rows",
@@ -859,8 +885,7 @@
       ],
       "forkOf": null,
       "createdAt": "2021-04-29T05:53:37Z",
-      "pushedAt": "2024-05-23T03:27:25Z",
-      "portfolio": null
+      "pushedAt": "2024-05-23T03:27:25Z"
     },
     {
       "name": "simple-e2e-automation",
@@ -874,8 +899,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-03-05T04:59:11Z",
-      "pushedAt": "2026-03-05T05:01:47Z",
-      "portfolio": null
+      "pushedAt": "2026-03-05T05:01:47Z"
     },
     {
       "name": "singhAmandeep007",
@@ -889,8 +913,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2021-12-08T05:47:08Z",
-      "pushedAt": "2025-01-12T18:14:58Z",
-      "portfolio": null
+      "pushedAt": "2025-01-12T18:14:58Z"
     },
     {
       "name": "singhAmandeep007.github.io",
@@ -907,8 +930,7 @@
       ],
       "forkOf": null,
       "createdAt": "2021-12-12T08:29:20Z",
-      "pushedAt": "2026-04-05T05:36:39Z",
-      "portfolio": null
+      "pushedAt": "2026-04-05T05:36:39Z"
     },
     {
       "name": "social-media-feed",
@@ -925,8 +947,7 @@
       ],
       "forkOf": null,
       "createdAt": "2024-05-04T17:19:25Z",
-      "pushedAt": "2024-05-21T03:01:41Z",
-      "portfolio": null
+      "pushedAt": "2024-05-21T03:01:41Z"
     },
     {
       "name": "Spoon-Knife",
@@ -940,8 +961,7 @@
       "topics": [],
       "forkOf": "octocat/Spoon-Knife",
       "createdAt": "2020-05-16T08:01:04Z",
-      "pushedAt": "2020-05-16T08:11:23Z",
-      "portfolio": null
+      "pushedAt": "2020-05-16T08:11:23Z"
     },
     {
       "name": "Storybook-Courses",
@@ -955,8 +975,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2023-11-25T15:20:57Z",
-      "pushedAt": "2023-11-26T07:48:21Z",
-      "portfolio": null
+      "pushedAt": "2023-11-26T07:48:21Z"
     },
     {
       "name": "swot",
@@ -970,8 +989,7 @@
       "topics": [],
       "forkOf": "JetBrains/swot",
       "createdAt": "2026-03-11T03:09:13Z",
-      "pushedAt": "2026-03-11T03:52:16Z",
-      "portfolio": null
+      "pushedAt": "2026-03-11T03:52:16Z"
     },
     {
       "name": "type-challenges",
@@ -985,8 +1003,7 @@
       "topics": [],
       "forkOf": "type-challenges/type-challenges",
       "createdAt": "2023-05-25T04:34:31Z",
-      "pushedAt": "2023-06-09T13:50:40Z",
-      "portfolio": null
+      "pushedAt": "2023-06-09T13:50:40Z"
     },
     {
       "name": "typescript-design-patterns",
@@ -1000,8 +1017,7 @@
       "topics": [],
       "forkOf": "manikbajaj/typescript-design-patterns",
       "createdAt": "2026-05-19T08:27:47Z",
-      "pushedAt": "2023-11-15T13:19:38Z",
-      "portfolio": null
+      "pushedAt": "2023-11-15T13:19:38Z"
     },
     {
       "name": "until",
@@ -1015,8 +1031,7 @@
       "topics": [],
       "forkOf": "kettanaito/until-async",
       "createdAt": "2024-02-10T11:11:41Z",
-      "pushedAt": "2024-02-12T10:14:32Z",
-      "portfolio": null
+      "pushedAt": "2024-02-12T10:14:32Z"
     },
     {
       "name": "upptime",
@@ -1030,8 +1045,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2024-12-07T15:18:33Z",
-      "pushedAt": "2025-04-05T01:36:12Z",
-      "portfolio": null
+      "pushedAt": "2025-04-05T01:36:12Z"
     },
     {
       "name": "vscode-agentic-coding",
@@ -1045,8 +1059,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-04-18T08:43:18Z",
-      "pushedAt": "2026-04-18T19:21:48Z",
-      "portfolio": null
+      "pushedAt": "2026-04-18T19:21:48Z"
     },
     {
       "name": "wouter",
@@ -1060,8 +1073,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2026-02-28T03:14:13Z",
-      "pushedAt": "2026-09-09T15:42:59Z",
-      "portfolio": null
+      "pushedAt": "2026-09-09T15:42:59Z"
     },
     {
       "name": "yoga-2020-MRIIRS",
@@ -1075,8 +1087,7 @@
       "topics": [],
       "forkOf": null,
       "createdAt": "2020-06-15T22:14:38Z",
-      "pushedAt": "2026-09-14T08:37:13Z",
-      "portfolio": null
+      "pushedAt": "2026-09-14T08:37:13Z"
     },
     {
       "name": "You-Dont-Know-JS",
@@ -1090,17 +1101,16 @@
       "topics": [],
       "forkOf": "getify/You-Dont-Know-JS",
       "createdAt": "2022-07-08T06:12:13Z",
-      "pushedAt": "2026-05-25T17:56:55Z",
-      "portfolio": null
+      "pushedAt": "2026-05-25T17:56:55Z"
     }
   ],
   "contributions": [
     {
       "title": "Allow base_url to include subfolder path",
-      "url": "https://github.com/asciimoo/hister/pull/133",
-      "repo": "asciimoo/hister",
-      "repoUrl": "https://github.com/asciimoo/hister",
-      "repoStars": 6076,
+      "url": "https://github.com/asciimoo/nogon/pull/133",
+      "repo": "asciimoo/nogon",
+      "repoUrl": "https://github.com/asciimoo/nogon",
+      "repoStars": 6414,
       "mergedAt": "2026-03-01T14:05:56Z"
     },
     {
@@ -1108,7 +1118,7 @@
       "url": "https://github.com/lingdojo/kana-dojo/pull/6600",
       "repo": "lingdojo/kana-dojo",
       "repoUrl": "https://github.com/lingdojo/kana-dojo",
-      "repoStars": 3668,
+      "repoStars": 3935,
       "mergedAt": "2026-03-01T07:19:30Z"
     },
     {
@@ -1116,7 +1126,7 @@
       "url": "https://github.com/lingdojo/kana-dojo/pull/6597",
       "repo": "lingdojo/kana-dojo",
       "repoUrl": "https://github.com/lingdojo/kana-dojo",
-      "repoStars": 3668,
+      "repoStars": 3935,
       "mergedAt": "2026-03-01T07:09:18Z"
     },
     {
@@ -1124,7 +1134,7 @@
       "url": "https://github.com/lingdojo/kana-dojo/pull/6588",
       "repo": "lingdojo/kana-dojo",
       "repoUrl": "https://github.com/lingdojo/kana-dojo",
-      "repoStars": 3668,
+      "repoStars": 3935,
       "mergedAt": "2026-03-01T07:00:31Z"
     },
     {
@@ -1132,7 +1142,7 @@
       "url": "https://github.com/kettanaito/until-async/pull/30",
       "repo": "kettanaito/until-async",
       "repoUrl": "https://github.com/kettanaito/until-async",
-      "repoStars": 627,
+      "repoStars": 625,
       "mergedAt": "2024-02-11T12:34:18Z"
     }
   ],
@@ -3752,9 +3762,9 @@
     },
     {
       "year": 2026,
-      "total": 354,
+      "total": 418,
       "firstDate": "2026-01-01",
-      "levels": "00000100000001100100000200000000000000000040040000014200022300010000010001100001210000012114422000000100000210000000000000000000000000000010000000001001000200010000000000000001000000000000000000000011000000000000000000002210001200100000000000000000200100004002010110111000000000001010010010000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "levels": "00000100000001100100000200000000000000000040040000014200022300010000010001100001210000012114422000000100000210000000000000000000000000000010000000001001000200010000000000000001000000000000000000000011000000000000000000002210001200100000000000000000200100004002010110111000000000001020010011001000110000042010000100000000100020000003010000000000000000000000000000000",
       "counts": [
         0,
         0,
@@ -4038,13 +4048,36 @@
         0,
         2,
         0,
-        3,
+        5,
         0,
         0,
         2,
         0,
         0,
         3,
+        1,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        19,
+        7,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2,
         0,
         0,
         0,
@@ -4053,43 +4086,20 @@
         0,
         0,
         0,
+        3,
+        0,
+        0,
+        0,
+        6,
         0,
         0,
         0,
         0,
         0,
         0,
+        14,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
+        4,
         0,
         0,
         0,

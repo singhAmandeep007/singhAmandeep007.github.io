@@ -1,6 +1,40 @@
 {
   "articles": [
     {
+      "id": 5152821,
+      "title": "I Built a Jury for Pull Requests: What Fly.io Sprites Taught Me About \"Tests Pass\"",
+      "url": "https://dev.to/singhamandeep007/i-built-a-jury-for-pull-requests-what-flyio-sprites-taught-me-about-tests-pass-103p",
+      "description": "\"Fixed weak password hashing. Unit and API tests pass. There is no performance impact.\"  Would you...",
+      "publishedAt": "2026-11-30T15:18:37Z",
+      "tags": [
+        "ai",
+        "github",
+        "devops",
+        "typescript"
+      ],
+      "readingMinutes": 4,
+      "reactions": 9,
+      "comments": 2,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fdtrwozkgv5f0b29ozjro.png"
+    },
+    {
+      "id": 5061248,
+      "title": "Keep every Claude Code chat forever, at zero token cost",
+      "url": "https://dev.to/singhamandeep007/keep-every-claude-code-chat-forever-at-zero-token-cost-4n6g",
+      "description": "Claude Code deletes CLI and VS Code transcripts after 30 days by default (cleanupPeriodDays). It also...",
+      "publishedAt": "2026-11-18T03:39:57Z",
+      "tags": [
+        "claude",
+        "ai",
+        "opensource",
+        "productivity"
+      ],
+      "readingMinutes": 3,
+      "reactions": 6,
+      "comments": 0,
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fo5jwmtop8qzf0ste7qgi.jpg"
+    },
+    {
       "id": 4414165,
       "title": "Making a dog talk with zero backend. 🐶✨\n\nBuilt an entirely client-side pipeline to animate talking pets:\n - ✂️ In-browser image segmentation\n - 👄 Real-time WebGL lip-syncing\n - 🎬 Native MP4 export (all in the browser)\n\nNo servers, no GPU compute bills",
       "url": "https://dev.to/singhamandeep007/making-a-dog-talk-with-zero-backend-built-an-entirely-client-side-pipeline-to-animate-3mkd",
@@ -103,7 +137,7 @@
     },
     {
       "id": 4179498,
-      "title": "I Rewrote a OneNote MCP Server in TypeScript — Here's What I Learned About Microsoft Graph Auth",
+      "title": "I Rewrote a OneNote MCP Server in TypeScript - Here's What I Learned About Microsoft Graph Auth",
       "url": "https://dev.to/singhamandeep007/i-rewrote-a-onenote-mcp-server-in-typescript-heres-what-i-learned-about-microsoft-graph-auth-5933",
       "description": "If you use Claude, Cursor, or any MCP-compatible AI assistant, you've probably noticed how useful it...",
       "publishedAt": "2026-07-19T11:57:24Z",
@@ -116,7 +150,7 @@
       "readingMinutes": 6,
       "reactions": 13,
       "comments": 10,
-      "cover": null
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fs9221hcrq7bxpfyfvall.jpg"
     },
     {
       "id": 3508318,
@@ -179,13 +213,13 @@
       "readingMinutes": 5,
       "reactions": 5,
       "comments": 0,
-      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.amazonaws.com%2Fuploads%2Farticles%2Fgn89mur1ktx938xjdjn5.png"
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fa485g6vmsqahlepcsts0.jpg"
     },
     {
       "id": 3455657,
       "title": "How I Built My Portfolio Website with React + Vite: Themes, Particles, GitHub Visualizations, and a Dev.to-Powered Posts Page",
       "url": "https://dev.to/singhamandeep007/how-i-built-my-portfolio-website-with-react-vite-themes-particles-github-visualizations-and-a-37ba",
-      "description": "A deep dive into how I designed and built my portfolio website with React + Vite, including themes, particles, resume animation, GitHub visualizations, Projects and Posts pages, and responsive architecture.",
+      "description": "How I Built My Portfolio Website with React + Vite: Themes, Particles, GitHub...",
       "publishedAt": "2026-04-05T06:00:06Z",
       "tags": [
         "react",
@@ -196,7 +230,7 @@
       "readingMinutes": 5,
       "reactions": 6,
       "comments": 0,
-      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fres.cloudinary.com%2Fdryiuvv1l%2Fimage%2Fupload%2Fv1775368702%2Fportfolio-blog%2Fhome.png"
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fsuyei2z0ap8bmuqxcomj.jpg"
     },
     {
       "id": 3445234,
@@ -261,9 +295,9 @@
         "n8n"
       ],
       "readingMinutes": 7,
-      "reactions": 9,
+      "reactions": 10,
       "comments": 1,
-      "cover": null
+      "cover": "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fd07i240l9e6dxvd8fdai.jpg"
     },
     {
       "id": 2120210,
