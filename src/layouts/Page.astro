@@ -1,7 +1,8 @@
 ---
 /**
  * Inner-page shell: Base layout plus a consistent page header. With a `scene`, the page's
- * 3D shape sits at the right of the header.
+ * 3D shape sits at the right of the header. The `intro` slot adds to the header beside the
+ * shape (under the lede); the `head` slot goes below that, full width.
  *
  * @example
  *   <Page title="Projects" lede="Open-source work.">...</Page>
@@ -32,6 +33,7 @@ const { title, lede, description = lede, ogImage, schema, kicker, scene } = Astr
       {kicker && <p class="kicker">{kicker}</p>}
       <h1 class="page-title">{title}</h1>
       {lede && <p class="page-lede">{lede}</p>}
+      <slot name="intro" />
     </div>
     <slot name="head" />
   </header>

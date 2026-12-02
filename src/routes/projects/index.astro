@@ -26,10 +26,6 @@ const groups = projectGroupKeys
   lede="Things I've built outside work: AI agents and MCP servers, developer tooling, full-stack products, and the projects that got me here."
   ogImage="/og/projects.png"
 >
-  <nav class="jump" aria-label="Project groups">
-    {groups.map((group) => <a href={`#group-${group.key}`}>{group.label}</a>)}
-  </nav>
-
   <div class="filter" role="group" aria-label="Filter projects by tag" data-filter>
     <button type="button" aria-pressed="true" data-tag="">All</button>
     {
@@ -79,7 +75,7 @@ const groups = projectGroupKeys
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin: -1.5rem 0 3.5rem;
+    margin-bottom: 3.5rem;
   }
 
   .filter button {
@@ -102,25 +98,6 @@ const groups = projectGroupKeys
     border-color: var(--signal);
     background: color-mix(in srgb, var(--signal) 16%, transparent);
     color: var(--text);
-  }
-
-  .jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-bottom: 3rem;
-  }
-
-  .jump a {
-    padding: 0.45rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .jump a:hover {
-    border-color: var(--signal);
   }
 
   .group {
