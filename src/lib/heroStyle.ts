@@ -19,7 +19,7 @@ export const HERO_STYLES = [
 /** Id of one look, e.g. "depth". */
 export type HeroStyleId = (typeof HERO_STYLES)[number]["id"];
 
-export const DEFAULT_HERO_STYLE: HeroStyleId = "shine";
+export const DEFAULT_HERO_STYLE: HeroStyleId = "depth";
 
 const EVENT = "herostylechange";
 const isStyle = (value: unknown): value is HeroStyleId => HERO_STYLES.some((style) => style.id === value);

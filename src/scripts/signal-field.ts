@@ -699,12 +699,11 @@ export async function mountSignalField(
     canvas.height = Math.round(h * dpr);
     // CSS 100vh is the tallest mobile viewport; match the height actually drawn instead.
     canvas.style.height = `${h}px`;
-    // The shape pass runs at a third of the resolution (a quarter on phones); the glyph grid
-    // hides the difference.
-    // An anchored scene is smaller on screen, so it gets a finer buffer.
+    // The shape pass runs at a third of the resolution; the glyph grid hides the difference.
+    // An anchored or staged scene is smaller on screen, so it gets a finer buffer.
     const staged = !anchor && narrow.matches && stage !== null;
     const fitted = anchor ?? (staged ? stage : null);
-    const divisor = isSmall ? 4 : fitted ? 2 : 3;
+    const divisor = fitted ? 2 : 3;
     shapeSize = [Math.max(1, Math.round(canvas.width / divisor)), Math.max(1, Math.round(canvas.height / divisor))];
     gl.bindTexture(gl.TEXTURE_2D, shapeTexture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, shapeSize[0], shapeSize[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -749,9 +748,20 @@ export async function mountSignalField(
   // Loop and input
   // -------------------------------------------------------------------------
 
-  /** Starts a morph to the next shape; `origin` (device pixels) also sends a ripple from there. */
+  /**
+   * Starts a morph to the next shape; `origin` (device pixels) also sends a ripple from there.
+   * With animations off there is no morph: the next shape is drawn at once, so taps and the
+   * timer still step through the shapes and keep the headline in step.
+   */
   const advance = (now: number, origin?: { x: number; y: number }) => {
-    if (!motion) return;
+    if (!motion) {
+      if (scene.shapes.length < 2) return;
+      morph.from = morph.to = (morph.to + 1) % scene.shapes.length;
+      options.onShape?.(scene.shapes[morph.to], morph.to);
+      draw(now);
+      scheduleStill();
+      return;
+    }
     if (origin) Object.assign(ripple, origin, { start: now });
     morph.rested = now;
     if (scene.shapes.length < 2) return; // nothing to morph to; the click still ripples
@@ -794,6 +804,18 @@ export async function mountSignalField(
 
   const start = () => {
     if (motion && !frame && !document.hidden) frame = requestAnimationFrame(loop);
+  };
+
+  // With animations off, a plain timer steps to the next shape every rest period instead of
+  // the frame loop, and only while the scene is on screen and the tab is visible.
+  let still = 0;
+  const scheduleStill = () => {
+    window.clearTimeout(still);
+    still = motion || scene.shapes.length < 2 ? 0 : window.setTimeout(stillTick, settings.morph.rest);
+  };
+  const stillTick = () => {
+    if (!document.hidden && window.scrollY < view.span) advance(performance.now());
+    else scheduleStill();
   };
   const stop = () => {
     cancelAnimationFrame(frame);
@@ -862,6 +884,7 @@ export async function mountSignalField(
       onPointerLeave();
       draw(performance.now());
     }
+    scheduleStill();
     placeCanvas();
     onScroll();
   };
@@ -881,6 +904,7 @@ export async function mountSignalField(
     morph.rested = performance.now();
     options.onShape?.(scene.shapes[0], 0);
     if (!motion) draw(performance.now());
+    scheduleStill();
   };
 
   const themeObserver = new MutationObserver(applyTheme);
@@ -904,6 +928,7 @@ export async function mountSignalField(
   onScroll();
   progress = targetProgress;
   if (!motion) draw(performance.now());
+  scheduleStill();
 
   return {
     animates: canAnimate,
@@ -912,6 +937,7 @@ export async function mountSignalField(
     setScene,
     destroy: () => {
       stop();
+      window.clearTimeout(still);
       themeObserver.disconnect();
       anchorObserver?.disconnect();
       window.removeEventListener("resize", resize);

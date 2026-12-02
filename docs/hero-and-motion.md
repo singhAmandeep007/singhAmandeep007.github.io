@@ -45,7 +45,7 @@ The small cue under the scene (`.morph-cue` in `Hero.astro`) names the current s
 
 The headline under the name changes with each morph.
 All headlines are in the page, stacked in one grid cell, so the hero is as tall as the longest one and never jumps; the active one fades in as the morph starts (`onShape` in `Hero.astro`).
-Only the first is exposed to screen readers and search engines, and it is the one shown with Animations off, where the scene does not morph.
+Only the first is exposed to screen readers and search engines.
 
 A page with a single shape (a project) does not morph; a click there only sends the ripple.
 
@@ -54,19 +54,19 @@ A page with a single shape (a project) does not morph; a click there only sends 
 The theme panel offers four looks under "3D shape" (`HERO_STYLES` in `src/lib/heroStyle.ts`), remembered per browser and used on every page that has a shape.
 Each is a preset in `STYLES` in `signal-field.ts`:
 
-| Look  | What it does                                                                                                        |
-| ----- | ------------------------------------------------------------------------------------------------------------------- |
-| Shine | The default. Soft key and fill lights, light self-shadowing, and a band of light that sweeps across.                |
-| Matte | The same lighting without the sweep and with almost no gloss.                                                       |
-| Depth | One hard light from the side, full self-shadowing, a stronger reflection, and the light follows the cursor further. |
-| Flat  | No lighting: one even tone with a brighter outline. No ghosts or reflection.                                        |
+| Look  | What it does                                                                                                                     |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Shine | Soft key and fill lights, light self-shadowing, and a band of light that sweeps across.                                          |
+| Matte | The same lighting without the sweep and with almost no gloss.                                                                    |
+| Depth | The default. One hard light from the side, full self-shadowing, a stronger reflection, and the light follows the cursor further. |
+| Flat  | No lighting: one even tone with a brighter outline. No ghosts or reflection.                                                     |
 
 A preset sets the strength of each light term (`lights`), `shadow`, `shimmer`, `flat`, where the key light rests (`rest`), how far it follows the cursor (`follow`), and whether ghosts, the reflection and the glow are on.
 
 ### How a frame is drawn
 
 1. **Shape pass.**
-   The current shape is raymarched into a small offscreen buffer (a third of the screen resolution, a quarter on phones).
+   The current shape is raymarched into a small offscreen buffer (a third of the screen resolution, half for the smaller staged and detail-page scenes).
    While morphing, the distance fields and resting views of the old and new shape are blended, so one melts into the other.
    Lighting is a key light that follows the cursor (`keyDirection`), a fill light opposite it, a rim, a specular highlight, soft self-shadows (`keyShadow`) and crease darkening (`occlusion`).
    Two dim "ghost" copies trail off to the right, lagging behind the pointer.
@@ -139,9 +139,10 @@ If the scene cannot start, there is no fallback image: the hero's text stands on
 - Each shape is skipped early when a ray is far from its bounding sphere.
 - Frame times are averaged in windows of 45 frames (`PACE_FRAMES`).
   After the first smooth window the ghost copies fade in; after two slow windows in a row (over `SLOW_FRAME_MS`) ghosts and self-shadows fade out, and stay off for the rest of the browser session.
-- With Animations off, the scene renders one still frame of the first shape, with no cursor effects and no morphing.
+- With Animations off (the default when the device asks for reduced motion), there is no frame loop, cursor effect or morph.
+  The scene draws one still frame per shape and steps to the next on a tap or after the rest period (`scheduleStill` in `signal-field.ts`), so the headline still follows; the timer only runs while the hero is on screen.
   The still frame always belongs to the top of the page, so it scrolls away with it.
-- On software renderers (SwiftShader, llvmpipe), where every frame would block the main thread, it always renders the still frame.
+- On software renderers (SwiftShader, llvmpipe), where every frame would block the main thread, it always works this way.
 - Without WebGL2, `mountSignalField` returns `null` and the page has no scene.
 
 Raw WebGL2 is deliberate.

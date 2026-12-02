@@ -24,7 +24,7 @@ export const sceneSettings = {
   },
 
   /** Glyph size in CSS pixels. Smaller is finer, and costs more to draw. */
-  cell: { home: 12, page: 9, phone: 9 },
+  cell: { home: 12, page: 9, phone: 6 },
 
   /** How the shape answers the cursor. It always turns about its own centre and never moves off it. */
   follow: {

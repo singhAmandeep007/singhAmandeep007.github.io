@@ -26,7 +26,6 @@ const introHtml = richText(profile.intro);
 // Buttons follow src/data/site.ts: a link to a
 // section or page that is off is left out.
 const workLink = linkTo("projects", "home");
-const resumeLink = linkTo("resume");
 // The scroll cue points at whatever comes next on the home page.
 const next = shows("about", "home") ? { href: "#about", label: "About" } : { href: "#contact", label: "contact" };
 ---
@@ -64,13 +63,6 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
         )
       }
       <a class="button" href="#contact" data-contact>Get in touch</a>
-      {
-        resumeLink && (
-          <a class="text-link" href={resumeLink}>
-            Resume
-          </a>
-        )
-      }
     </div>
   </div>
 
@@ -85,10 +77,10 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
 </section>
 
 <script>
-  import { isMotionOn, onMotionChange } from "@/lib/motion";
   import { startScene } from "@/scripts/scene";
 
-  // Start the 3D scene after first paint. With animations off it draws one still frame.
+  // Start the 3D scene after first paint. With animations off it draws still frames and steps
+  // between shapes without morphing, so the headline still follows.
   const cue = document.querySelector<HTMLElement>("[data-morph-cue]");
   // The cue under the scene (wide screens) and the label on the stage (narrow screens).
   const labels = [...document.querySelectorAll<HTMLElement>("[data-morph-label]")];
@@ -101,11 +93,8 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
   };
 
   void startScene({ onShape, stage: document.querySelector("[data-stage]") }).then((field) => {
-    if (!field || !cue) return;
-    // The cue only makes sense while the scene can morph.
-    const showCue = (on: boolean) => (cue.hidden = !(field.animates && on));
-    showCue(isMotionOn());
-    onMotionChange(showCue);
+    // The cue only makes sense once there is a scene to step through.
+    if (field && cue) cue.hidden = false;
   });
 </script>
 
@@ -230,11 +219,6 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
     align-items: center;
     gap: 0.75rem 1rem;
     margin-top: 0.5rem;
-  }
-
-  .text-link {
-    margin-left: 0.25rem;
-    font-weight: 600;
   }
 
   /* Names the current shape under the scene. */
