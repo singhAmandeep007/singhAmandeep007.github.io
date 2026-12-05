@@ -5,7 +5,7 @@
  * @example
  *   <script type="application/ld+json" set:html={JSON.stringify(personGraph())} />
  */
-import { education, profile, skills } from "@/data/profile";
+import { education, experience, profile, skills } from "@/data/profile";
 import { getBadges } from "@/lib/portfolio";
 import { plainText } from "@/lib/richText";
 
@@ -15,6 +15,7 @@ export const WEBSITE_ID = `${profile.site}/#website`;
 /** Person + WebSite nodes, included on every page. */
 export function personGraph() {
   const { certifications } = getBadges();
+  const current = experience.filter((role) => role.end === null);
 
   return {
     "@context": "https://schema.org",
@@ -28,6 +29,7 @@ export function personGraph() {
         url: profile.site,
         email: `mailto:${profile.email}`,
         jobTitle: profile.title,
+        worksFor: current.map((role) => ({ "@type": "Organization", name: role.company, url: role.companyUrl })),
         description: plainText(profile.intro),
         address: {
           "@type": "PostalAddress",
@@ -58,23 +60,5 @@ export function personGraph() {
         inLanguage: "en",
       },
     ],
-  };
-}
-
-/**
- * Extra node for a project page, authored by the person above.
- *
- * @example projectNode({ title: "scrapper", summary: "…", url: "https://…/projects/scrapper", keywords: ["Python"] })
- */
-export function projectNode(input: { title: string; summary: string; url: string; keywords: string[] }) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: input.title,
-    description: input.summary,
-    url: input.url,
-    keywords: input.keywords.join(", "),
-    author: { "@id": PERSON_ID },
-    isPartOf: { "@id": WEBSITE_ID },
   };
 }

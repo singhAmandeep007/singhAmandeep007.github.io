@@ -1,8 +1,8 @@
 /**
  * The glyph scene: a lit 3D object drawn through a hex grid of glyphs, in three tones (shade,
  * mid, highlight). It draws whatever shapes it is given as a compiled scene (see
- * src/lib/shapes/compile.ts): the home page cycles through those in src/content/hero.md, a project
- * page shows its own. With several shapes, a click or a pause of a few seconds morphs to the
+ * src/lib/shapes/compile.ts): the home page cycles through those in src/content/hero.md, and
+ * the dev-only playground and card art pages draw one. With several shapes, a click or a pause of a few seconds morphs to the
  * next one.
  *
  * How it draws, every frame:
@@ -23,7 +23,7 @@
  *
  * The canvas belongs to the top of the page and scrolls away with it (`scroll.mode` "stay"),
  * or stays on screen while the shape rains or fades away ("rain", "fade"). With animations
- * off it renders one still frame of the first shape, which scrolls away with the page. Once
+ * off it draws still frames and steps between shapes, and scrolls away with the page. Once
  * the scene is out of view the render loop stops until it comes back.
  *
  * @example
@@ -541,7 +541,7 @@ export async function mountSignalField(
     reach: 0, // how far the reflection reaches below the glass floor, in device pixels
     span: 1, // scroll distance after which the scene is out of view
     reflect: true, // whether the glass floor shows a reflection
-    framed: false, // fitted to an element (detail page anchor, mobile stage) rather than the home layout
+    framed: false, // fitted to an element (playground anchor, mobile stage) rather than the home layout
   };
   let colors = { tones: new Float32Array(9), ghost: [0.5, 0.5, 0.5] as Rgb, halo: [1, 1, 1] as Rgb, light: false };
 

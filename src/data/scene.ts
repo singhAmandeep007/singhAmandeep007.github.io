@@ -1,5 +1,5 @@
 /**
- * Tuning for the 3D glyph scene, on the home page and on project pages.
+ * Tuning for the 3D glyph scene, on the home page and in the dev-only playground and card art pages.
  *
  * Most values are multipliers: 1 means "as designed", 0.5 half of that, 2 twice. Change a
  * number, save, and the dev server reloads the page. The four looks in the palette button
@@ -19,7 +19,7 @@ export const sceneSettings = {
   size: {
     /** On the home page. */
     home: 1,
-    /** Beside the title of a project page. */
+    /** In the shape playground and card art, where it is fitted to an element. */
     page: 1,
   },
 

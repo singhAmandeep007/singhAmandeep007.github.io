@@ -2,7 +2,7 @@
   "name": "singhamandeep007",
   "private": true,
   "license": "MIT",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Portfolio of Amandeep Singh: senior full-stack and AI engineer",
   "homepage": "https://singhamandeep007.github.io/",
   "author": {
@@ -25,10 +25,10 @@
     "sync": "node scripts/sync.ts",
     "resume:pdf": "node scripts/resume-pdf.ts",
     "new": "node scripts/new.ts",
+    "art": "node scripts/art.ts",
     "audit": "node scripts/audit.ts"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.0",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource-variable/archivo": "^5.3.0",
@@ -37,22 +37,19 @@
     "@tsparticles/engine": "^4.4.0",
     "@tsparticles/shape-image": "^4.4.0",
     "astro": "^7.4.0",
-    "marked": "^18.3.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "marked": "^18.3.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@fontsource/archivo": "^5.3.0",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.10.0",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
     "lighthouse": "^13.6.0",
     "playwright-core": "^1.64.1",
     "prettier": "^3.6.0",
     "prettier-plugin-astro": "^0.14.1",
     "satori": "^0.62.0",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.0",
     "yaml": "^2.9.1"
   }

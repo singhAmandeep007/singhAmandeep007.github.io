@@ -1,19 +1,14 @@
 ---
 title: Rate Limited Fuzzy Search
-summary: An API that fuzzy-searches a list of names behind configurable rate-limiting middleware, with whitelisted and blacklisted routes.
-group: earlier
+summary: A fuzzy-search API behind configurable rate-limiting middleware.
 order: 150
-featured: false
+earlier: true
 repo: rate-limited-fuzzy-search
-tags:
-  - api
-  - node
-  - middleware
-stack:
-  - Node.js
-  - Express
-  - Jest
-media:
-  - src: https://res.cloudinary.com/dryiuvv1l/video/upload/v1716447304/rate-limit-fuzzy-search/rate-limited-fuzzy-search-1716377105542_abcek0_lncdi0.webm
-    caption: Demo
+tags: [backend]
+stack: [Node.js, Express, Jest]
+# A magnifying glass.
+shape:
+  view: front
+  parts:
+    - { svg: ./magnifier.svg, size: 1.5, depth: 0.34, round: 0.03 }
 ---

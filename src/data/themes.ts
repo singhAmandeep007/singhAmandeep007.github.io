@@ -1,6 +1,6 @@
 /**
  * Colour themes, carried over from v1's palette switcher. Each theme sets three colours;
- * every other token (muted text, borders, calendar shades) is derived in global.css.
+ * every other token (muted text, borders, glass) is derived in global.css.
  *
  * @example
  *   document.documentElement.dataset.theme = themes[0].id;

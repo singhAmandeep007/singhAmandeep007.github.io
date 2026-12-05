@@ -19,8 +19,6 @@ export type Role = {
   company: string;
   companyUrl?: string;
   title: string;
-  /** Earlier titles held at the same company, oldest first. */
-  previousTitles?: string[];
   start: string; // YYYY-MM
   end: string | null; // null = present
   location: string;
@@ -52,10 +50,7 @@ export const profile = {
   /** Rich text (src/lib/richText.ts): Markdown links, **bold** and _italic_ work here. */
   intro:
     "Full-stack engineer with 5+ years in TypeScript, React, Next.js, Node.js, Go, Python and Google Cloud. Ships faster with agentic AI workflows, without trading away performance, clean code or long-term maintainability. Self-taught, always learning, and writing about it on [dev.to](https://dev.to/singhamandeep007).",
-  /** Large scroll-revealed statement on the home page. One idea, two sentences at most. */
-  statement:
-    "I'm happiest where performance and developer experience meet. Lately that means AI agents engineers actually trust: grounded in live data, built on typed tools, with a person approving every merge.",
-  /** Longer narrative for the about block and llms.txt. Rich text, like `intro`. */
+  /** Longer narrative, for llms.txt. Rich text, like `intro`. */
   about: [
     "The work covers every phase: research, design, build, deploy, then improving on real feedback. Most of it happens alongside product managers, designers, backend engineers and customers, from the first brainstorm to the demo.",
     "Day to day that means enterprise products used by thousands of customers, data pipelines and analytics tooling, automation that removes repetitive engineering chores, and AI agents grounded in live data. Performance, clean code, testing, security and good developer tooling run through all of it, along with customer queries and feedback, and agile delivery across several projects at once.",
@@ -78,12 +73,11 @@ export const experience: Role[] = [
     company: "Egnyte",
     companyUrl: "https://www.egnyte.com",
     title: "Full-stack Software Engineer",
-    previousTitles: ["Frontend Engineer"],
     start: "2022-08",
     end: null,
     location: "Remote, India",
     summary:
-      "Sole frontend engineer on a cross-functional team that owns a data migration product, which moves petabytes of customer data across 1,000+ customer domains. The work runs from UI architecture through backend services, CI and on-call.",
+      "Own a petabyte-scale data migration product serving 1,000+ customer domains, driving work across frontend and backend architecture, UX, performance, cloud security, analytics, developer tooling and customer support.",
     highlights: [
       "Rebuilt the migration app's frontend toolchain: cold builds 90% faster (under 10 s), hot reload 95% faster (under 500 ms), tests 75% faster, and a 28% smaller bundle, behind a hardened Jenkins pipeline.",
       "Built Claude-based internal tools used daily: a Slack assistant connected to Jira, BigQuery and Grafana over MCP that diagnoses escalations against past tickets and live data, and an agent that takes a security ticket through CVE research, patching and verification to a reviewable merge request.",

@@ -1,4 +1,4 @@
-/** Serves /llms-full.txt: /llms.txt plus every project's highlights, numbers and stack. */
+/** Serves /llms-full.txt: /llms.txt plus every project's stack, topics and links. */
 import type { APIRoute } from "astro";
 
 import { buildLlmsText } from "@/lib/llms";

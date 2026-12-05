@@ -21,33 +21,32 @@ How the site is put together: what renders where, how data flows into pages, and
 
 ## Stack
 
-| Piece              | Choice                                                   |
-| ------------------ | -------------------------------------------------------- |
-| Framework          | Astro 7, static output, Node 22 (pinned in `.nvmrc`)     |
-| Interactive island | React 19, only for the contributions calendar            |
-| 3D scene           | Raw WebGL2 (`src/scripts/signal-field.ts`), no library   |
-| Background         | tsparticles 4 (`src/scripts/particles.ts`)               |
-| Fonts              | Archivo and JetBrains Mono, self-hosted via Fontsource   |
-| Images             | `astro:assets` (responsive WebP for local media)         |
-| OG images          | satori + resvg at build time                             |
-| Resume PDF         | Chrome via playwright-core, from a private build (local) |
-| Hosting            | GitHub Pages via GitHub Actions                          |
+| Piece      | Choice                                                    |
+| ---------- | --------------------------------------------------------- |
+| Framework  | Astro 7, static output, Node 22 (pinned in `.nvmrc`)      |
+| 3D scene   | Raw WebGL2 (`src/scripts/signal-field.ts`), no library    |
+| Background | tsparticles 4 (`src/scripts/particles.ts`)                |
+| Fonts      | Archivo and JetBrains Mono, self-hosted via Fontsource    |
+| Card art   | Drawn from 3D shapes by Chrome, committed (`npm run art`) |
+| OG images  | satori + resvg at build time                              |
+| Resume PDF | Chrome via playwright-core, from a private build (local)  |
+| Hosting    | GitHub Pages via GitHub Actions                           |
 
 ## Folder map
 
 ```text
 src/
-  content.config.ts      Schemas for the projects and work collections
+  content.config.ts      Schemas for the projects and hero collections
   content/
-    projects/<slug>/     index.md + media for each project
+    projects/<slug>/     index.md, the shape's SVG and art.webp for each project
     hero.md              The home page's shapes and the headline for each
   data/
     profile.ts           Identity, experience, education, skills
-    groups.ts            Project groups and their headings
+    tags.ts              Every project tag, in filter order
     themes.ts            Colour themes for the palette panel
     shapes.ts            Named 3D shapes, used by hero.md and by entries
     scene.ts             Tuning for the 3D scene: size, cursor follow, glass, contrast, sharpness, scroll
-    site.ts              What the site shows: sections and pages on or off
+    site.ts              The resume link
     techLogos.ts         Logo files, labels and spellings
     synced/              github.json, devto.json, credly.json (written by npm run sync)
   lib/
@@ -62,8 +61,7 @@ src/
     richText.ts          Inline Markdown in content strings: HTML for pages, plain text elsewhere
   layouts/
     Base.astro           <html>, head, theme bootstrap, background, nav, footer
-    Page.astro           Shared page header (kicker, title, lede)
-    DetailLayout.astro   Project pages
+    Page.astro           Shared page header (title, lede)
   components/            Sections and widgets (see below)
   scripts/
     signal-field.ts      WebGL scene: runtime, looks and theme colours
@@ -73,8 +71,8 @@ src/
     particles.ts         Particle background
   dev/
     shapes.astro         Shape playground, served at /dev/shapes in development only
-  pages/                 Routes that always exist (see below)
-  routes/                Pages that can be turned off in data/site.ts (see below)
+    art.astro            One project's shape on its own, for scripts/art.ts (development only)
+  pages/                 Routes (see below)
   styles/global.css      Tokens, themes, base styles, scroll animations
 scripts/
   sync.ts                Pull GitHub, dev.to and Credly data
@@ -82,6 +80,7 @@ scripts/
   new.ts                 Scaffold a project
   templates/             Templates used by new.ts
   resume-pdf.ts          Print the local /resume to .private/ (never committed)
+  art.ts                 Draw each project's shape as card art (npm run art)
   audit.ts               Lighthouse audit of the production build (npm run audit)
 public/
   logos/                 Tech logo SVGs
@@ -93,23 +92,18 @@ docs/                    This documentation
 
 ## Routes
 
-| Route                         | Source                             | Notes                                                                                  |
-| ----------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------- |
-| `/`                           | `src/pages/index.astro`            | Hero and contact; any area whose `home` switch is on in `src/data/site.ts`             |
-| `/about`                      | `src/routes/about.astro`           | Story, facts, certifications, envelope resume, skills marquee                          |
-| `/github`                     | `src/routes/github.astro`          | Contributions calendar, profile, numbers, languages, pinned repos, merged upstream PRs |
-| `/projects`                   | `src/routes/projects/index.astro`  | All projects by group, with a tag filter                                               |
-| `/projects/<slug>`            | `src/routes/projects/[slug].astro` | One page per project folder, with its 3D shape if it has one                           |
-| `/writing`                    | `src/routes/writing.astro`         | dev.to articles                                                                        |
-| `/llms.txt`, `/llms-full.txt` | `src/pages/llms*.txt.ts`           | Plain-text summaries for AI tools                                                      |
-| `/rss.xml`                    | `src/routes/rss.xml.ts`            | Articles feed                                                                          |
-| `/robots.txt`                 | `src/pages/robots.txt.ts`          | Allows search and AI crawlers, points at the sitemap                                   |
-| `/og/**.png`                  | `src/pages/og/[...route].png.ts`   | 1200x630 link previews for home, listing pages and projects                            |
-| `/sitemap-index.xml`          | `@astrojs/sitemap`                 | Generated                                                                              |
+| Route                         | Source                           | Notes                                                                                   |
+| ----------------------------- | -------------------------------- | --------------------------------------------------------------------------------------- |
+| `/`                           | `src/pages/index.astro`          | Hero, work experience, projects, marquee, resume (with a link), certifications, contact |
+| `/writing`                    | `src/pages/writing.astro`        | dev.to articles                                                                         |
+| `/llms.txt`, `/llms-full.txt` | `src/pages/llms*.txt.ts`         | Plain-text summaries for AI tools                                                       |
+| `/rss.xml`                    | `src/pages/rss.xml.ts`           | Articles feed                                                                           |
+| `/robots.txt`                 | `src/pages/robots.txt.ts`        | Allows search and AI crawlers, points at the sitemap                                    |
+| `/og/**.png`                  | `src/pages/og/[...route].png.ts` | 1200x630 link previews for home and writing                                             |
+| `/sitemap-index.xml`          | `@astrojs/sitemap`               | Generated                                                                               |
 
-Pages that can be turned off (about, projects, GitHub, writing and its feed) live in `src/routes/`, not `src/pages/`.
+v1 and v2 addresses redirect (`redirects` in `astro.config.mjs`): `/about` to the work section, `/projects` to the carousel, `/projects/<slug>` to that project's card, `/github` to the contact band.
 The printable resume lives in `src/local/resume.astro` and is only ever served locally (`localResume` in `astro.config.mjs`).
-`optionalPages` in `astro.config.mjs` adds each one only when it is on in `src/data/site.ts`, so a page that is off is never built, linked or listed in the sitemap.
 
 ## Data flow
 
@@ -124,37 +118,53 @@ src/data/synced/*.json ──┘          │
 
 `src/lib/portfolio.ts` is the only place that joins content with synced data:
 
-- `getProjects()` merges each project file with its GitHub repo (stars, language, last push, code and demo links) and resolves its media.
-- `resolveMedia()` turns `./file` media paths into optimised assets and fails the build when a file is missing.
-- `resolveScene()` compiles an entry's `shape` into the scene for its page and fails the build when the shape is invalid.
-- `getArticles()`, `getBadges()`, `getGithubShowcase()`, `getContributionCalendars()` and `getOpenSourceContributions()` shape the synced JSON for the page sections.
+- `getProjects()` merges each project file with its GitHub repo (stars, last push, code and demo links) and its card art, and fails the build when the art is missing.
+- `resolveScene()` compiles a project's `shape` into a scene, for the card art, and names the project when the shape is invalid.
+- `getArticles()`, `getBadges()` and `getOpenSourceContributions()` shape the synced JSON for the pages and `llms.txt`.
 
 Content schemas in `src/content.config.ts` validate every field at build time.
 A typo fails the build with the file and field named, so bad content never ships.
 
 ## Components
 
-Each area's component is also used on the home page when that area's `home` switch is on.
+| Component                             | Used on                     | What it does                                                            |
+| ------------------------------------- | --------------------------- | ----------------------------------------------------------------------- |
+| `Nav.astro`                           | every page                  | Name, section links and Writing; collapses into a menu below 900px      |
+| `Hero.astro`                          | home                        | "Hi there!" intro, a headline per shape; starts the scene and morph cue |
+| `Experience.astro`                    | home                        | Work timeline: title, one-line summary and stack for each role          |
+| `Projects.astro`, `ProjectCard.astro` | home                        | Tag filter and the carousel of glass cards (see below)                  |
+| `Marquee.astro`                       | home                        | Two rows of skills scrolling in opposite directions                     |
+| `Resume.astro`, `Envelope.astro`      | home                        | The resume envelope, once `site.resume.url` is set                      |
+| `Credentials.astro`                   | home                        | Certifications, each linking to its Credly badge                        |
+| `ContactBand.astro`                   | home                        | "Let's connect" call to action                                          |
+| `ArticleCards.astro`                  | `/writing`                  | dev.to article cards                                                    |
+| `StackList.astro`                     | work section, project cards | A stack with logos; single-colour logos take the text colour            |
+| `Email.astro`                         | contact band, footer, panel | An email address that wraps after its "@" on narrow screens             |
+| `ContactPanel.astro`                  | every page                  | "Get in touch" panel: email (with Copy), LinkedIn, GitHub, in place     |
+| `ThemePanel.astro`                    | every page                  | Floating palette button: themes, 3D shape looks and Animations switch   |
+| `Background.astro`                    | every page                  | Hosts the particle background                                           |
 
-| Component                         | Used on                     | What it does                                                               |
-| --------------------------------- | --------------------------- | -------------------------------------------------------------------------- |
-| `Nav.astro`                       | every page                  | Home and section links; collapses into a menu below 900px                  |
-| `Hero.astro`                      | home                        | "Hi there!" intro, a headline per shape; starts the scene and morph cue    |
-| `SceneAnchor.astro`               | detail pages                | Marks where the page's 3D shape sits and starts the scene there            |
-| `About.astro` + `Envelope.astro`  | `/about`                    | Story, facts and the envelope resume (opens and closes)                    |
-| `Marquee.astro`                   | `/about`                    | Two rows of skills scrolling in opposite directions                        |
-| `MediaSlider.astro`               | project rows, detail pages  | Browser-window slider; the coloured dot toggles fullscreen                 |
-| `github/GithubActivity.astro`     | `/github`                   | Calendar, showcase and merged upstream PRs, part by part                   |
-| `github/ContributionCalendar.tsx` | `/github`                   | React island: heatmap, forest, garden and skyline views with year playback |
-| `github/GithubShowcase.astro`     | `/github`                   | Profile card, numbers, language mix and pinned repos                       |
-| `ArticleCards.astro`              | `/writing`                  | dev.to article cards                                                       |
-| `Credentials.astro`               | `/about`                    | Certifications, each linking to its Credly badge                           |
-| `Email.astro`                     | contact band, footer, panel | An email address that wraps after its "@" on narrow screens                |
-| `ContactBand.astro`               | home, detail pages          | "Let's connect" call to action                                             |
-| `ContactPanel.astro`              | every page                  | "Get in touch" panel: email (with Copy), LinkedIn, GitHub, in place        |
-| `ThemePanel.astro`                | every page                  | Floating palette button: themes, 3D shape looks and Animations switch      |
-| `Background.astro`                | every page                  | Hosts the particle background                                              |
-| `RevealText.astro`                | various                     | Word-by-word reveal                                                        |
+### The projects carousel
+
+`Projects.astro` is a native horizontal scroller with snap points, so touch, trackpads and browsers without JavaScript need nothing else.
+Its script adds:
+
+- Dragging with a mouse: snapping is off during a drag, and a release settles on the card it was heading for.
+- Arrow buttons, and Left, Right, Home and End while the carousel has focus.
+- The tag filter, which hides cards and announces how many are shown.
+- The last card, "Earlier work", which reveals projects marked `earlier`.
+  With a filter on, it counts only earlier projects that match.
+- Links to a card (`/#project-<slug>`), which clear the filter and reveal earlier work when needed.
+
+Cards are glass: a translucent pane with `backdrop-filter` over soft lights in the theme colour (`.stage::before`).
+An ancestor with a mask, filter or opacity would cut the cards off from that backdrop, so none has one.
+Cards dim towards the edges with a scroll-driven animation of their opacity only, because scaling a card would move its snap point.
+
+### Card art
+
+`npm run art` (`scripts/art.ts`) opens `/dev/art` in Chrome, which draws a project's shape with the site's own scene in three greys.
+The script splits the greys into three masks, stacked in one `art.webp` next to the project's `index.md`.
+The card fills each mask with one of the theme's tones (`--tone-shade`, `--tone-mid`, `--tone-high` in `global.css`), so one image suits every theme.
 
 ## 3D shapes
 
@@ -168,10 +178,10 @@ The one page that compiles in the browser is the shape playground (`src/dev/shap
 
 `src/styles/global.css` holds the design tokens.
 Each theme sets three inputs (`--signal`, `--bg`, `--text`) and everything else is derived with `color-mix`, so all themes stay consistent.
-The `--color-*` variables keep the names the v1 calendar and envelope expect.
+The `--glass-*` variables style the translucent panes, and `--color-primary-light-*` the envelope's paper.
 
 Type sizes use a fluid scale (`--step--1` to `--step-5`), and layout uses `--gutter`, `--section` and `--max`.
-Components use scoped `<style>` blocks; `:global(...)` appears only where a style must reach slotted or injected markup.
+Components use scoped `<style>` blocks; `:global(...)` appears only where a style must reach slotted or injected markup, or a child component's root (such as `StackList`).
 
 ## Theme and motion bootstrap
 
@@ -189,7 +199,7 @@ Browsers without support simply show the content in place.
 The site is built to be read by search engines and AI tools as well as people, without showing anything extra to visitors:
 
 - `llms.txt` and `llms-full.txt` summarise the profile, work, projects and writing in Markdown.
-- Every page carries schema.org JSON-LD: a `Person` and `WebSite` graph, plus `Article` nodes on detail pages.
+- Every page carries schema.org JSON-LD: a `Person` and `WebSite` graph.
 - Every page has an Open Graph image, a canonical URL and an RSS link.
 
 These are linked from the page head only.

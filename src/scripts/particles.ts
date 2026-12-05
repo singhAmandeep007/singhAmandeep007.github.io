@@ -10,7 +10,7 @@ import { tsParticles, type Container, type ISourceOptions } from "@tsparticles/e
 import { loadBasic } from "@tsparticles/basic";
 import { loadImageShape } from "@tsparticles/shape-image";
 
-import { techLogoFiles } from "@/data/techLogos";
+import { backgroundLogoFiles } from "@/data/techLogos";
 import { isMotionOn } from "@/lib/motion";
 
 // ---------------------------------------------------------------------------
@@ -38,7 +38,9 @@ function buildOptions(moving: boolean): ISourceOptions {
           number: { value: small ? 10 : 24 },
           shape: {
             type: "image",
-            options: { image: techLogoFiles.map((file) => ({ src: `/logos/${file}.svg`, width: 64, height: 64 })) },
+            options: {
+              image: backgroundLogoFiles.map((file) => ({ src: `/logos/${file}.svg`, width: 64, height: 64 })),
+            },
           },
           opacity: { value: { min: 0.08, max: 0.26 } },
           size: { value: { min: 4, max: 7 } },

@@ -6,7 +6,8 @@
  *   const text = await buildLlmsText({ full: false });
  */
 import { education, experience, formatMonth, profile, skills } from "@/data/profile";
-import { shows, site as show } from "@/data/site";
+import { site as show } from "@/data/site";
+import { tags } from "@/data/tags";
 import { getArticles, getBadges, getOpenSourceContributions, getProjects } from "@/lib/portfolio";
 
 export async function buildLlmsText({ full }: { full: boolean }): Promise<string> {
@@ -25,21 +26,18 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
   if (show.resume.url) push(`- Resume (PDF): ${show.resume.url}`);
   push("");
 
-  // Every page that is built (src/data/site.ts), so tools can read each one directly.
-  const pages: [boolean, string, string][] = [
-    [true, "/", "Home"],
-    [shows("about", "page"), "/about", "About: story, quick facts and certifications"],
-    [shows("projects", "page"), "/projects", "Every project, grouped by kind"],
-    [shows("github", "page"), "/github", "GitHub contributions, pinned repositories and merged upstream pull requests"],
-    [shows("writing", "page"), "/writing", "Articles"],
-  ];
   push("## Pages", "");
-  for (const [on, path, title] of pages) if (on) push(`- [${title}](${site}${path})`);
-  push("");
+  push(`- [Home: work experience, projects and certifications](${site}/)`);
+  push(`- [Writing](${site}/writing)`, "");
 
   push("## Experience", "");
   for (const role of experience) {
-    push(`### ${role.title} (${formatMonth(role.start)} to ${formatMonth(role.end)})`, "", role.summary, "");
+    push(
+      `### ${role.title}, ${role.company} (${formatMonth(role.start)} to ${formatMonth(role.end)})`,
+      "",
+      role.summary,
+      ""
+    );
     for (const item of role.highlights) push(`- ${item}`);
     push("");
   }
@@ -50,8 +48,7 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
 
   push("## Open source", "");
   for (const project of projects) {
-    const link = show.projects.page ? `${site}/projects/${project.slug}` : project.url;
-    push(`- ${link ? `[${project.title}](${link})` : project.title}: ${project.summary}`);
+    push(`- ${project.url ? `[${project.title}](${project.url})` : project.title}: ${project.summary}`);
   }
   for (const row of getOpenSourceContributions()) {
     push(`- Merged ${row.prs.length} PR(s) into [${row.repo}](${row.repoUrl}) (${row.stars} stars)`);
@@ -79,9 +76,11 @@ export async function buildLlmsText({ full }: { full: boolean }): Promise<string
     push("", "## Project details", "");
     for (const project of projects) {
       push(`### ${project.title}`, "", project.summary, "");
-      push(...project.highlights.map((item) => `- ${item}`));
-      push(...project.metrics.map((m) => `- ${m.value}: ${m.label}`), "");
-      if (project.stack.length > 0) push(`Built with: ${project.stack.join(", ")}`, "");
+      push(`- Built with: ${project.stack.join(", ")}`);
+      push(`- Topics: ${project.tags.map((tag) => tags[tag].label).join(", ")}`);
+      if (project.article) push(`- Write-up: ${project.article}`);
+      if (project.demo) push(`- Demo: ${project.demo}`);
+      push("");
     }
   } else {
     push("", "## Optional", "", `- [Full profile with project details](${site}/llms-full.txt)`);

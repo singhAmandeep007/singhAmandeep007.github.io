@@ -1,20 +1,13 @@
 ---
 title: livecell
-summary: "Live, runnable cells for Deno Jupyter notebooks in VS Code: embed a real project, dev server or diagram right under the notes that explain it."
-group: devtools
+summary: "Live, runnable cells for Deno notebooks in VS Code: a project, dev server or diagram under your notes."
 order: 60
-featured: false
 repo: livecell
-tags:
-  - notebooks
-  - deno
-  - vs-code
-stack:
-  - TypeScript
-  - Deno
-  - Jupyter
-  - VS Code
-media:
-  - src: ./preview.webp
-    caption: A project inside a cell
+tags: [devtools, data]
+stack: [TypeScript, Deno, Jupyter, VS Code]
+# A notebook cell with a play button.
+shape:
+  view: front
+  parts:
+    - { svg: ./cell.svg, size: 1.5, depth: 0.34, round: 0.03 }
 ---

@@ -1,18 +1,14 @@
 ---
 title: Movie vs Movie
-summary: Search any two movies and compare them side by side, using the OMDb API.
-group: earlier
+summary: Search any two movies and compare them side by side.
 order: 160
-featured: false
+earlier: true
 repo: movie-vs-movie
-tags:
-  - javascript
-  - api
-stack:
-  - JavaScript
-  - HTML
-  - CSS
-media:
-  - src: https://res.cloudinary.com/dryiuvv1l/video/upload/v1716382367/movieVsMovie/movie-vs-movie_kvalt3.mp4
-    caption: Demo
+tags: [frontend]
+stack: [JavaScript, HTML, CSS]
+# A clapperboard.
+shape:
+  view: front
+  parts:
+    - { svg: ./clapper.svg, size: 1.5, depth: 0.34, round: 0.03 }
 ---

@@ -5,7 +5,8 @@ How the WebGL scene, the particle background and the page animations work, and t
 ## The WebGL scene
 
 The scene draws a lit 3D object through a hex grid of glyphs, in three tones: shade, mid and highlight.
-The home page hero cycles through twelve moments, each a shape with its own headline; a project page shows its own shape beside the title.
+The home page hero cycles through twelve moments, each a shape with its own headline.
+The same scene draws the glyph art on project cards, ahead of time ([Architecture: card art](architecture.md#card-art)).
 It is raw WebGL2 with no libraries:
 
 - `src/scripts/signal-field.shaders.ts`: the glyph list and the GLSL (`shapeFragment`, `GLYPH_FRAGMENT`).
@@ -16,7 +17,7 @@ It is raw WebGL2 with no libraries:
 The shapes themselves are data, compiled to GLSL when the site builds.
 [Shapes](shapes.md) covers the format, the playground and how to add one.
 
-The canvas is fixed behind the page (`.signal-field` in `src/layouts/Base.astro`), and the page starts it once the browser is idle after first paint: `src/components/Hero.astro` on the home page, `src/components/SceneAnchor.astro` on detail pages.
+The canvas is fixed behind the page (`.signal-field` in `src/layouts/Base.astro`), and the page starts it once the browser is idle after first paint (`src/components/Hero.astro`).
 
 ### Shapes
 
@@ -47,7 +48,7 @@ The headline under the name changes with each morph.
 All headlines are in the page, stacked in one grid cell, so the hero is as tall as the longest one and never jumps; the active one fades in as the morph starts (`onShape` in `Hero.astro`).
 Only the first is exposed to screen readers and search engines.
 
-A page with a single shape (a project) does not morph; a click there only sends the ripple.
+With a single shape, as in the playground, there is no morph; a click only sends the ripple.
 
 ### Looks
 
@@ -106,10 +107,8 @@ The hero text does not drift with the parallax there, so it stays aligned with t
 
 Morphs start on a `click`, not a `pointerdown`, because on touch screens a pointerdown also starts every scroll.
 
-On a project page the scene is fitted to an element instead: `mountSignalField` takes an `anchor`, centres the shape on it and sizes it to the anchor's shorter side (`ANCHOR_FILL`).
-`src/components/SceneAnchor.astro` is that element.
-It is as tall as the title block and sits at its right on wide screens, where `src/layouts/Page.astro` keeps the title and lede clear of it; on narrow screens it sits behind the title, dimmed like the home page.
-An anchored scene has a finer glyph grid (9px) and no ghost copies.
+The shape playground and the card art page fit the scene to an element instead: `mountSignalField` takes an `anchor`, centres the shape on it and sizes it to the anchor's shorter side (`ANCHOR_FILL`).
+An anchored scene has a finer glyph grid and no ghost copies.
 
 ### Scrolling
 
@@ -155,8 +154,8 @@ Change a value, save, and the dev server reloads.
 
 | Setting                          | Effect                                                                                             |
 | -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `size.home`, `size.page`         | Size of the shape on the home page, and beside a detail page's title                               |
-| `cell`                           | Glyph size in CSS pixels on the home page, detail pages and phones                                 |
+| `size.home`, `size.page`         | Size of the shape on the home page, and in the playground and card art                             |
+| `cell`                           | Glyph size in CSS pixels on the home page, when anchored, and on phones                            |
 | `follow.turn`                    | How far the shape turns towards the cursor; it always turns about its own centre                   |
 | `follow.speed`                   | How quickly it catches up with the cursor                                                          |
 | `follow.light`                   | How far the light moves with the cursor                                                            |
@@ -186,7 +185,7 @@ Deeper settings, for when the file above is not enough:
 
 ## The particle background
 
-`src/scripts/particles.ts` ports v1's tsparticles setup: small stars drifting right, plus a faint group of tech logos (from `techLogoFiles`) drifting a little faster.
+`src/scripts/particles.ts` ports v1's tsparticles setup: small stars drifting right, plus a faint group of tech logos (`backgroundLogoFiles`, which leaves out the single-colour ones) drifting a little faster.
 Colours follow the theme, phones get fewer particles, and with Animations off the particles freeze in place.
 Like the scene, it starts only once the page has settled (`whenSettled`).
 `src/components/Background.astro` mounts it on every page.
@@ -199,6 +198,7 @@ All of these run only when `<html data-motion="on">`:
 - The two marquee rows (`src/components/Marquee.astro`), which pause on hover.
 - The waving hand and the scroll cue in the hero.
 - The envelope's gentle shake until it is first opened.
+- The carousel's smooth steps and the dimming of cards at its edges (`src/components/Projects.astro`).
 
 ## The Animations switch
 

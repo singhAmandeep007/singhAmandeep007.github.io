@@ -1,14 +1,13 @@
 ---
 title: BeaconLog
-summary: A small, opinionated Go logging library on zap and lumberjack, with structured fields and destinations you can add or remove at runtime.
-group: devtools
+summary: A small, opinionated Go logging library with structured fields and destinations you can change at runtime.
 order: 90
-featured: false
 repo: beaconlog
-tags:
-  - go
-  - logging
-  - library
-stack:
-  - Go
+tags: [devtools, backend]
+stack: [Go]
+# A lighthouse.
+shape:
+  view: front
+  parts:
+    - { svg: ./lighthouse.svg, size: 1.5, depth: 0.34, round: 0.03 }
 ---

@@ -29,17 +29,18 @@ See [Shapes](shapes.md).
 | `npm run new -- project <repo>` | Scaffold a project, pre-filled from GitHub (`--no-repo` to skip)         |
 | `npm run sync`                  | Pull GitHub, dev.to and Credly data (or name sources: `-- github devto`) |
 | `npm run resume:pdf`            | Private build, then print `/resume` to `.private/` (never committed)     |
+| `npm run art`                   | Draw project card art (`-- <slug>` for one); needs Chrome                |
 | `npm run audit`                 | Build, then run Lighthouse on key pages for phone and desktop            |
 
 ## Syncing data
 
 `scripts/sync.ts` pulls third-party data into `src/data/synced/`:
 
-| Source   | File          | Contents                                                                                                                           |
-| -------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `github` | `github.json` | Profile stats, pinned repos, language mix, every public repo, merged PRs to repos with 100+ stars, contribution calendars per year |
-| `devto`  | `devto.json`  | Published articles                                                                                                                 |
-| `credly` | `credly.json` | Badges and the profile link                                                                                                        |
+| Source   | File          | Contents                                                                            |
+| -------- | ------------- | ----------------------------------------------------------------------------------- |
+| `github` | `github.json` | Every public repo (stars, homepage, last push), merged PRs to repos with 100+ stars |
+| `devto`  | `devto.json`  | Published articles                                                                  |
+| `credly` | `credly.json` | Badges and the profile link                                                         |
 
 Sync runs weekly and on demand, never during a build: builds never depend on third-party APIs, and every change shows up as a commit you can review.
 A file is only rewritten when its data actually changed.
@@ -75,7 +76,7 @@ The published site never contains the page or the PDF.
 It uses your installed Google Chrome through playwright-core.
 Set `PDF_BROWSER_CHANNEL` to use another channel, for example `chromium`.
 
-Regenerate it whenever `src/data/profile.ts`, featured projects or certifications change, then upload it.
+Regenerate it whenever `src/data/profile.ts`, its selected projects or certifications change, then upload it.
 
 ## Deploying
 
@@ -91,7 +92,7 @@ The site is served at `https://singhamandeep007.github.io/`, set as `site` in `a
 
 ```sh
 npm run audit                                  # build, then audit the default pages
-npm run audit -- /github /writing              # other pages
+npm run audit -- /writing                      # one page
 npm run audit -- --only mobile --no-build      # reuse dist/, phone only
 npm run audit -- --hints                       # also list unscored advice ("insights")
 npm run audit -- --min 95                      # fail below 95 in any category
@@ -111,21 +112,19 @@ Notes:
 
 What keeps the scores high:
 
-| Practice                                                                          | Where                                                         |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| All CSS inlined into each page, so first paint needs no extra request             | `build.inlineStylesheets` in `astro.config.mjs`               |
-| Decorative scripts (scene, particles) start only after the page settles           | `whenSettled` in `src/lib/settled.ts`                         |
-| Shaders compile off the main thread                                               | `link` in `src/scripts/signal-field.ts`                       |
-| Slider images are local files, optimised to responsive WebP at build              | `resolveMedia` in `src/lib/portfolio.ts`, `MediaSlider.astro` |
-| Cloudinary images are resized and converted on the fly; videos get a small poster | `remoteSlide` in `src/lib/portfolio.ts`                       |
-| Video posters load only when their slider nears the screen                        | `MediaSlider.astro`                                           |
-| The first on-screen image loads eagerly with high priority; the rest lazily       | `priority` on `MediaSlider`, `ProjectRows` and `ArticleCards` |
-| dev.to covers come in four widths                                                 | `ArticleCards.astro`                                          |
+| Practice                                                                    | Where                                           |
+| --------------------------------------------------------------------------- | ----------------------------------------------- |
+| All CSS inlined into each page, so first paint needs no extra request       | `build.inlineStylesheets` in `astro.config.mjs` |
+| Decorative scripts (scene, particles) start only after the page settles     | `whenSettled` in `src/lib/settled.ts`           |
+| Shaders compile off the main thread                                         | `link` in `src/scripts/signal-field.ts`         |
+| Card art is one small image per project, tinted by CSS                      | `scripts/art.ts`, `ProjectCard.astro`           |
+| The first on-screen image loads eagerly with high priority; the rest lazily | `priority` on `ArticleCards`                    |
+| dev.to covers come in four widths                                           | `ArticleCards.astro`                            |
 
 ## Before committing
 
 1. `npm run lint` passes.
-2. `npm run build` succeeds (this also validates every content file and media path).
+2. `npm run build` succeeds (this also validates every content file, and that each project has card art).
 3. Changed pages look right at desktop and phone widths, in a dark and a light theme, with Animations on and off.
 4. For changes that could affect loading (images, scripts, the scene), `npm run audit` scores stay at or above where they were.
 5. If resume content changed, `npm run resume:pdf` has been run and the PDF uploaded.
@@ -140,13 +139,13 @@ What keeps the scores high:
 
 ## Troubleshooting
 
-| Symptom                                                | Fix                                                                          |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Build fails naming a content file and field            | Fix that field; the message says what was expected                           |
-| Build fails with `lists "./x", but ... does not exist` | Add the media file next to `index.md`, or fix the path                       |
-| `npm run sync` fails on GitHub                         | Run `gh auth login`, or set `GITHUB_TOKEN`                                   |
-| `npm run resume:pdf` cannot find Chrome                | Install Google Chrome, or set `PDF_BROWSER_CHANNEL`                          |
-| Hero looks static                                      | Animations are off (OS reduced motion); flip the switch in the palette panel |
-| Dev server shows stale React errors                    | `npx astro dev stop`, delete `node_modules/.vite`, start again               |
-| Dev server ignores a field just added to the schema    | `npx astro dev stop`, delete `.astro/data-store.json`, start again           |
-| Build fails with `The shape in ... is not valid`       | Fix the shape; the message says what is wrong ([Shapes](shapes.md))          |
+| Symptom                                               | Fix                                                                          |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Build fails naming a content file and field           | Fix that field; the message says what was expected                           |
+| Build fails with `has no card art`                    | Run `npm run art -- <slug>` and commit `art.webp`                            |
+| `npm run sync` fails on GitHub                        | Run `gh auth login`, or set `GITHUB_TOKEN`                                   |
+| `npm run resume:pdf` or `npm run art` finds no Chrome | Install Google Chrome, or set `PDF_BROWSER_CHANNEL` or `ART_BROWSER_CHANNEL` |
+| Hero looks static                                     | Animations are off (OS reduced motion); flip the switch in the palette panel |
+| Dev server shows stale errors or old pages            | `npx astro dev stop`, delete `node_modules/.vite`, start again               |
+| Dev server ignores a field just added to the schema   | `npx astro dev stop`, delete `.astro/data-store.json`, start again           |
+| `npm run art` says `The shape in ... is not valid`    | Fix the shape; the message says what is wrong ([Shapes](shapes.md))          |

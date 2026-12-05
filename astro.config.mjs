@@ -1,9 +1,15 @@
 // @ts-check
-import react from "@astrojs/react";
+import { readdirSync } from "node:fs";
+
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
-import { linkTo, shows, site } from "./src/data/site.ts";
+/** v2 gave every project a page; each now redirects to the project's card on the home page. */
+const projectRedirects = Object.fromEntries(
+  readdirSync("./src/content/projects", { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => [`/projects/${name}`, `/#project-${name}`])
+);
 
 /**
  * Pages that only exist while developing. They live outside src/pages, so a build never
@@ -15,32 +21,11 @@ const devPages = {
   name: "dev-pages",
   hooks: {
     "astro:config:setup": ({ command, injectRoute }) => {
+      if (command !== "dev") return;
       // The shape playground: write a shape, see it live. See docs/shapes.md.
-      if (command === "dev") injectRoute({ pattern: "/dev/shapes", entrypoint: "./src/dev/shapes.astro" });
-    },
-  },
-};
-
-/**
- * Pages that can be turned off in src/data/site.ts. They live in src/routes and are added
- * here only when on, so a page that is off is never built, linked or listed in the sitemap.
- *
- * @type {import("astro").AstroIntegration}
- */
-const optionalPages = {
-  name: "optional-pages",
-  hooks: {
-    "astro:config:setup": ({ injectRoute }) => {
-      /** @type {[boolean, string, string][]} [on, URL pattern, file in src/routes] */
-      const pages = [
-        [site.about.page, "/about", "about.astro"],
-        [site.projects.page, "/projects", "projects/index.astro"],
-        [site.projects.page, "/projects/[slug]", "projects/[slug].astro"],
-        [site.writing.page, "/writing", "writing.astro"],
-        [site.writing.page, "/rss.xml", "rss.xml.ts"],
-        [shows("github", "page"), "/github", "github.astro"],
-      ];
-      for (const [on, pattern, file] of pages) if (on) injectRoute({ pattern, entrypoint: `./src/routes/${file}` });
+      injectRoute({ pattern: "/dev/shapes", entrypoint: "./src/dev/shapes.astro" });
+      // A project's shape on its own, for scripts/art.ts to turn into card art.
+      injectRoute({ pattern: "/dev/art", entrypoint: "./src/dev/art.astro" });
     },
   },
 };
@@ -68,30 +53,21 @@ export default defineConfig({
   trailingSlash: "ignore",
   // Astro 7 defaults to JSX whitespace rules, which glue inline elements together.
   compressHTML: true,
-  integrations: [react(), sitemap({ filter: (page) => !page.includes("/og/") }), optionalPages, localResume, devPages],
-  // Old v1 routes, kept so existing links and search results still land somewhere useful.
+  integrations: [sitemap({ filter: (page) => !page.includes("/og/") }), localResume, devPages],
+  // v1 and v2 routes, kept so existing links and search results still land somewhere useful.
   redirects: {
-    // v1's /about is now a page; with that page off it lands wherever About is.
-    ...(site.about.page ? {} : { "/about": linkTo("about") ?? "/" }),
-    "/posts": linkTo("writing") ?? "/",
+    "/about": "/#work",
+    "/projects": "/#projects",
+    ...projectRedirects,
+    "/github": "/#contact",
+    "/posts": "/writing",
     "/hire": "/#contact",
   },
   vite: {
     // Dev server only: bundle browser dependencies up front. Otherwise Vite finds some only when
-    // a page that uses them first loads (the calendar island, the particles, the shape
-    // playground), re-bundles mid-session, and that page fails until a reload.
+    // a page that uses them first loads (the particles, the shape playground), re-bundles mid-session, and that page fails until a reload.
     optimizeDeps: {
-      include: [
-        "react",
-        "react-dom",
-        "react-dom/client",
-        "react/jsx-runtime",
-        "react/jsx-dev-runtime",
-        "@tsparticles/engine",
-        "@tsparticles/basic",
-        "@tsparticles/shape-image",
-        "yaml",
-      ],
+      include: ["@tsparticles/engine", "@tsparticles/basic", "@tsparticles/shape-image", "yaml"],
     },
   },
   build: {

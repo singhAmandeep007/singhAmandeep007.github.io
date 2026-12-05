@@ -2,7 +2,7 @@
  * Build-time Open Graph images (1200x630 PNG) for each page, so links shared on
  * LinkedIn, Slack or X show a real preview instead of a blank card.
  *
- * @example /og/home.png, /og/projects.png, /og/projects/onenote-mcp.png
+ * @example /og/home.png, /og/writing.png
  */
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -12,8 +12,6 @@ import type { APIRoute, GetStaticPaths } from "astro";
 import satori from "satori";
 
 import { profile } from "@/data/profile";
-import { shows, site } from "@/data/site";
-import { getProjects } from "@/lib/portfolio";
 
 // ---------------------------------------------------------------------------
 // Routes
@@ -22,25 +20,10 @@ import { getProjects } from "@/lib/portfolio";
 type Card = { title: string; subtitle: string };
 
 export const getStaticPaths = (async () => {
-  // One card per page that is built (src/data/site.ts decides which are).
   const cards: Record<string, Card> = {
     home: { title: profile.headline, subtitle: `${profile.name}, ${profile.title.toLowerCase()}` },
+    writing: { title: "Writing", subtitle: "Notes from building things, on dev.to" },
   };
-  if (site.projects.page) {
-    cards.projects = {
-      title: "Projects",
-      subtitle: "AI agents, MCP servers, developer tooling and full-stack products",
-    };
-    for (const project of await getProjects())
-      cards[`projects/${project.slug}`] = { title: project.title, subtitle: project.stack.slice(0, 4).join(", ") };
-  }
-  if (site.writing.page) cards.writing = { title: "Writing", subtitle: "Notes from building things, on dev.to" };
-  if (site.about.page) cards.about = { title: "About me", subtitle: profile.tagline };
-  if (shows("github", "page"))
-    cards.github = {
-      title: "GitHub",
-      subtitle: "Contributions, pinned repositories and merged upstream pull requests",
-    };
   return Object.entries(cards).map(([route, card]) => ({ params: { route }, props: card }));
 }) satisfies GetStaticPaths;
 

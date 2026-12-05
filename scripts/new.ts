@@ -1,6 +1,6 @@
 /**
  * Scaffolds a new project folder with a commented index.md to fill in.
- * Projects are pre-filled from GitHub (description, topics, languages, homepage).
+ * Projects are pre-filled from GitHub (description, languages, homepage).
  *
  * @example
  *   npm run new -- project my-repo             # pre-filled from github.com/singhAmandeep007/my-repo
@@ -62,7 +62,6 @@ type RepoInfo = {
     description: string | null;
     homepageUrl: string | null;
     isPrivate: boolean;
-    repositoryTopics: { nodes: { topic: { name: string } }[] };
     languages: { nodes: { name: string }[] };
   } | null;
 };
@@ -78,7 +77,6 @@ async function newProject(name: string, withRepo: boolean) {
       `query ($owner: String!, $name: String!) {
         repository(owner: $owner, name: $name) {
           description homepageUrl isPrivate
-          repositoryTopics(first: 10) { nodes { topic { name } } }
           languages(first: 5, orderBy: { field: SIZE, direction: DESC }) { nodes { name } }
         }
       }`,
@@ -91,11 +89,9 @@ async function newProject(name: string, withRepo: boolean) {
   const content = await render("project.md", {
     slug,
     title: yaml(toTitle(name)),
-    summary: yaml(info?.description ?? "One or two sentences: what it does and why it is interesting."),
-    group: "product",
+    summary: yaml(info?.description ?? "One short sentence: what it does."),
     order: String(await nextOrder("projects", 10)),
     repo: withRepo ? `repo: ${yaml(name)}` : "# repo: my-repo",
-    tags: yaml(info?.repositoryTopics.nodes.map((n) => n.topic.name) ?? []),
     stack: yaml(info?.languages.nodes.map((n) => n.name) ?? []),
     links: info?.homepageUrl ? `{ demo: ${yaml(info.homepageUrl)} }` : "{}",
   });
@@ -103,9 +99,9 @@ async function newProject(name: string, withRepo: boolean) {
   await mkdir(dir, { recursive: true });
   await writeFile(resolve(dir, "index.md"), content);
   console.log(`Created src/content/projects/${slug}/index.md`);
-  if (info?.isPrivate) console.log("Note: the repository is private, so the page will show no code link.");
+  if (info?.isPrivate) console.log("Note: the repository is private, so the card will show no code link.");
   console.log(
-    `Next: edit it, add screenshots to that folder, run \`npm run sync -- github\` for stars and language, then \`npm run dev\` and open /projects/${slug}.`
+    `Next: edit it, run \`npm run art -- ${slug}\` for the card art and \`npm run sync -- github\` for stars, then \`npm run dev\`.`
   );
 }
 
