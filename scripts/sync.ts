@@ -32,21 +32,7 @@ const OUT_DIR = resolve(ROOT, "src/data/synced");
 // Types
 // ---------------------------------------------------------------------------
 
-type SyncedRepo = {
-  name: string;
-  url: string;
-  description: string | null;
-  homepage: string | null;
-  stars: number;
-  forks: number;
-  language: string | null;
-  languageColor: string | null;
-  topics: string[];
-  /** "owner/repo" this was forked from; the site lists forks only when they are curated. */
-  forkOf: string | null;
-  createdAt: string;
-  pushedAt: string;
-};
+type SyncedRepo = { name: string; url: string; homepage: string | null; stars: number; pushedAt: string };
 
 type SyncedPullRequest = {
   title: string;
@@ -64,20 +50,8 @@ type SyncedPullRequest = {
 const GITHUB_QUERY = `
 query ($login: String!) {
   user(login: $login) {
-    login name bio location websiteUrl avatarUrl
-    followers { totalCount }
-    following { totalCount }
-    pullRequestsTotal: pullRequests { totalCount }
-    pinnedItems(first: 6, types: REPOSITORY) { nodes { ... on Repository { name } } }
     repositories(ownerAffiliations: OWNER, privacy: PUBLIC, first: 100, orderBy: { field: PUSHED_AT, direction: DESC }) {
-      totalCount
-      nodes {
-        name url description homepageUrl stargazerCount forkCount isArchived isFork createdAt pushedAt
-        parent { nameWithOwner }
-        primaryLanguage { name color }
-        repositoryTopics(first: 20) { nodes { topic { name } } }
-        languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name color } } }
-      }
+      nodes { name url homepageUrl stargazerCount isArchived pushedAt }
     }
     pullRequests(first: 100, states: MERGED, orderBy: { field: CREATED_AT, direction: DESC }) {
       nodes {
@@ -85,44 +59,19 @@ query ($login: String!) {
         repository { nameWithOwner url stargazerCount owner { login } }
       }
     }
-    contributionsCollection {
-      totalCommitContributions
-      contributionYears
-    }
   }
 }`;
 
-type Language = { name: string; color: string | null };
-
 type GithubQueryResult = {
   user: {
-    login: string;
-    name: string;
-    bio: string | null;
-    location: string | null;
-    websiteUrl: string | null;
-    avatarUrl: string;
-    followers: { totalCount: number };
-    following: { totalCount: number };
-    pullRequestsTotal: { totalCount: number };
-    pinnedItems: { nodes: { name: string }[] };
     repositories: {
-      totalCount: number;
       nodes: {
         name: string;
         url: string;
-        description: string | null;
         homepageUrl: string | null;
         stargazerCount: number;
-        forkCount: number;
         isArchived: boolean;
-        isFork: boolean;
-        parent: { nameWithOwner: string } | null;
-        createdAt: string;
         pushedAt: string;
-        primaryLanguage: Language | null;
-        repositoryTopics: { nodes: { topic: { name: string } }[] };
-        languages: { edges: { size: number; node: Language }[] };
       }[];
     };
     pullRequests: {
@@ -133,89 +82,22 @@ type GithubQueryResult = {
         repository: { nameWithOwner: string; url: string; stargazerCount: number; owner: { login: string } };
       }[];
     };
-    contributionsCollection: { totalCommitContributions: number; contributionYears: number[] };
   };
 };
 
-type CalendarDay = { date: string; contributionCount: number; contributionLevel: string };
-
-const LEVELS: Record<string, number> = {
-  NONE: 0,
-  FIRST_QUARTILE: 1,
-  SECOND_QUARTILE: 2,
-  THIRD_QUARTILE: 3,
-  FOURTH_QUARTILE: 4,
-};
-
-/**
- * Fetches one contribution calendar per year in a single request, stored compactly:
- * the first date, then one level digit and one count per day.
- */
-async function fetchYearlyCalendars(years: number[]) {
-  const fields = years
-    .map(
-      (year) =>
-        `y${year}: contributionsCollection(from: "${year}-01-01T00:00:00Z", to: "${year}-12-31T23:59:59Z") {
-          contributionCalendar { totalContributions weeks { contributionDays { date contributionCount contributionLevel } } }
-        }`
-    )
-    .join("\n");
-  const data = await githubGraphql<{
-    user: Record<
-      string,
-      { contributionCalendar: { totalContributions: number; weeks: { contributionDays: CalendarDay[] }[] } }
-    >;
-  }>(`query ($login: String!) { user(login: $login) { ${fields} } }`, { login: GITHUB_LOGIN });
-
-  return years
-    .map((year) => {
-      const calendar = data.user[`y${year}`].contributionCalendar;
-      const days = calendar.weeks.flatMap((week) => week.contributionDays);
-      return {
-        year,
-        total: calendar.totalContributions,
-        firstDate: days[0]?.date ?? `${year}-01-01`,
-        levels: days.map((day) => LEVELS[day.contributionLevel] ?? 0).join(""),
-        counts: days.map((day) => day.contributionCount),
-      };
-    })
-    .sort((a, b) => a.year - b.year);
-}
-
 async function syncGithub() {
   const { user } = await githubGraphql<GithubQueryResult>(GITHUB_QUERY, { login: GITHUB_LOGIN });
-  const owned = user.repositories.nodes.filter((repo) => !repo.isArchived);
 
-  const repos: SyncedRepo[] = owned
+  const repos: SyncedRepo[] = user.repositories.nodes
+    .filter((repo) => !repo.isArchived)
     .map((repo) => ({
       name: repo.name,
       url: repo.url,
-      description: repo.description,
       homepage: repo.homepageUrl || null,
       stars: repo.stargazerCount,
-      forks: repo.forkCount,
-      language: repo.primaryLanguage?.name ?? null,
-      languageColor: repo.primaryLanguage?.color ?? null,
-      topics: repo.repositoryTopics.nodes.map((node) => node.topic.name).sort(),
-      forkOf: repo.isFork ? (repo.parent?.nameWithOwner ?? "unknown") : null,
-      createdAt: repo.createdAt,
       pushedAt: repo.pushedAt,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
-
-  // Language mix across my own (non-fork) repositories, by bytes of code.
-  const languageBytes = new Map<string, { name: string; color: string | null; bytes: number }>();
-  for (const repo of owned.filter((r) => !r.isFork)) {
-    for (const edge of repo.languages.edges) {
-      const entry = languageBytes.get(edge.node.name) ?? { ...edge.node, bytes: 0 };
-      entry.bytes += edge.size;
-      languageBytes.set(edge.node.name, entry);
-    }
-  }
-  const totalBytes = [...languageBytes.values()].reduce((sum, l) => sum + l.bytes, 0) || 1;
-  const languages = [...languageBytes.values()]
-    .sort((a, b) => b.bytes - a.bytes)
-    .map((l) => ({ name: l.name, color: l.color, share: Math.round((l.bytes / totalBytes) * 1000) / 10 }));
 
   // Only merged PRs into other people's popular repos count as open-source contributions.
   const contributions: SyncedPullRequest[] = user.pullRequests.nodes
@@ -231,32 +113,7 @@ async function syncGithub() {
     }))
     .sort((a, b) => b.mergedAt.localeCompare(a.mergedAt));
 
-  const calendars = await fetchYearlyCalendars(user.contributionsCollection.contributionYears);
-
-  return {
-    profile: {
-      login: user.login,
-      name: user.name,
-      bio: user.bio,
-      location: user.location,
-      website: user.websiteUrl,
-      avatarUrl: user.avatarUrl,
-      followers: user.followers.totalCount,
-      following: user.following.totalCount,
-    },
-    stats: {
-      publicRepos: user.repositories.totalCount,
-      totalStars: owned.filter((r) => !r.isFork).reduce((sum, r) => sum + r.stargazerCount, 0),
-      pullRequests: user.pullRequestsTotal.totalCount,
-      commitsLastYear: user.contributionsCollection.totalCommitContributions,
-      languages: languages.length,
-    },
-    pinned: user.pinnedItems.nodes.map((node) => node.name),
-    languages,
-    repos,
-    contributions,
-    calendars,
-  };
+  return { repos, contributions };
 }
 
 // ---------------------------------------------------------------------------

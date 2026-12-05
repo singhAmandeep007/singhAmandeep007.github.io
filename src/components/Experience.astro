@@ -1,0 +1,276 @@
+---
+/**
+ * Work experience as a timeline: dates beside each role, its summary, headline numbers and
+ * stack, with the full list of highlights behind a native <details> (no JavaScript).
+ *
+ * @example <Experience />
+ */
+import { experience, formatMonth } from "@/data/profile";
+---
+
+<section id="work" class="section wrap" aria-labelledby="work-title">
+  <h2 id="work-title" class="section-title" data-reveal>Where I've worked</h2>
+
+  <ol class="roles" role="list">
+    {
+      experience.map((role) => (
+        <li class="role">
+          <div class="when" data-reveal>
+            <p class="dates">
+              <time datetime={role.start}>{formatMonth(role.start)}</time> to{" "}
+              {role.end ? <time datetime={role.end}>{formatMonth(role.end)}</time> : "now"}
+            </p>
+            <p class="place">{role.location}</p>
+          </div>
+          <div class="what" data-reveal>
+            <h3 class="title">
+              {role.title}
+              <span class="company">
+                at {role.companyUrl ? <a href={role.companyUrl}>{role.company}</a> : role.company}
+              </span>
+            </h3>
+            {role.previousTitles && <p class="previous">Previously {role.previousTitles.join(", ")}</p>}
+            <p class="summary">{role.summary}</p>
+            {role.metrics.length > 0 && (
+              <dl class="metrics">
+                {role.metrics.map(({ value, label }) => (
+                  <div>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <ul class="stack" aria-label="Built with">
+              {role.stack.map((name) => (
+                <li>{name}</li>
+              ))}
+            </ul>
+            <details class="more">
+              <summary>
+                <span class="label-closed">What I did there</span>
+                <span class="label-open">Show less</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M6 9l6 6 6-6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span class="visually-hidden">at {role.company}</span>
+              </summary>
+              <ul class="highlights">
+                {role.highlights.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .roles {
+    display: grid;
+    margin: clamp(2rem, 1.5rem + 2vw, 3.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .role {
+    --rail: 2.5rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 0 calc(var(--rail) * 2);
+    padding-bottom: clamp(3rem, 2rem + 3vw, 5rem);
+  }
+
+  .role:last-child {
+    padding-bottom: 0;
+  }
+
+  /* The rail between dates and role, from this role's marker down to the next one's. */
+  .role::before {
+    content: "";
+    position: absolute;
+    top: 0.6rem;
+    bottom: -0.6rem;
+    left: calc(13rem + var(--rail) - 1px);
+    width: 2px;
+    background: var(--border);
+  }
+
+  .role:first-child::before {
+    background: linear-gradient(var(--signal), var(--border) 70%);
+  }
+
+  .role:last-child::before {
+    bottom: 0;
+    background: linear-gradient(var(--border), transparent);
+  }
+
+  .role::after {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: calc(13rem + var(--rail) - 0.4rem);
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .role:first-child::after {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+
+  .when {
+    text-align: right;
+  }
+
+  .dates {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .place,
+  .previous {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .what {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 48rem;
+  }
+
+  .title {
+    font-size: var(--step-2);
+    font-stretch: 85%;
+  }
+
+  .company {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .company a {
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+
+  .previous {
+    margin-top: -0.65rem;
+  }
+
+  .summary {
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin: 0.5rem 0;
+  }
+
+  .metrics div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .metrics dt {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .metrics dd {
+    margin: 0;
+    font-size: var(--step-3);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .more summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    color: var(--accent-text);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .more svg {
+    transition: rotate 200ms ease;
+  }
+
+  .more[open] svg {
+    rotate: 180deg;
+  }
+
+  .label-open,
+  .more[open] .label-closed {
+    display: none;
+  }
+
+  .more[open] .label-open {
+    display: inline;
+  }
+
+  .highlights {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.5rem 0 0;
+    padding-left: 1.1em;
+  }
+
+  .highlights li::marker {
+    color: var(--signal);
+  }
+
+  @media (max-width: 900px) {
+    .role {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+      padding-left: 1.75rem;
+    }
+
+    .role::before {
+      left: 0.35rem;
+    }
+
+    .role::after {
+      left: 0;
+    }
+
+    .when {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 0.75rem;
+      text-align: left;
+    }
+  }
+</style>

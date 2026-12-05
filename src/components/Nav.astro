@@ -1,27 +1,26 @@
 ---
 /**
- * Site header: Home and section links, plus "Get in touch", which opens the contact panel.
- * On narrow screens the links collapse into a native <details> menu (no JavaScript).
- * Links follow src/data/site.ts: a section or page that is off has no link.
+ * Site header: the name (home), links to the home page's sections and to Writing, and
+ * "Get in touch", which opens the contact panel. On narrow screens the links collapse into a
+ * native <details> menu (no JavaScript). Resume shows once it has a link (src/data/site.ts).
  *
  * @example <Nav />
  */
-import { linkTo } from "@/data/site";
+import { profile } from "@/data/profile";
+import { site } from "@/data/site";
 
-const candidates = [
-  { href: "/", label: "Home" },
-  { href: linkTo("about"), label: "About" },
-  { href: linkTo("projects"), label: "Projects" },
-  { href: linkTo("github"), label: "GitHub" },
-  { href: linkTo("writing"), label: "Writing" },
-  { href: linkTo("resume"), label: "Resume" },
+const links = [
+  { href: "/#work", label: "Work" },
+  { href: "/#projects", label: "Projects" },
+  ...(site.resume.url ? [{ href: "/#resume", label: "Resume" }] : []),
+  { href: "/writing", label: "Writing" },
 ];
-const links = candidates.filter((link): link is { href: string; label: string } => link.href !== null);
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
 <header class="nav no-print">
   <div class="wrap nav-inner">
+    <a class="name" href="/" aria-current={path === "/" ? "page" : undefined}>{profile.name}</a>
     <nav class="links" aria-label="Main">
       {
         links.map((link) => (
@@ -87,6 +86,22 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     min-height: 4.25rem;
   }
 
+  .name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--step-1);
+    font-stretch: 80%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .name:hover {
+    color: var(--accent-text);
+  }
+
   .links {
     display: flex;
     gap: 1.6rem;
@@ -116,6 +131,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
   .contact {
     min-height: 2.6rem;
     padding-block: 0.45rem;
+    white-space: nowrap;
   }
 
   .menu {
@@ -166,6 +182,28 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
     .menu {
       display: block;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .nav-inner,
+    .actions {
+      gap: 0.5rem;
+    }
+
+    .name {
+      font-size: var(--step-0);
+    }
+
+    .contact {
+      padding-inline: 0.95rem;
+    }
+  }
+
+  /* No room for all three; the hero has the same button. */
+  @media (max-width: 340px) {
+    .contact {
+      display: none;
     }
   }
 </style>

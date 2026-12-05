@@ -1,6 +1,6 @@
 # Shapes
 
-How to make a 3D shape for the glyph scene, and put it on the home page or a project.
+How to make a 3D shape for the glyph scene, and put it on the home page or a project card.
 
 A shape is data, not shader code.
 You describe it as a short list of parts, and the site compiles that into the scene.
@@ -14,8 +14,7 @@ There are three ways to describe a part, from easiest to most flexible: an outli
    The preview updates as you type, and the status line tells you what is wrong when something is.
 3. Use the palette button to check it in a light and a dark theme, in each look, and with Animations off.
 4. Press "Copy for frontmatter" and paste the result into the `index.md` of a project.
-
-The shape appears beside the title of that entry's page.
+5. Run `npm run art -- <slug>` to draw it on the project's card, and commit `art.webp`.
 
 ## Letting an LLM write it
 
@@ -30,7 +29,7 @@ Models are good at the structure and weaker at proportions.
 
 | Where                                              | What it is for                                                            |
 | -------------------------------------------------- | ------------------------------------------------------------------------- |
-| `shape:` in `src/content/projects/<slug>/index.md` | The shape on that project's page                                          |
+| `shape:` in `src/content/projects/<slug>/index.md` | The glyph art on that project's card (`npm run art`)                      |
 | `shapes` in `src/data/shapes.ts`                   | Named shapes that any entry can reuse                                     |
 | `moments` in `src/content/hero.md`                 | The shapes the home page cycles through, in order, each with its headline |
 
@@ -50,7 +49,7 @@ shape:
     - { box: [0.5, 0.5, 0.5], round: 0.04 }
 ```
 
-An entry without `shape` simply has no shape on its page.
+Every project needs a `shape`: the build stops on one without it.
 
 To add a shape to the home page, add a moment to `src/content/hero.md` with the shape (by name, or written out) and its headline.
 The shape's `label`, or the moment's own `label`, is the text shown under the scene.
@@ -179,8 +178,7 @@ A shape that breaks one fails the build with a message naming the entry.
 4. Outlines are baked into distance textures by `bakeSilhouettes` in `src/scripts/silhouette.ts`, and the shader extrudes them.
 5. The glass floor sits just under each shape's lowest point, which the compiler works out from the parts (outlines are measured after baking).
 
-On a project page, `src/components/SceneAnchor.astro` marks where the shape goes: beside the title on wide screens, behind it and dimmed on narrow ones.
-`resolveScene` in `src/lib/portfolio.ts` turns an entry's `shape` into its scene.
+For project cards, `resolveScene` in `src/lib/portfolio.ts` compiles the shape and `scripts/art.ts` photographs it.
 
 ## Troubleshooting
 

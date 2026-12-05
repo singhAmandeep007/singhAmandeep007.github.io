@@ -1,99 +1,35 @@
 ---
 /**
- * Home: the 3D hero and the contact band. Every other area (about with certifications,
- * projects, GitHub, writing) can also appear here as a section, when its `home` switch is on
- * in src/data/site.ts; by default they live on their own pages.
+ * Home, the whole portfolio on one page: the 3D hero, work experience, the projects carousel,
+ * the skills marquee, the resume (once it has a link), certifications and the contact band.
+ * Articles have their own page, /writing.
  */
-import About from "@/components/About.astro";
-import ArticleCards from "@/components/ArticleCards.astro";
 import ContactBand from "@/components/ContactBand.astro";
-import GithubActivity from "@/components/github/GithubActivity.astro";
+import Credentials from "@/components/Credentials.astro";
+import Experience from "@/components/Experience.astro";
 import Hero from "@/components/Hero.astro";
 import Marquee from "@/components/Marquee.astro";
-import ProjectRows from "@/components/ProjectRows.astro";
+import Projects from "@/components/Projects.astro";
+import Resume from "@/components/Resume.astro";
 import { marqueeSkills } from "@/data/profile";
-import { shows, site } from "@/data/site";
 import Base from "@/layouts/Base.astro";
-import { getArticles, getHero, getProjects } from "@/lib/portfolio";
+import { getHero, getProjects } from "@/lib/portfolio";
 
 const hero = await getHero();
 const projects = await getProjects();
-const featured = projects.filter((project) => project.featured);
-const articles = getArticles().slice(0, 3);
 ---
 
 <Base scene={hero.scene}>
   <Hero headlines={hero.headlines} />
-
-  {
-    shows("about", "home") && (
-      <>
-        <About />
-        <Marquee items={marqueeSkills} />
-      </>
-    )
-  }
-
-  {
-    shows("projects", "home") && (
-      <section id="projects" class="section wrap" aria-labelledby="projects-title">
-        <div class="section-head" data-reveal>
-          <h2 id="projects-title" class="section-title">
-            Projects I've built
-          </h2>
-          <p class="section-lede">AI tooling, developer tooling and full-stack apps, with the code open on GitHub.</p>
-        </div>
-        <ProjectRows projects={featured} />
-        {site.projects.page && (
-          <p class="more">
-            <a class="button" href="/projects">
-              {site.projects.count ? `See all ${projects.length} projects` : "See all projects"}
-            </a>
-          </p>
-        )}
-      </section>
-    )
-  }
-
-  {
-    shows("github", "home") && (
-      <section id="github" class="section wrap" aria-labelledby="github-title">
-        <div class="section-head" data-reveal>
-          <h2 id="github-title" class="section-title">
-            My GitHub
-          </h2>
-        </div>
-        <GithubActivity />
-      </section>
-    )
-  }
-
-  {
-    shows("writing", "home") && (
-      <section id="writing" class="section wrap" aria-labelledby="writing-title">
-        <div class="section-head" data-reveal>
-          <h2 id="writing-title" class="section-title">
-            Writing
-          </h2>
-          <p class="section-lede">Long-form notes from building things, published on dev.to.</p>
-        </div>
-        <ArticleCards articles={articles} />
-        {site.writing.page && (
-          <p class="more">
-            <a class="button" href="/writing">
-              All articles
-            </a>
-          </p>
-        )}
-      </section>
-    )
-  }
-
+  <Experience />
+  <Projects projects={projects} />
+  <Marquee items={marqueeSkills} />
+  <Resume />
+  <section id="certifications" class="section wrap" aria-labelledby="certifications-title">
+    <div class="section-head">
+      <h2 id="certifications-title" class="section-title" data-reveal>Certifications</h2>
+    </div>
+    <Credentials />
+  </section>
   <ContactBand />
 </Base>
-
-<style>
-  .more {
-    margin-top: 3rem;
-  }
-</style>

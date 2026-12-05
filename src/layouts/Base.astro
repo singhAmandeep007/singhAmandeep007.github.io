@@ -5,7 +5,7 @@
  * and data of the 3D glyph scene; the page starts it with `startScene` (src/scripts/scene.ts).
  *
  * @example
- *   <Base title="Projects" description="Open-source work" ogImage="/og/projects.png">...</Base>
+ *   <Base title="Writing" description="Articles" ogImage="/og/writing.png">...</Base>
  *   <Base scene={compileScene([shapes.stack])}>...</Base>
  */
 import "@fontsource-variable/archivo/wdth.css";
@@ -18,7 +18,6 @@ import Footer from "@/components/Footer.astro";
 import Nav from "@/components/Nav.astro";
 import ThemePanel from "@/components/ThemePanel.astro";
 import { profile } from "@/data/profile";
-import { site } from "@/data/site";
 import { DEFAULT_THEME, STORAGE_KEYS, themes } from "@/data/themes";
 import type { CompiledScene } from "@/lib/shapes/compile";
 import { personGraph } from "@/lib/schema";
@@ -30,13 +29,11 @@ type Props = {
   title?: string;
   description?: string;
   ogImage?: string;
-  /** Additional JSON-LD nodes for this page. */
-  schema?: object[];
   /** Shapes for the 3D glyph scene, from `compileScene`. Without it the page has no scene. */
   scene?: CompiledScene;
 };
 
-const { title, description = plainText(profile.intro), ogImage = "/og/home.png", schema = [], scene } = Astro.props;
+const { title, description = plainText(profile.intro), ogImage = "/og/home.png", scene } = Astro.props;
 const fullTitle = title ? `${title} | ${profile.name}` : `${profile.name}: ${profile.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogUrl = new URL(ogImage, Astro.site);
@@ -70,17 +67,12 @@ const schemes = Object.fromEntries(themes.map((theme) => [theme.id, theme.scheme
     <meta name="theme-color" content="#15161a" />
 
     <!-- Machine-readable versions of this profile, for search engines and AI tools. -->
-    {
-      site.writing.page && (
-        <link rel="alternate" type="application/rss+xml" title={`${profile.name}: writing`} href="/rss.xml" />
-      )
-    }
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name}: writing`} href="/rss.xml" />
     <link rel="alternate" type="text/markdown" title="Profile for language models" href="/llms.txt" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
 
     <script type="application/ld+json" set:html={JSON.stringify(personGraph())} />
-    {schema.map((node) => <script type="application/ld+json" set:html={JSON.stringify(node)} />)}
 
     <script is:inline define:vars={{ schemes, keys: STORAGE_KEYS }}>
       // Apply the saved theme and motion preference before first paint, so nothing flashes.
@@ -145,14 +137,6 @@ const schemes = Object.fromEntries(themes.map((theme) => [theme.id, theme.scheme
   /* The scene belongs to the top of the page and scrolls away with it (signal-field.ts, `scroll.mode`). */
   .signal-field:global(.in-page) {
     position: absolute;
-  }
-
-  /* Narrow screens draw a detail page's shape behind its title, so it steps back. The home
-     page has a stage for its shape instead (Hero.astro), so it stays at full strength. */
-  @media (max-width: 900px) {
-    :global(html.field-ready:not(:has([data-stage]))) .signal-field {
-      opacity: 0.45;
-    }
   }
 
   main {

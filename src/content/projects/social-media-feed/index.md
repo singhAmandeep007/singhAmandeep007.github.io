@@ -1,19 +1,14 @@
 ---
 title: Social Media Feed
-summary: An Instagram-like feed with lazy-loaded posts, graceful handling of broken media and a built-in carousel, built without any UI library.
-group: earlier
+summary: An Instagram-like feed with lazy loading and a built-in carousel, written without a UI library.
 order: 120
-featured: false
+earlier: true
 repo: social-media-feed
-tags:
-  - react
-  - ui
-stack:
-  - React
-  - TypeScript
-  - Vite
-  - CSS
-media:
-  - src: https://res.cloudinary.com/dryiuvv1l/video/upload/v1716229715/social-media-feed/social-media-feed_jtykic.mp4
-    caption: Demo
+tags: [frontend]
+stack: [React, TypeScript, Vite, CSS]
+# A heart.
+shape:
+  view: front
+  parts:
+    - { svg: ./heart.svg, size: 1.5, depth: 0.34, round: 0.03 }
 ---

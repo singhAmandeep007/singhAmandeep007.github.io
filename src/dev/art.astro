@@ -1,0 +1,81 @@
+---
+/**
+ * Draws one project's shape with the site's own scene, for `npm run art` to photograph. Only
+ * exists in the dev server (see `devPages` in astro.config.mjs): /dev/art?project=perjury.
+ *
+ * The theme is three greys (shade, mid, highlight) on nothing, so scripts/art.ts can tell the
+ * tones apart and turn each into a mask the card tints with the visitor's theme.
+ */
+import { getCollection } from "astro:content";
+
+import { resolveScene } from "@/lib/portfolio";
+
+const entries = await getCollection("projects");
+const scenes = Object.fromEntries(
+  entries.map((entry) => [entry.id, resolveScene("projects", entry.id, entry.data.shape)])
+);
+---
+
+<!doctype html>
+<html lang="en" data-scheme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Card art</title>
+  </head>
+  <body>
+    <canvas data-canvas></canvas>
+    <div data-anchor></div>
+    <script type="application/json" data-scenes set:html={JSON.stringify(scenes).replaceAll("<", "\\u003c")} />
+  </body>
+</html>
+
+<script>
+  import "@fontsource-variable/jetbrains-mono";
+
+  import { sceneSettings } from "@/data/scene";
+  import { mountSignalField } from "@/scripts/signal-field";
+
+  // Only the shape itself: no glow around it, and a grid that stays crisp at card size.
+  sceneSettings.glow = 0;
+  sceneSettings.twinkle = 0;
+  sceneSettings.size.page = 1;
+  sceneSettings.cell.page = 7;
+
+  const slug = new URLSearchParams(location.search).get("project") ?? "";
+  const scenes = JSON.parse(document.querySelector("[data-scenes]")!.textContent!);
+  await mountSignalField(document.querySelector<HTMLCanvasElement>("[data-canvas]")!, {
+    scene: scenes[slug],
+    motion: false,
+    style: "depth",
+    anchor: document.querySelector("[data-anchor]"),
+  });
+  document.documentElement.dataset.ready = "";
+</script>
+
+<style is:global>
+  :root {
+    --signal: #808080;
+    --bg: #000000;
+    --text: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: transparent;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+
+  /* scripts/art.ts photographs exactly this box. */
+  [data-anchor] {
+    position: absolute;
+    top: 40px;
+    left: 230px;
+    width: 340px;
+    height: 300px;
+  }
+</style>

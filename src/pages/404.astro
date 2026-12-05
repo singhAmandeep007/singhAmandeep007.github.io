@@ -2,23 +2,16 @@
 /**
  * Not-found page. GitHub Pages serves this for any unknown path.
  */
-import { site } from "@/data/site";
 import Page from "@/layouts/Page.astro";
 ---
 
 <Page
   title="Nothing here"
-  lede="This page moved or never existed. The site was rebuilt in October 2026, so older links may point here."
+  lede="This page moved or never existed. The site has been rebuilt twice in 2026, so older links may point here."
 >
   <p class="actions">
     <a class="button button-primary" href="/">Go to the home page</a>
-    {
-      site.projects.page && (
-        <a class="button" href="/projects">
-          Browse projects
-        </a>
-      )
-    }
+    <a class="button" href="/#projects">Browse projects</a>
   </p>
 </Page>
 

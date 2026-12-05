@@ -1,0 +1,546 @@
+---
+/**
+ * Projects: a tag filter above a horizontal carousel of glass cards. The carousel is a native
+ * scroller with snap points, so touch, trackpad and no-JavaScript all work as they are; the
+ * script adds mouse dragging, arrow buttons, keyboard steps, the filter and the last card,
+ * which reveals earlier work. A link to a card (/#project-<slug>) scrolls to it.
+ *
+ * @example <Projects projects={await getProjects()} />
+ */
+import ProjectCard from "@/components/ProjectCard.astro";
+import { matchedTags, tagKeys, tags } from "@/data/tags";
+import type { Project } from "@/lib/portfolio";
+
+type Props = { projects: Project[] };
+const { projects } = Astro.props;
+
+const current = projects.filter((project) => !project.earlier);
+const earlier = projects.filter((project) => project.earlier);
+// A tag with no current project has nothing to show first, so it gets no chip.
+const filters = tagKeys
+  .map((key) => ({
+    key,
+    label: tags[key].label,
+    count: current.filter((p) => matchedTags(p.tags).includes(key)).length,
+  }))
+  .filter(({ count }) => count > 0);
+---
+
+<section id="projects" class="section projects" aria-labelledby="projects-title" data-projects>
+  <div class="wrap">
+    <h2 id="projects-title" class="section-title" data-reveal>What I've built</h2>
+    <div class="bar">
+      <div class="filter" role="group" aria-label="Filter projects by tag">
+        <button type="button" aria-pressed="true" data-filter="">
+          All <span class="count">{current.length}</span>
+        </button>
+        {
+          filters.map(({ key, label, count }) => (
+            <button type="button" aria-pressed="false" data-filter={key}>
+              {label} <span class="count">{count}</span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="arrows">
+        <button type="button" aria-label="Previous project" data-step="-1" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        </button>
+        <button type="button" aria-label="Next project" data-step="1">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <ul class="track" role="list" tabindex="0" aria-label="Projects, scrollable" data-track>
+      {projects.map((project) => <ProjectCard project={project} />)}
+      {
+        earlier.length > 0 && (
+          <li class="card more" data-more>
+            <button type="button" data-reveal-earlier>
+              <span class="more-count" data-more-count>
+                {earlier.length}
+              </span>
+              <span class="more-label">Earlier work</span>
+              <span class="more-hint">Projects from when I was starting out</span>
+            </button>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+  <p class="visually-hidden" role="status" data-status></p>
+</section>
+
+<noscript>
+  <style is:inline>
+    .projects [data-earlier] {
+      display: grid !important;
+    }
+    .projects .bar,
+    .projects [data-more] {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<script>
+  import { isMotionOn } from "@/lib/motion";
+
+  /** Pixels the mouse moves before a press counts as a drag rather than a click. */
+  const DRAG_THRESHOLD = 6;
+
+  const section = document.querySelector<HTMLElement>("[data-projects]")!;
+  const track = section.querySelector<HTMLElement>("[data-track]")!;
+  const cards = [...track.querySelectorAll<HTMLElement>("[data-card]")];
+  const more = track.querySelector<HTMLElement>("[data-more]");
+  const moreCount = track.querySelector<HTMLElement>("[data-more-count]");
+  const status = section.querySelector<HTMLElement>("[data-status]")!;
+  const filters = [...section.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+  const arrows = [...section.querySelectorAll<HTMLButtonElement>("[data-step]")];
+
+  // -------------------------------------------------------------------------
+  // Scrolling
+  // -------------------------------------------------------------------------
+
+  const behavior = (): ScrollBehavior => (isMotionOn() ? "smooth" : "instant");
+  const shown = () => [...cards, ...(more ? [more] : [])].filter((card) => card.offsetParent !== null);
+  /** Where the track scrolls to for a card to sit at its start (the padding equals the scroll padding). */
+  const startOf = (card: HTMLElement) => card.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft);
+  const limit = () => track.scrollWidth - track.clientWidth;
+
+  /** The card nearest the start of the track. */
+  const nearest = (at = track.scrollLeft) => {
+    const list = shown();
+    const distances = list.map((card) => Math.abs(startOf(card) - at));
+    return Math.max(0, distances.indexOf(Math.min(...distances)));
+  };
+  const scrollToCard = (index: number, how = behavior()) => {
+    const list = shown();
+    const card = list[Math.min(list.length - 1, Math.max(0, index))];
+    if (card) track.scrollTo({ left: Math.min(limit(), startOf(card)), behavior: how });
+  };
+  const step = (by: number) => scrollToCard(nearest() + by);
+
+  const updateArrows = () => {
+    for (const arrow of arrows)
+      arrow.disabled = Number(arrow.dataset.step) < 0 ? track.scrollLeft < 4 : track.scrollLeft > limit() - 4;
+  };
+
+  for (const arrow of arrows) arrow.addEventListener("click", () => step(Number(arrow.dataset.step)));
+  track.addEventListener("scroll", updateArrows, { passive: true });
+  new ResizeObserver(updateArrows).observe(track);
+
+  track.addEventListener("keydown", (event) => {
+    if (event.target !== track) return;
+    const keys: Record<string, () => void> = {
+      ArrowLeft: () => step(-1),
+      ArrowRight: () => step(1),
+      Home: () => scrollToCard(0),
+      End: () => scrollToCard(cards.length),
+    };
+    if (!keys[event.key]) return;
+    event.preventDefault();
+    keys[event.key]();
+  });
+
+  // -------------------------------------------------------------------------
+  // Dragging with a mouse (touch and trackpads scroll natively)
+  // -------------------------------------------------------------------------
+
+  let drag: { id: number; x: number; left: number; moved: boolean; velocity: number; last: number } | null = null;
+
+  track.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      left: track.scrollLeft,
+      moved: false,
+      velocity: 0,
+      last: event.clientX,
+    };
+  });
+  track.addEventListener("pointermove", (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const distance = event.clientX - drag.x;
+    if (!drag.moved) {
+      if (Math.abs(distance) < DRAG_THRESHOLD) return;
+      drag.moved = true;
+      track.setPointerCapture(drag.id);
+      track.classList.add("is-dragging"); // switches snapping off, so the cards follow the mouse
+    }
+    drag.velocity = drag.velocity * 0.7 + (event.clientX - drag.last) * 0.3;
+    drag.last = event.clientX;
+    track.scrollLeft = drag.left - distance;
+  });
+  const release = () => {
+    if (!drag) return;
+    const { moved, velocity } = drag;
+    drag = null;
+    if (!moved) return;
+    // Settle on the card the throw was heading for, then let snapping take over again.
+    const target = nearest(track.scrollLeft - velocity * 14);
+    scrollToCard(target);
+    const done = () => track.classList.remove("is-dragging");
+    if (isMotionOn() && "onscrollend" in track) {
+      track.addEventListener("scrollend", done, { once: true });
+      window.setTimeout(done, 900); // nothing to scroll means no scrollend
+    } else done();
+  };
+  track.addEventListener("pointerup", release);
+  track.addEventListener("pointercancel", release);
+  // A drag that ends over a link must not open it, and links must not start a native drag.
+  track.addEventListener("click", (event) => track.classList.contains("is-dragging") && event.preventDefault(), true);
+  track.addEventListener("dragstart", (event) => event.preventDefault());
+
+  // Where the cursor is over a card, for the sheen on its glass.
+  track.addEventListener("pointermove", (event) => {
+    const card = (event.target as Element).closest<HTMLElement>(".card");
+    if (!card || event.pointerType !== "mouse") return;
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--x", `${event.clientX - box.left}px`);
+    card.style.setProperty("--y", `${event.clientY - box.top}px`);
+  });
+
+  // -------------------------------------------------------------------------
+  // Filter and earlier work
+  // -------------------------------------------------------------------------
+
+  let tag = "";
+  let showEarlier = false;
+
+  /** Shows the cards for the chosen tag; earlier ones only once asked for. */
+  const render = () => {
+    let visible = 0;
+    let waiting = 0;
+    for (const card of cards) {
+      const matches = !tag || card.dataset.tags!.split(" ").includes(tag);
+      const held = card.hasAttribute("data-earlier") && !showEarlier;
+      card.hidden = !matches || held;
+      if (!card.hidden) visible += 1;
+      else if (matches) waiting += 1;
+    }
+    if (more && moreCount) {
+      more.hidden = waiting === 0;
+      moreCount.textContent = String(waiting);
+    }
+    for (const button of filters) button.setAttribute("aria-pressed", String(button.dataset.filter === tag));
+    status.textContent = `${visible} ${visible === 1 ? "project" : "projects"} shown`;
+    updateArrows();
+  };
+
+  for (const button of filters)
+    button.addEventListener("click", () => {
+      tag = button.dataset.filter ?? "";
+      render();
+      track.scrollTo({ left: 0, behavior: "instant" });
+    });
+
+  section.querySelector("[data-reveal-earlier]")?.addEventListener("click", () => {
+    showEarlier = true;
+    render();
+    // The first newly shown card takes the button's place; move focus there with it.
+    const first = cards.find((card) => card.hasAttribute("data-earlier") && !card.hidden);
+    first?.querySelector("a")?.focus({ preventScroll: true });
+    if (first) track.scrollTo({ left: Math.min(limit(), startOf(first)), behavior: behavior() });
+  });
+
+  // -------------------------------------------------------------------------
+  // Links to a card
+  // -------------------------------------------------------------------------
+
+  /** Brings the card named in the address into view, whatever the filter hides. */
+  const openLinked = () => {
+    const card = cards.find(({ id }) => `#${id}` === location.hash);
+    if (!card) return;
+    tag = "";
+    showEarlier ||= card.hasAttribute("data-earlier");
+    render();
+    section.scrollIntoView({ behavior: "instant" });
+    scrollToCard(shown().indexOf(card), "instant");
+  };
+  window.addEventListener("hashchange", openLinked);
+
+  render();
+  openLinked();
+</script>
+
+<style>
+  .projects {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+  }
+
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .filter button,
+  .arrows button {
+    border: 1px solid var(--glass-line);
+    border-radius: 999px;
+    background: var(--glass);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .filter button {
+    min-height: 2.5rem;
+    padding: 0.3rem 1rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .count {
+    margin-left: 0.2rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  .filter button:hover,
+  .arrows button:hover:not(:disabled) {
+    border-color: var(--signal);
+  }
+
+  .filter button[aria-pressed="true"] {
+    border-color: var(--signal);
+    background: var(--signal);
+    color: var(--on-signal);
+  }
+
+  .filter button[aria-pressed="true"] .count {
+    color: inherit;
+    opacity: 0.75;
+  }
+
+  .arrows {
+    display: flex;
+    flex: none;
+    gap: 0.5rem;
+  }
+
+  .arrows button {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0;
+  }
+
+  .arrows button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .arrows path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The carousel runs edge to edge. The soft lights behind it are what the glass refracts. */
+  .stage {
+    position: relative;
+    margin-top: 0.5rem;
+  }
+
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: -10% 0;
+    z-index: -1;
+    background:
+      radial-gradient(32% 42% at 14% 45%, color-mix(in srgb, var(--signal) 15%, transparent), transparent),
+      radial-gradient(36% 38% at 54% 60%, color-mix(in srgb, var(--signal) 9%, transparent), transparent),
+      radial-gradient(30% 42% at 90% 42%, color-mix(in srgb, var(--signal) 12%, transparent), transparent);
+    pointer-events: none;
+  }
+
+  .track {
+    --edge: max(var(--gutter), calc((100% - var(--max)) / 2));
+    --gap: 1.25rem;
+    position: relative;
+    display: flex;
+    gap: var(--gap);
+    margin: 0;
+    padding: 1.5rem var(--edge) 2rem;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--edge);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    list-style: none;
+  }
+
+  /* Mouse: the cards are for dragging, so a drag must not select their text. */
+  @media (pointer: fine) {
+    .track {
+      cursor: grab;
+      user-select: none;
+    }
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .track.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+
+  .track.is-dragging :global(a) {
+    pointer-events: none;
+  }
+
+  /* Glass: a clear pane with a lit upper edge, blurring the light behind it. */
+  .track :global(.card) {
+    position: relative;
+    flex: 0 0 min(23rem, 100% - 2rem);
+    min-height: 34rem; /* so filtering never changes the height of the page */
+    border: 1px solid var(--glass-line);
+    border-radius: 24px;
+    background: linear-gradient(160deg, var(--glass-lit), var(--glass) 45%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      0 24px 48px -28px var(--glass-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    scroll-snap-align: start;
+  }
+
+  .track :global(.card[hidden]) {
+    display: none;
+  }
+
+  /* The cursor's sheen on the glass. */
+  .track :global(.card)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      18rem circle at var(--x, 50%) var(--y, 0%),
+      color-mix(in srgb, var(--text) 9%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 240ms ease;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .track :global(.card):hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Cards dim as they leave either side. Opacity only: scaling a card would move its snap
+     point. */
+  @supports (animation-timeline: view(inline)) {
+    :global(html[data-motion="on"]) .track :global(.card) {
+      animation: edge linear both;
+      animation-timeline: view(inline);
+    }
+  }
+
+  @keyframes edge {
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    25%,
+    75% {
+      opacity: 1;
+    }
+  }
+
+  .more {
+    display: grid;
+  }
+
+  .more button {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 2rem;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .more-count {
+    font-size: var(--step-5);
+    font-stretch: 70%;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent-text);
+  }
+
+  .more-label {
+    font-size: var(--step-2);
+    font-stretch: 80%;
+    font-weight: 800;
+  }
+
+  .more-hint {
+    color: var(--muted);
+  }
+
+  .more button:hover .more-label {
+    color: var(--accent-text);
+  }
+
+  @media (max-width: 700px) {
+    /* One swipeable row of chips; the cards are swiped, so the arrows go. */
+    .arrows {
+      display: none;
+    }
+
+    .filter {
+      flex-wrap: nowrap;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 4px var(--gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter button {
+      flex: none;
+      min-height: 2.75rem;
+    }
+
+    .bar {
+      min-width: 0;
+    }
+  }
+</style>

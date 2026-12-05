@@ -1,27 +1,10 @@
 ---
 title: Learning Hub
-summary: A learning platform for videos, PDFs and help articles with searchable, filterable resources, driven by an OpenAPI contract that generates types for both the React app and the Go API.
-group: product
+summary: A learning platform where one OpenAPI contract generates the types for both the React app and the Go API.
 order: 80
-featured: true
 repo: learning-hub
-tags:
-  - full-stack
-  - openapi
-  - go
-  - react
-stack:
-  - React
-  - TypeScript
-  - Go
-  - Firebase
-  - OpenAPI
-  - Playwright
-media:
-  - src: ./resources-after-create.webp
-    caption: Resources after creating one
-  - src: ./resources-after-update.webp
-    caption: Editing a resource
+tags: [fullstack]
+stack: [React, TypeScript, Go, Firebase, OpenAPI]
 # A graduation cap: a board, a crown and a tassel.
 shape:
   view: [28, 38]

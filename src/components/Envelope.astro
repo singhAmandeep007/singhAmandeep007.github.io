@@ -1,13 +1,15 @@
 ---
 /**
  * v1's envelope resume: click the sticker and the flap opens, the letter slides out,
- * and the letter links to the resume PDF (`site.resume.url`; inactive while that is null). The close button (or Escape) tucks
- * the letter back in. Shakes gently until first opened.
+ * and the letter links to the resume PDF. The close button (or Escape) tucks the letter back
+ * in. Shakes gently until first opened.
  *
- * @example <Envelope />
+ * @example <Envelope url="https://drive.google.com/..." />
  */
 import { profile } from "@/data/profile";
-import { site } from "@/data/site";
+
+type Props = { url: string };
+const { url } = Astro.props;
 
 const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
 ---
@@ -30,17 +32,7 @@ const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
       <span>{profile.title}</span>
     </div>
     <div class="letter-actions">
-      {
-        site.resume.url ? (
-          <a href={site.resume.url} tabindex="-1">
-            Download PDF
-          </a>
-        ) : (
-          <span class="soon" aria-disabled="true" title="Coming soon">
-            Download PDF
-          </span>
-        )
-      }
+      <a href={url} tabindex="-1">Download PDF</a>
     </div>
     <div class="letter-lines" aria-hidden="true">
       {lines.map((width) => <i style={`width:${width}%`} />)}
@@ -232,7 +224,7 @@ const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
     opacity: 1;
   }
 
-  .letter-actions :is(a, .soon) {
+  .letter-actions a {
     display: inline-flex;
     align-items: center;
     min-height: 1.75rem;
@@ -306,11 +298,5 @@ const lines = [92, 64, 80, 48, 88, 70, 56, 84, 40, 74];
     7.1% {
       transform: translate(0, 0);
     }
-  }
-
-  /* No resume link yet (site.resume.url): the button shows, faded, and does nothing. */
-  .letter-actions .soon {
-    opacity: 0.5;
-    cursor: not-allowed;
   }
 </style>

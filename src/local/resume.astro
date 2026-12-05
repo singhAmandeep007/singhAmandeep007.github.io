@@ -10,7 +10,10 @@ import Base from "@/layouts/Base.astro";
 import { getBadges, getProjects } from "@/lib/portfolio";
 
 const { certifications } = getBadges();
-const selected = (await getProjects()).filter((project) => project.featured).slice(0, 3);
+/** Projects the resume lists, in this order. */
+const SELECTED = ["onenote-mcp", "barkreels", "react-vite-boilerplate"];
+const projects = await getProjects();
+const selected = SELECTED.flatMap((slug) => projects.find((project) => project.slug === slug) ?? []);
 const host = new URL(profile.site).host;
 const firstSentence = (text: string) => text.split(/(?<=\.)\s/)[0];
 const summary =
@@ -84,7 +87,7 @@ const summary =
           selected.map((project) => (
             <li>
               <strong>{project.title}</strong> (
-              {(project.url ?? `${profile.site}/projects/${project.slug}`).replace("https://", "")}):{" "}
+              {(project.url ?? `${profile.site}/#project-${project.slug}`).replace("https://", "")}):{" "}
               {firstSentence(project.summary)}
             </li>
           ))

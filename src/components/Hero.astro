@@ -14,7 +14,6 @@
  * @example <Hero headlines={(await getHero()).headlines} />
  */
 import { profile } from "@/data/profile";
-import { linkTo, shows } from "@/data/site";
 import { richText } from "@/lib/richText";
 
 type Props = {
@@ -23,11 +22,6 @@ type Props = {
 };
 const { headlines } = Astro.props;
 const introHtml = richText(profile.intro);
-// Buttons follow src/data/site.ts: a link to a
-// section or page that is off is left out.
-const workLink = linkTo("projects", "home");
-// The scroll cue points at whatever comes next on the home page.
-const next = shows("about", "home") ? { href: "#about", label: "About" } : { href: "#contact", label: "contact" };
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -55,13 +49,7 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
     </div>
     <p class="intro" set:html={introHtml} />
     <div class="actions">
-      {
-        workLink && (
-          <a class="button button-primary" href={workLink}>
-            See my work
-          </a>
-        )
-      }
+      <a class="button button-primary" href="#projects">See my work</a>
       <a class="button" href="#contact" data-contact>Get in touch</a>
     </div>
   </div>
@@ -71,7 +59,7 @@ const next = shows("about", "home") ? { href: "#about", label: "About" } : { hre
     <span class="morph-hint">Click to morph</span>
   </p>
 
-  <a class="scroll-cue no-print" href={next.href} aria-label={`Scroll to ${next.label}`}>
+  <a class="scroll-cue no-print" href="#work" aria-label="Scroll to work experience">
     <span></span>
   </a>
 </section>
