@@ -259,18 +259,6 @@ pre {
   top: 1rem;
 }
 
-/* Tag list used for stacks. Plain text, separated by spacing, not chips. */
-.stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-  font-size: var(--step--1);
-}
-
 /* ---------------------------------------------------------------------------
  * Buttons
  * ------------------------------------------------------------------------- */

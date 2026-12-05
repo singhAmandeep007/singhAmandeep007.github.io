@@ -1,10 +1,10 @@
 /**
- * Tech logos from v1 (`public/logos/*.svg`) and the names that map to them, so a project's
- * stack list ("Redux Toolkit", "Go") can show the matching logo. The background particles
- * use the same list.
+ * Tech logos (`public/logos/*.svg`) and the names that map to them, so a stack list
+ * ("Redux Toolkit", "Go") can show the matching logo. The background particles use the same
+ * list. New logos come from techicons.dev, or Simple Icons when it has none.
  *
  * @example
- *   logoFor("Go"); // { file: "/logos/golang.svg", label: "Go" }
+ *   logoFor("Go"); // { file: "/logos/golang.svg", label: "Go", mono: false }
  */
 
 export const techLogoFiles = [
@@ -44,6 +44,13 @@ export const techLogoFiles = [
   "bootstrap",
   "vuejs",
   "pwa",
+  "claude",
+  "mcp",
+  "bigquery",
+  "googlecloud",
+  "docker",
+  "jenkins",
+  "googlemaps",
 ] as const;
 
 export type TechLogoFile = (typeof techLogoFiles)[number];
@@ -85,7 +92,24 @@ const LABELS: Record<TechLogoFile, string> = {
   bootstrap: "Bootstrap",
   vuejs: "Vue",
   pwa: "PWA",
+  claude: "Claude",
+  mcp: "MCP",
+  bigquery: "BigQuery",
+  googlecloud: "Google Cloud",
+  docker: "Docker",
+  jenkins: "Jenkins",
+  googlemaps: "Google Maps",
 };
+
+/**
+ * Logos drawn in a single dark colour. Stack lists show them in the text colour instead (see
+ * src/components/StackList.astro), and the background leaves them out, or they would vanish
+ * on the dark themes.
+ */
+const MONO = new Set<TechLogoFile>(["nextjs", "github", "express", "mcp"]);
+
+/** Logos that read on every theme as they are: the ones the background draws. */
+export const backgroundLogoFiles = techLogoFiles.filter((file) => !MONO.has(file));
 
 /** Extra spellings used in stack lists. */
 const ALIASES: Record<string, TechLogoFile> = {
@@ -99,6 +123,10 @@ const ALIASES: Record<string, TechLogoFile> = {
   "github actions": "github",
   github: "github",
   scss: "sass",
+  gcp: "googlecloud",
+  "google bigquery": "bigquery",
+  "google maps sdk": "googlemaps",
+  "model context protocol": "mcp",
 };
 
 const byKey = new Map<string, TechLogoFile>([
@@ -107,8 +135,8 @@ const byKey = new Map<string, TechLogoFile>([
   ...Object.entries(ALIASES),
 ]);
 
-/** Logo for a stack item, or null when v1 has no logo for it. */
-export function logoFor(name: string): { file: string; label: string } | null {
+/** Logo for a stack item, or null when there is no logo for it. `mono` logos take the text colour. */
+export function logoFor(name: string): { file: string; label: string; mono: boolean } | null {
   const file = byKey.get(name.trim().toLowerCase());
-  return file ? { file: `/logos/${file}.svg`, label: LABELS[file] } : null;
+  return file ? { file: `/logos/${file}.svg`, label: LABELS[file], mono: MONO.has(file) } : null;
 }

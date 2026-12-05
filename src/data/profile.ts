@@ -19,14 +19,10 @@ export type Role = {
   company: string;
   companyUrl?: string;
   title: string;
-  /** Earlier titles held at the same company, oldest first. */
-  previousTitles?: string[];
   start: string; // YYYY-MM
   end: string | null; // null = present
   location: string;
   summary: string;
-  /** Up to four headline numbers, taken from the highlights. */
-  metrics: { value: string; label: string }[];
   highlights: string[];
   stack: string[];
 };
@@ -77,18 +73,11 @@ export const experience: Role[] = [
     company: "Egnyte",
     companyUrl: "https://www.egnyte.com",
     title: "Full-stack Software Engineer",
-    previousTitles: ["Frontend Engineer"],
     start: "2022-08",
     end: null,
     location: "Remote, India",
     summary:
-      "Sole frontend engineer on a cross-functional team that owns a data migration product, which moves petabytes of customer data across 1,000+ customer domains. The work runs from UI architecture through backend services, CI and on-call.",
-    metrics: [
-      { value: "90%", label: "faster cold builds" },
-      { value: "75%", label: "faster tests" },
-      { value: "28%", label: "smaller bundle" },
-      { value: "6 to 1", label: "repositories merged" },
-    ],
+      "Own a petabyte-scale data migration product serving 1,000+ customer domains, driving work across frontend and backend architecture, UX, performance, cloud security, analytics, developer tooling and customer support.",
     highlights: [
       "Rebuilt the migration app's frontend toolchain: cold builds 90% faster (under 10 s), hot reload 95% faster (under 500 ms), tests 75% faster, and a 28% smaller bundle, behind a hardened Jenkins pipeline.",
       "Built Claude-based internal tools used daily: a Slack assistant connected to Jira, BigQuery and Grafana over MCP that diagnoses escalations against past tickets and live data, and an agent that takes a security ticket through CVE research, patching and verification to a reviewable merge request.",
@@ -107,7 +96,6 @@ export const experience: Role[] = [
     end: "2022-08",
     location: "Delhi, India",
     summary: "Built real-time fleet and logistics dashboards for a telematics company.",
-    metrics: [],
     highlights: [
       "Built interactive charts, maps and dashboards on the Google Maps SDK and D3 for fleet operators.",
       "Made dashboards noticeably faster with web storage caching and prefetching.",

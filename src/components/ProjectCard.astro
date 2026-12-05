@@ -8,7 +8,7 @@
  */
 import { matchedTags, tags } from "@/data/tags";
 import { formatDate, type Project } from "@/lib/portfolio";
-import { logoFor } from "@/data/techLogos";
+import StackList from "@/components/StackList.astro";
 
 type Props = { project: Project };
 const { project } = Astro.props;
@@ -28,19 +28,7 @@ const { project } = Astro.props;
   <div class="body">
     <h3 class="title">{project.title}</h3>
     <p class="summary">{project.summary}</p>
-    <ul class="built" aria-label="Built with">
-      {
-        project.stack.map((name) => {
-          const logo = logoFor(name);
-          return (
-            <li>
-              {logo && <img src={logo.file} alt="" width="16" height="16" loading="lazy" />}
-              {name}
-            </li>
-          );
-        })
-      }
-    </ul>
+    <StackList items={project.stack} class="built" />
   </div>
 
   <div class="foot">
@@ -167,25 +155,9 @@ const { project } = Astro.props;
     line-height: 1.5;
   }
 
-  .built {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 0.9rem;
-    margin: 0.25rem 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--step--1);
-  }
-
-  .built li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .built img {
-    width: 1rem;
-    height: 1rem;
+  /* StackList renders the list, so reach it from this component's own scope. */
+  .body :global(.built) {
+    margin-top: 0.25rem;
   }
 
   .foot {

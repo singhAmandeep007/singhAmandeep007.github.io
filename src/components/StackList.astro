@@ -1,0 +1,62 @@
+---
+/**
+ * A stack as a row of names, each with its logo when there is one (src/data/techLogos.ts).
+ * Single-colour logos are drawn as a mask in the current text colour so they read on every
+ * theme; the rest are plain images. The parent sets colour and spacing through `class`, styled
+ * from its own scope with `:global()` (e.g. `.what :global(.stack)`).
+ *
+ * @example <StackList items={role.stack} class="stack" />
+ */
+import { logoFor } from "@/data/techLogos";
+
+interface Props {
+  items: string[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class:list={["stack-list", className]} aria-label="Built with">
+  {
+    items.map((name) => {
+      const logo = logoFor(name);
+      return (
+        <li>
+          {logo?.mono && <span class="logo mono" style={`--logo: url(${logo.file})`} aria-hidden="true" />}
+          {logo && !logo.mono && <img class="logo" src={logo.file} alt="" width="16" height="16" loading="lazy" />}
+          {name}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step--1);
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .logo {
+    flex: none;
+    width: 1em;
+    height: 1em;
+  }
+
+  .mono {
+    background: currentColor;
+    mask: var(--logo) center / contain no-repeat;
+  }
+</style>

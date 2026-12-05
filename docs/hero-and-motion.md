@@ -185,7 +185,7 @@ Deeper settings, for when the file above is not enough:
 
 ## The particle background
 
-`src/scripts/particles.ts` ports v1's tsparticles setup: small stars drifting right, plus a faint group of tech logos (from `techLogoFiles`) drifting a little faster.
+`src/scripts/particles.ts` ports v1's tsparticles setup: small stars drifting right, plus a faint group of tech logos (`backgroundLogoFiles`, which leaves out the single-colour ones) drifting a little faster.
 Colours follow the theme, phones get fewer particles, and with Animations off the particles freeze in place.
 Like the scene, it starts only once the page has settled (`whenSettled`).
 `src/components/Background.astro` mounts it on every page.

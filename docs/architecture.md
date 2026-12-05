@@ -131,13 +131,14 @@ A typo fails the build with the file and field named, so bad content never ships
 | ------------------------------------- | --------------------------- | ----------------------------------------------------------------------- |
 | `Nav.astro`                           | every page                  | Name, section links and Writing; collapses into a menu below 900px      |
 | `Hero.astro`                          | home                        | "Hi there!" intro, a headline per shape; starts the scene and morph cue |
-| `Experience.astro`                    | home                        | Work timeline; full highlights behind a native `<details>`              |
+| `Experience.astro`                    | home                        | Work timeline: title, one-line summary and stack for each role          |
 | `Projects.astro`, `ProjectCard.astro` | home                        | Tag filter and the carousel of glass cards (see below)                  |
 | `Marquee.astro`                       | home                        | Two rows of skills scrolling in opposite directions                     |
 | `Resume.astro`, `Envelope.astro`      | home                        | The resume envelope, once `site.resume.url` is set                      |
 | `Credentials.astro`                   | home                        | Certifications, each linking to its Credly badge                        |
 | `ContactBand.astro`                   | home                        | "Let's connect" call to action                                          |
 | `ArticleCards.astro`                  | `/writing`                  | dev.to article cards                                                    |
+| `StackList.astro`                     | work section, project cards | A stack with logos; single-colour logos take the text colour            |
 | `Email.astro`                         | contact band, footer, panel | An email address that wraps after its "@" on narrow screens             |
 | `ContactPanel.astro`                  | every page                  | "Get in touch" panel: email (with Copy), LinkedIn, GitHub, in place     |
 | `ThemePanel.astro`                    | every page                  | Floating palette button: themes, 3D shape looks and Animations switch   |
@@ -180,7 +181,7 @@ Each theme sets three inputs (`--signal`, `--bg`, `--text`) and everything else 
 The `--glass-*` variables style the translucent panes, and `--color-primary-light-*` the envelope's paper.
 
 Type sizes use a fluid scale (`--step--1` to `--step-5`), and layout uses `--gutter`, `--section` and `--max`.
-Components use scoped `<style>` blocks; `:global(...)` appears only where a style must reach slotted or injected markup.
+Components use scoped `<style>` blocks; `:global(...)` appears only where a style must reach slotted or injected markup, or a child component's root (such as `StackList`).
 
 ## Theme and motion bootstrap
 

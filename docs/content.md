@@ -151,8 +151,9 @@ An invalid shape fails that command, naming the project and what is wrong.
 `src/data/profile.ts` holds:
 
 - `profile`: name, title, email, location, headline, intro, a longer narrative (`about`, for `llms.txt`) and profile links.
-- `experience`: roles, newest first, with headline `metrics` and the full `highlights`.
-  Used by the work section, the resume and `llms.txt`; the current employer is also in the structured data.
+- `experience`: roles, newest first, each with a one-line `summary`, its `stack` and the full `highlights`.
+  The work section shows the summary and stack; the resume and `llms.txt` also use the highlights.
+  The current employer is also in the structured data.
 - `education`.
 - `skills`: grouped skills for the resume.
 - `marqueeSkills`: the two rows of words that scroll across the home page.
@@ -191,14 +192,16 @@ To publish a new version, upload a replacement under the same link (Google Drive
 ## Tech logos
 
 `src/data/techLogos.ts` lists the SVGs in `public/logos/`, their display labels and extra spellings (for example "Go" and "Redux Toolkit").
-`logoFor(name)` turns a stack name into a logo, so stack lists show logos wherever one exists.
-The same list feeds the drifting logos in the background.
+`logoFor(name)` turns a stack name into a logo, and `src/components/StackList.astro` draws the list, so the work section and project cards show logos wherever one exists.
+The same files drift in the background.
+Logos in a single dark colour are listed in `MONO`: stack lists draw them in the text colour, and the background leaves them out, so nothing vanishes on a dark theme.
 
 To add a logo:
 
-1. Put the SVG in `public/logos/<name>.svg`.
+1. Put the SVG in `public/logos/<name>.svg`, from [techicons.dev](https://techicons.dev) or, when it has none, [Simple Icons](https://simpleicons.org) (set the brand colour as its `fill`).
 2. Add `<name>` to `techLogoFiles` and a label to `LABELS`.
-3. Optionally add spellings to `ALIASES`.
+3. Optionally add spellings to `ALIASES`, and add it to `MONO` if it is a single dark colour.
+4. Shrink it with `npx svgo --multipass public/logos/<name>.svg`.
 
 ## Themes
 
