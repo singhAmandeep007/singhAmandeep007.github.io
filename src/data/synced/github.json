@@ -218,6 +218,13 @@
       "pushedAt": "2026-03-01T07:15:56Z"
     },
     {
+      "name": "kavach-shield",
+      "url": "https://github.com/singhAmandeep007/kavach-shield",
+      "homepage": null,
+      "stars": 0,
+      "pushedAt": "2026-12-05T08:38:46Z"
+    },
+    {
       "name": "learn-cicd-starter",
       "url": "https://github.com/singhAmandeep007/learn-cicd-starter",
       "homepage": null,
@@ -369,7 +376,7 @@
       "url": "https://github.com/singhAmandeep007/singhAmandeep007.github.io",
       "homepage": "https://singhamandeep007.github.io/",
       "stars": 4,
-      "pushedAt": "2026-12-04T03:38:46Z"
+      "pushedAt": "2026-12-05T03:49:27Z"
     },
     {
       "name": "social-media-feed",
@@ -462,7 +469,7 @@
       "url": "https://github.com/asciimoo/nogon/pull/133",
       "repo": "asciimoo/nogon",
       "repoUrl": "https://github.com/asciimoo/nogon",
-      "repoStars": 6433,
+      "repoStars": 6434,
       "mergedAt": "2026-03-01T14:05:56Z"
     },
     {
@@ -470,7 +477,7 @@
       "url": "https://github.com/lingdojo/kana-dojo/pull/6600",
       "repo": "lingdojo/kana-dojo",
       "repoUrl": "https://github.com/lingdojo/kana-dojo",
-      "repoStars": 3959,
+      "repoStars": 3972,
       "mergedAt": "2026-03-01T07:19:30Z"
     },
     {
@@ -478,7 +485,7 @@
       "url": "https://github.com/lingdojo/kana-dojo/pull/6597",
       "repo": "lingdojo/kana-dojo",
       "repoUrl": "https://github.com/lingdojo/kana-dojo",
-      "repoStars": 3959,
+      "repoStars": 3972,
       "mergedAt": "2026-03-01T07:09:18Z"
     },
     {
@@ -486,7 +493,7 @@
       "url": "https://github.com/lingdojo/kana-dojo/pull/6588",
       "repo": "lingdojo/kana-dojo",
       "repoUrl": "https://github.com/lingdojo/kana-dojo",
-      "repoStars": 3959,
+      "repoStars": 3972,
       "mergedAt": "2026-03-01T07:00:31Z"
     },
     {
@@ -494,7 +501,7 @@
       "url": "https://github.com/kettanaito/until-async/pull/30",
       "repo": "kettanaito/until-async",
       "repoUrl": "https://github.com/kettanaito/until-async",
-      "repoStars": 625,
+      "repoStars": 626,
       "mergedAt": "2024-02-11T12:34:18Z"
     }
   ]
