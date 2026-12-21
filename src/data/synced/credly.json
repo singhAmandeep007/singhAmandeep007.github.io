@@ -75,17 +75,16 @@
     },
     {
       "id": "64ad34d9-2665-4770-a839-3d03f8c4b040",
-      "name": "Create Your First Gemini Enterprise Application",
+      "name": "Create Your First Gemini Application",
       "issuer": "Google Cloud",
       "issuedAt": "2026-06-22",
       "expiresAt": null,
-      "image": "https://images.credly.com/images/3c923d13-42da-4765-995d-59f3030e042a/blob",
+      "image": "https://images.credly.com/images/2cbe3a92-3a2b-45df-aeab-be58097fdf5f/blob",
       "url": "https://www.credly.com/badges/64ad34d9-2665-4770-a839-3d03f8c4b040",
       "skills": [
         "AI Agents",
-        "Enterprise Application",
-        "Gemini",
-        "Gemini Enterprise"
+        "Artificial Intelligence (AI)",
+        "Gemini"
       ]
     },
     {
