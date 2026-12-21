@@ -3,7 +3,7 @@
  *
  * Runs locally or from the "Sync content" GitHub Action (weekly, or on demand), never during a
  * build, so builds never depend on third-party APIs and every data change is a reviewable diff.
- * The GitHub token (see scripts/github.ts) never reaches the browser.
+ * The GitHub token (see scripts/github.ts) and DEVTO_API_KEY never reach the browser.
  *
  * @example
  *   npm run sync            # sync everything
@@ -133,10 +133,34 @@ type DevtoArticle = {
   cover_image: string | null;
 };
 
+/**
+ * Page views by article id. Only dev.to's signed-in article list has them, so this returns
+ * null when DEVTO_API_KEY is not set.
+ *
+ * @example const views = await devtoViews(); // Map { 4128 => 1200 }
+ */
+async function devtoViews(): Promise<Map<number, number> | null> {
+  const key = process.env.DEVTO_API_KEY;
+  if (!key) return null;
+  const response = await fetch("https://dev.to/api/articles/me/published?per_page=1000", {
+    headers: { "api-key": key },
+  });
+  if (!response.ok) throw new Error(`dev.to responded ${response.status} to DEVTO_API_KEY`);
+  const own = (await response.json()) as { id: number; page_views_count: number }[];
+  return new Map(own.map((article) => [article.id, article.page_views_count]));
+}
+
 async function syncDevto() {
   const response = await fetch(`https://dev.to/api/articles?username=${DEVTO_USERNAME}&per_page=100`);
   if (!response.ok) throw new Error(`dev.to responded ${response.status}`);
   const articles = (await response.json()) as DevtoArticle[];
+
+  // Views already saved are kept, so a sync without the key does not wipe them.
+  const fresh = await devtoViews();
+  const saved: { articles: { id: number; views?: number }[] } = await readFile(resolve(OUT_DIR, "devto.json"), "utf8")
+    .then(JSON.parse)
+    .catch(() => ({ articles: [] }));
+  const previous = new Map(saved.articles.map((article) => [article.id, article.views]));
 
   return {
     articles: articles
@@ -148,6 +172,7 @@ async function syncDevto() {
         publishedAt: article.published_at,
         tags: article.tag_list,
         readingMinutes: article.reading_time_minutes,
+        views: fresh?.get(article.id) ?? previous.get(article.id) ?? 0,
         reactions: article.public_reactions_count,
         comments: article.comments_count,
         cover: article.cover_image,

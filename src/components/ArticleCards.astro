@@ -5,6 +5,7 @@
  * so a phone fetches a small one. With `priority`, the first cover loads straight away at high
  * priority (use it where the cards are on screen when the page opens); the rest stay lazy so they
  * do not compete with it on a slow connection, and those already on screen still load at once.
+ * A footer row shows views, reactions and comments; a count of zero is left out.
  *
  * @example <ArticleCards articles={getArticles().slice(0, 3)} />
  */
@@ -21,6 +22,28 @@ const sized = (cover: string, width: number) =>
   DEVTO_SIZE.test(cover) ? cover.replace(DEVTO_SIZE, `width=${width},height=${Math.round(width * 0.42)}`) : null;
 const srcset = (cover: string) =>
   sized(cover, WIDTHS[0]) ? WIDTHS.map((width) => `${sized(cover, width)} ${width}w`).join(", ") : undefined;
+
+/** 24 x 24 outline icons, one per count. */
+const ICONS = {
+  view: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  reaction: "M12 20s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.2-8 11-8 11Z",
+  comment: "M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8a8.4 8.4 0 1 1 16-3.7Z",
+};
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const stats = ({ views, reactions, comments }: Article) =>
+  (
+    [
+      ["view", views],
+      ["reaction", reactions],
+      ["comment", comments],
+    ] as const
+  )
+    .filter(([, count]) => count > 0)
+    .map(([kind, count]) => ({
+      icon: ICONS[kind],
+      count: compact.format(count).toLowerCase(),
+      noun: count === 1 ? kind : `${kind}s`,
+    }));
 ---
 
 <ul class="cards" role="list">
@@ -61,6 +84,19 @@ const srcset = (cover: string) =>
                 <span>#{tag}</span>
               ))}
             </span>
+            {stats(article).length > 0 && (
+              <span class="stats">
+                {stats(article).map(({ icon, count, noun }) => (
+                  <span title={`${count} ${noun}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={icon} />
+                    </svg>
+                    {count}
+                    <span class="visually-hidden"> {noun}</span>
+                  </span>
+                ))}
+              </span>
+            )}
           </span>
         </a>
       </li>
@@ -126,8 +162,8 @@ const srcset = (cover: string) =>
   }
 
   .body {
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     gap: 0.6rem;
     padding: 1.1rem 1.25rem 1.3rem;
   }
@@ -156,5 +192,31 @@ const srcset = (cover: string) =>
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 0.75rem;
+  }
+
+  /* Pinned to the bottom, so the counts line up across a row of cards. */
+  .stats {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .stats svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 </style>

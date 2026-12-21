@@ -44,6 +44,8 @@ jobs:
         env:
           # The built-in token can read public repositories and contribution data.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: adds page views to the dev.to data. The key can also write to the account.
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
       - name: Commit changes
         id: commit
         run: |
