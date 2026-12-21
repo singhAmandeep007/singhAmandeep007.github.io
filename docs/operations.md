@@ -39,7 +39,7 @@ See [Shapes](shapes.md).
 | Source   | File          | Contents                                                                            |
 | -------- | ------------- | ----------------------------------------------------------------------------------- |
 | `github` | `github.json` | Every public repo (stars, homepage, last push), merged PRs to repos with 100+ stars |
-| `devto`  | `devto.json`  | Published articles                                                                  |
+| `devto`  | `devto.json`  | Published articles with reaction, comment and view counts                           |
 | `credly` | `credly.json` | Badges and the profile link                                                         |
 
 Sync runs weekly and on demand, never during a build: builds never depend on third-party APIs, and every change shows up as a commit you can review.
@@ -54,7 +54,26 @@ npm run sync -- devto       # one source
 
 The GitHub token comes from the `GITHUB_TOKEN` (or `GH_TOKEN`) environment variable, or from your GitHub CLI login (`gh auth token`) when that is unset (`getGithubToken` in `scripts/github.ts`).
 It is only used by the scripts and is never bundled into the site.
-dev.to and Credly need no token.
+Credly needs no token.
+dev.to needs one only for page views.
+
+### Page views
+
+dev.to gives view counts only to the article's author, through an API key.
+
+1. Create a key on dev.to: Settings, then Extensions, then "DEV Community API Keys".
+2. Save it as a repository secret, and paste it at the prompt:
+
+   ```sh
+   gh secret set DEVTO_API_KEY
+   ```
+
+3. Run **Sync content** from the Actions tab.
+
+The key has no read-only mode: it can also publish and edit posts, so keep it only in the secret.
+Only the sync step reads it, and the counts it fetches are committed to `devto.json`, so they are public.
+Without the key, a sync keeps the view counts already saved.
+If dev.to rejects the key, the run fails and commits nothing: create a new key and set the secret again.
 
 ### From GitHub
 

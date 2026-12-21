@@ -218,6 +218,9 @@ What each source drives:
 
 - **GitHub:** stars and the last update on projects, and merged pull requests for `llms.txt` (only for repositories with at least 100 stars).
 - **dev.to:** `/writing` and the RSS feed.
+  Each card shows its views, reactions and comments, leaving out any that are zero.
+  Comments include your own replies, as on dev.to.
+  Views need a key ([Operations: page views](operations.md#page-views)).
   Only articles with a reading time of 3 minutes or more are listed.
 - **Credly:** the Certifications section.
   Only badges with "Certif" in the name are shown; skill and course badges are left out.
